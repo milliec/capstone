@@ -13,8 +13,11 @@ approves them, and ordinary code turns them into a fund's compliance calendar.
 > **Status: Build phase.** Define is done (requirements, user stories, mock data, architecture and
 > interaction design). **A clickable stand-in app runs locally**: the seven pages, the gates, the
 > date code and the planted demo row work end to end on stand-in agents (fixed test outputs), and
-> the first end-to-end green path passes in the automated tests. **No AI model has been called yet**:
-> that waits for the operator to choose the models. See [Getting started](#getting-started).
+> the first end-to-end green path passes in the automated tests. **Real AI models have now been
+> called**: three real reviews ran through the web app (23 and 24 Nov), and the third went the whole
+> way to a published 22-entry calendar matching the answer key's count. The formal evaluation cycle
+> has not been run yet. Stand-in agents stay the default. See [Getting started](#getting-started)
+> and the [spike report](project-context/2.build/spike-report.md), section 12.
 >
 > This is a six-week capstone project. All data is mock and the fund is fictional. Nothing here is
 > legal advice.
