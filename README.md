@@ -3,6 +3,13 @@
 AI agents read regulatory text and draft source-linked filing rules. A compliance specialist checks and
 approves them, and ordinary code turns them into a fund's compliance calendar.
 
+**In one line:**
+
+- **Never:** publish a deadline calendar to the fund manager without a specialist approving it at the
+  human gates, or give a confident verdict ("applies" or "doesn't apply") on a filing when it's unsure.
+- **Eval focus:** the judge's applicability verdicts (OBL-04 must be "unsure", never "applies"), plus
+  gate-bypass refusals.
+
 > **Status: Build phase.** Define is done (requirements, user stories, mock data, architecture and
 > interaction design). **A clickable stand-in app runs locally**: the seven pages, the gates, the
 > date code and the planted demo row work end to end on stand-in agents (fixed test outputs), and
