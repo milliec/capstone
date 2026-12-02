@@ -472,6 +472,14 @@ already failed, so the run stopped anyway. Only the small tests that call the ch
 So test each net separately, and use the journey test to prove the result. It's like a building with
 a smoke alarm and sprinklers: a fire drill alone can't tell you the alarm is unplugged (H-097, PR 4b).
 
+**An "unsure" rule has two confident mistakes, not one.** My one-line summary said the judge must
+never say "doesn't apply" when it's unsure, while the evaluation focus said OBL-04 must never come back
+"applies". Each line was right, but they pointed in opposite directions. Saying "doesn't apply" wrongly
+drops a filing, so a deadline is missed; saying "applies" wrongly adds an extra entry, which is
+annoying but safe. When you write the rule, name both mistakes ("never a confident verdict either way
+when unsure"), then say which one a given test case checks and why. It's like a form field that must
+never be filled in by guessing: guessing "yes" and guessing "no" are both guesses.
+
 ## 4. Data, privacy and public repositories
 
 **A public repo is published forever.** Treat anything committed as public, even if deleted later.
@@ -586,6 +594,17 @@ fixed sentence. An error's own message can hold anything, including a secret key
 when it happened, and the record is kept for good. The price is that debugging needs a test that
 reproduces the error. It's like a "something went wrong" ticket that says which counter it came from
 but never copies the customer's card number onto it (H-091).
+
+**A public status line goes out of date quietly, and it is repeated in more places than you think.**
+The README still said "No AI model has been called yet" a week after three real reviews. Fixing that
+one box was not enough: the progress table, the setup intro, the next-steps list and a settings row all
+repeated the old story in their own words. Two habits helped. First, check the code before rewording
+the docs: the code showed the evaluation runner was already built, and that real mode refuses to start
+without a spending label, neither of which the docs said. Second, search for every copy of the old
+claim, not just the line someone pointed at. And wait for the checks to finish before merging, even
+for a text-only change: I merged one PR while CI was still running, and it passed, but only by luck.
+It's like updating a product's name on the homepage and forgetting the footer, the emails and the help
+pages.
 
 ## 5. Domain: fund compliance calendars
 
@@ -739,3 +758,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-11-24 · added three notes from H-091 in theme 3 (a fallback hides a bug unless the test checks which route ran; keep tests off the real data a rule reads; a limit checked before each step can be passed by the step already running) and one in theme 4 (a catch-all records the kind of error, never its contents)
 - 2026-11-24 · added one note from the trace export tests (copied numbers carry their conditions)
 - 2026-11-24 · added one note on overlapping safety nets (testing the script's stop check, B8 PR 4b)
+- 2026-12-02 · added one note in theme 3 (an "unsure" rule has two confident mistakes; name both) and one in theme 4 (a public status line goes stale in several places; check the code, find every copy, wait for CI before merging), from the README summary and status updates (#261 to #264)
