@@ -272,7 +272,7 @@ first unit, the review ends as failed, and the page offers a new review.
 
 | Setting | What it does |
 |---|---|
-| `AGENTS_MODE` | `stand_in` (the default): fixed answers, no model. `real` is for the spike command only and is given on the command line, not in `.env` (see [`setup.md`](project-context/2.build/setup.md), "Run the spike's first real call" and "Run the verifier and judge calls"); keep `stand_in` here |
+| `AGENTS_MODE` | `stand_in` (the default): fixed answers, no model. `real` calls the AI models and is for the operator only. It is given on the command line, never in `.env`, together with a `SPEND_ACTIVITY` label (`spike`, `tuning`, `evaluation`, `rehearsal` or `demo`); the app refuses to start in real mode without one. It is used for the spike command (see [`setup.md`](project-context/2.build/setup.md), "Run the spike's first real call" and "Run the verifier and judge calls") and for a real review through the web app (see [`backend.md`](project-context/2.build/backend.md), "Before the operator's real clean run through the web app"); keep `stand_in` here |
 | `STAND_IN_UNIT_PAUSE_S` | Seconds each stand-in step waits, so you can watch the units fill in. Default 1 |
 | `RUN_COST_CAP_USD` | The hard stop on one review's model cost. Default 2.50 (always 0 with stand-in agents) |
 | `STAGE_TIME_LIMIT_A`, `_B`, `_C` | Seconds before a step is stopped as too slow. Defaults 375, 150, 30 |
