@@ -476,26 +476,26 @@ repo's `CLAUDE.md` but not your auto-memory for the main folder.
 
 ## Hand-off: what is next for each downstream agent
 
-*Refreshed 2026-11-19 (H-060, H-061, and again after H-059, H-062 to H-065); snapshot rows updated 2026-11-20 (H-055 closed, all 16 recorded); `@qa.eng` row updated 2026-11-21 (H-070); `@backend.eng` and Operator rows and the status note updated 2026-11-22 (H-074), and again 2026-11-22 (H-075: the spike runner is built); `@backend.eng` and Operator rows and the status note updated 2026-11-23 (H-080: the verifier and judge steps, `--case`, `--tally`). Merged on `main`: B1 with
-CI, B2, B3 stand-in steps 1 to 6 and 7a, B13a, B4, B5, B7, B12, and **the first green path** (H-056).
-**DL-40 is pinned** (H-064) and the four CrewAI settings changes are recorded in `sad.md` (H-065).
-**Sprint 3 is treated as done at the stand-in bar** (operator, 2026-11-19).
-**B3 step 7b is built: PRs 1 to 5 are merged** (#127, #153, #154, #155, #158; the SAD side of PR 5 is
-H-073, #159) and PR 6, the documentation (#160), is merged too. Real mode builds one one-agent crew
-per unit with DL-43's one retry, but it is **tested only against a fake OpenAI: no real key, no paid
-call, and real mode must not be run before the operator's spike.** **The spike runner is built and merged for all three steps** (extractor #164, #166; verifier and judge; `--case` #174; `--tally` #175), tested against the fake OpenAI first. **The operator has made real calls with all three steps (6 of 70 slots, US$0.0164, as of 2026-11-23); the verifier bake-off (DL-26) is dropped by DL-55: not run and not owed.** Steps: "Run the spike's first real call" and "Run the verifier and judge calls". **The spike is under way; B8 and B9 follow** (week of 2026-11-23). Order from there, per the
-Build card: the spike → B8 → B9 → B13b → B6 → B10. Drop order: B6 and Tier 2, then
-B12, then B13b; never T-MAP-1. The live list of open requests is `project-context/handoffs.md`.*
+*Refreshed 2026-12-04 (`@project.mgr`), replacing the snapshot of 2026-11-19 to 2026-11-23. Merged on
+`main`: B1 with CI, B2, B3 (stand-in and real mode, step 7b), B4, B5, B7, B12, B13a, **the spike** and
+**B8, the evaluation runner** (H-097: trace export, run starter with scripted G1 to G3, void rule,
+the `I-1` and injection copy cases; H-099 keeps an evaluation run off the live calendar).
+**Real calls so far:** 58 trace lines labelled `spike` (6 in `data/spike.db`, 52 in `data/app.db` from three
+real reviews through the web app on 2026-11-23 and 24; the third published a 22-entry calendar, see
+`spike-report.md`). No `rehearsal` or evaluation run has been made yet. The verifier bake-off (DL-26) is
+dropped by DL-55: not run and not owed. **Next, per the Build card:** the operator's rehearsal run
+(DL-62) → B9 (one evaluation cycle) → B13b → B6 → B10. Drop order: B6 and Tier 2, then B12, then B13b;
+never T-MAP-1. The live list of open requests is `project-context/handoffs.md`.*
 
 | Agent | Next |
 |---|---|
-| Operator | **No bake-off to run: DL-55 (2026-11-23) dropped the verifier bake-off (DL-26), and the verifier stays `gpt-5.6-terra`.** `--case` and `--tally` stay built as optional future work; the steps are under "Run the verifier and judge calls, the verifier bake-off, and the tally" in "Tests and checks". Anything you run from there needs a typed confirmation: type the words with the model ID, and **stop and send the printout after any 400, `Off pinned setting : YES`, `Stop reason : length` or invalid answer.** `.env` must hold the real key and the three pinned model IDs (`LLM_MODEL_EXTRACT`, `_VERIFY`, `_JUDGE`; never committed), with `AGENTS_MODE=stand_in` left in place; do not delete `data/spike.db`. **After the spike, decide whether a call off the pinned reasoning setting counts as a failure** (SAD Production Shape, "Decisions to take once the spike has shown the result); so far all three models have accepted their pinned settings (H-079), so it may not arise. Snapshots: all 16 are approved and recorded and the visual check passes (H-055; four review-status baselines were refreshed on 2026-11-20 for the "unit" wording change, #140). Re-check the B1 + B2 timing now that B7 is done |
-| `@backend.eng` | **B3 step 7b** is built, PRs 1 to 5 merged (#127, #153, #154, #155, #158) plus the PR 6 docs (#160): CrewAI 1.15.35 installed with its outside connections off; real mode sends one one-agent crew per unit, with DL-43's one retry (a timeout, no connection, a 429 or a 5xx; never a 400, 401 or 404; never a bad answer), **one trace line per HTTP request** (up to four per unit, at most two billed), four new `trace` columns, and a flag when CrewAI repeats a call without `reasoning_effort`. All tested against the fake OpenAI only: no real key, no paid call. **The spike runner is built for all three steps** (`python -m backend.runtime.spike`: extractor #164, #166; `--step verify`, `--step judge`; `--case` #174; read-only `--tally` #175; a dry-run and a `--go` with a typed confirmation, its own `data/spike.db`; tested against the fake OpenAI first). The operator has made real calls with all three (6 of 70 slots, US$0.0164, 2026-11-23). The verifier bake-off and the "five runs each" are dropped (DL-55); the stage limits stay at their starting values as the operator's decision. The next steps are not yet merged; a later handoff will carry them. Later: **B13b** Retry if time allows. H-059 and H-061 (H-036 part) are done |
-| `@frontend.eng` | Nothing open on snapshots: the mobile fix (H-062) and the 360 px baselines are done. H-061: move your finished entries (H-048, H-027) to Done (H-054 is already there). Later: **B6** light visual pass (dropped first) |
-| `@qa.eng` | **B8** has two slices built and merged, both reading a finished run from the database with no model call: the Stage A grader (#142) and the Stage B grader (#151: EC-004 applicability verdicts, EC-010 agent time and EC-012 cost, from the trace). How to run them and what they report: "Grade a finished run" under "Tests and checks"; the details are in `2.build/qa.md`. Still to do, after the spike: the run starter (evaluation-run type, scripted gates, EC-R7 refusal), the trace export (D4), the void rule (EC-R8), the `I-1` and injection cases, grading a failed run, and the three-run comparison, and the spike and evaluation reports that show `off_pinned_setting` and estimated cost (the `trace` columns exist since 7b PR 5; nothing reads them yet). `T-MAP-1` must pass before the first evaluation run. **B9** tuning and one evaluation cycle with the operator |
-| `@ux.designer` | **H-063** (open): say whether specialist pages at 360 px are a requirement or a courtesy, and the sign-in order when narrow. Otherwise answers questions from `ux.md` and reviews the pages again after B6 |
-| `@system.arch` | Nothing blocking: H-064 and H-065 are done. H-061 (H-040) still needs the entry moved to Done. Records Build-week decisions in `sad.md` and `decision-log.md` when a handoff asks. Checks the drop order if the clock forces a drop |
-| `@project.mgr` | This table and the README stay current as blocks merge (the README status note was last aligned in H-067). The temporary `qa.md` exception is gone from `scripts/git-hooks/run-checks.sh` and `.github/workflows/ci.yml` (H-002, H-067); nothing left to remove |
+| Operator | **The rehearsal run (DL-62):** one real review through the web app with `SPEND_ACTIVITY=rehearsal`, **at most 25 real calls**, the US$2.50 per-run hard stop unchanged. It also counts as the EC-011 measurement (review under 30 minutes, made by a person, no failure); a Retry or a `FAILED` run makes it invalid for EC-011. A second `rehearsal` run or a call beyond 25 needs a new recorded decision. **Before the first evaluation run:** write the EC-R5 match rules (`evals.md`), and `T-MAP-1` must pass. Still yours to decide: whether a call off the pinned reasoning setting counts as a failure (it has not arisen, H-079), and the PRD's open questions. `.env` keeps `AGENTS_MODE=stand_in`; do not delete `data/spike.db` |
+| `@backend.eng` | Nothing open from B3 or B8. H-086 (`--tally` and the pre-flight line) is fixed in `272c99c`: move it to Done. Later: **B13b** Retry, if time allows |
+| `@frontend.eng` | Nothing open on snapshots (all baselines recorded, including the 11 evaluation ones, H-110). H-061: move H-048 and H-027 to Done (both already carry a Done outcome). Later: **B6** light visual pass (dropped first) |
+| `@qa.eng` | **B8 is built** (H-097, PRs 2, 4a, 4b, 5 and 6): move H-097 to Done with its outcome. H-098: confirm the new `data/app.db` hash baseline after the failure-reason migration is recorded in `qa.md`, then close it. Next: **B9**, one evaluation cycle with the operator, after the rehearsal run. Parked, not scheduled: the three-run comparison (EC-R1) |
+| `@ux.designer` | **H-063** (open): record whether specialist pages at 360 px are a requirement or a courtesy, and sign-in first when narrow (S-33, S-34). Otherwise answers questions from `ux.md` and reviews the pages again after B6 |
+| `@system.arch` | Six entries carry a Done outcome but sit under "Open": H-040, H-066, H-076, H-078, H-079 and H-081: move them to Done. **H-085** (open): name `spike-report.md` in the SAD Audit. Checks the drop order if the clock forces a drop |
+| `@project.mgr` | Keep this table and the README current as blocks merge. H-082 and H-002 are closed (2026-12-04) |
 | `@security.eng`, `@devops.eng`, `@integration.eng` | **B10** only (acceptance pass, security checklist, rehearsal, final run instructions). The README run instructions already exist (PR #107). Nothing before the evaluation cycle |
 
 ## Sources
@@ -640,3 +640,10 @@ Not read or used: Future Work, Appendix A, git tag `sad-full-design`.
   the Operator and `@backend.eng` rows (the Operator row no longer says to run the bake-off). Does not say
   what comes next, as asked: the next steps are not yet merged. Source: `backend.md` and DL-55. No code. No
   model call. No real key. No paid call.
+- 2026-12-04 · persona `project-mgr` · action `document-setup` (operator request: "where are we") ·
+  `AAMAD_TARGET_RUNTIME=crewai` · wording only: refreshed the Hand-off status note and every row of the
+  table to the state on `main` (B8 built under H-097, the spike's 58 `spike` lines, no rehearsal or
+  evaluation run yet, DL-62 next). Closed H-082 (already done 2026-11-23) and H-002 (the exception was
+  already gone) in `handoffs.md`. Entries owned by other personas were not moved: each row names the ones
+  its owner can close. Source: git history, `handoffs.md`, DL-55, DL-62, a read-only count of the `trace`
+  table. No code. No model call. No real key. No paid call.
