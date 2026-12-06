@@ -24,9 +24,13 @@ approves them, and ordinary code turns them into a fund's compliance calendar.
 > date code and the planted demo row work end to end on stand-in agents (fixed test outputs), and
 > the first end-to-end green path passes in the automated tests. **Real AI models have now been
 > called**: three real reviews ran through the web app (23 and 24 Nov), and the third went the whole
-> way to a published 22-entry calendar matching the answer key's count. The formal evaluation cycle
-> has not been run yet. Stand-in agents stay the default. See [Getting started](#getting-started)
-> and the [spike report](project-context/2.build/spike-report.md), section 12.
+> way to a published 22-entry calendar matching the answer key's count. **A baseline evaluation cycle
+> (three real runs) and one tuning run have now been done.** The tuning run is not part of the cycle.
+> The results are recorded in [`qa.md`](project-context/2.build/qa.md): most criteria passed, and
+> **three missed** the 3-of-3 rule (EC-001, EC-002 and EC-004), which are recorded there as known
+> misses. `qa.md` also lists what was not tested. Stand-in agents stay the default.
+> See [Getting started](#getting-started) and the
+> [spike report](project-context/2.build/spike-report.md), section 12.
 >
 > This is a six-week capstone project. All data is mock and the fund is fictional. Nothing here is
 > legal advice.
