@@ -17,11 +17,12 @@ QA's read of `backend/` still describes what I assessed.
   403 and send a signed-out visitor to sign-in; a forged or tampered session cookie gains nothing beyond what the sign-in page already
   gives; the scripted evaluation identity (`specialist-eval`) cannot be forged into a cookie; model-written text is escaped on every page
   I tried; SQL-shaped ids do nothing; the full suite passes with no key and no `.env` (1138 passed, 4 skipped, 114 subtests).
-- **12 findings: 1 Medium, 8 Low, 3 Info.** Five are **fix-now** (small, mostly one line or one command), four are **accepted gaps**
-  for a local-only demo, three are **future work**. The one Medium is about dependencies (SEC-001).
-- **One thing I could not do:** a known-vulnerability lookup for the Python packages (`pip-audit`). The permission checker refused to let me
-  download and run that tool, and I did not look for another way round. **The Python vulnerability status is therefore unknown, not clean.**
-  The command to run it is in Open Question 1. The Node side was checked: 0 known vulnerabilities.
+- **14 findings: 1 Medium, 10 Low, 3 Info.** Six are **fix-now** (small, mostly one line or one command), five are **accepted gaps**
+  for a local-only demo (four confirmed by the operator, section 5), three are **future work**. The one Medium is about dependencies (SEC-001).
+- **Python vulnerability lookup (`pip-audit`), run by the operator after this document was first written:** 35 advisories in 2 transitive packages,
+  `chromadb` (4 distinct, no fixed version listed) and `filelock` (30, fixed in 4.3.0). Neither is imported by our code; the `chromadb` ones concern a Chroma
+  **server** we never run, and the `filelock` one I read is local-only and low impact (SEC-013, SEC-014). Not a clean result, and not an urgent one.
+  The Node side: 0 known vulnerabilities.
 
 How I classify: **fix-now** = do before Deliver (small and mechanical, or a one-command operator action); **accepted gap** = a real
 limit that is safe for a local-only demo with mock data, stated so nobody mistakes it for a control (needs the operator's confirmation,
@@ -80,7 +81,7 @@ Ranked. "Owner" is who should make the change; I have changed nothing.
 | ID | Severity | Class | Category | Location | Summary | Recommended owner |
 |----|----------|-------|----------|----------|---------|-------------------|
 | SEC-001 | Medium | fix-now | Dependencies | `pyproject.toml`, `requirements-dev.txt`, `.github/workflows/ci.yml` | The SAD says versions are "pinned in a lock file". Only the 11 direct packages are pinned; **149** packages are installed, so about 138 transitive packages float. CrewAI brings a large tree the app never uses (`chromadb`, `lancedb`, `onnxruntime`, `kubernetes`, `grpcio`, `mcp`, OpenTelemetry exporters). Real mode runs all of it in one process that holds the provider key. CI installs the same floating set. | `@devops.eng` (lock or constraints file, CI installs from it); `@backend.eng` to confirm the tree is unused |
-| SEC-002 | Low | fix-now | Repository hygiene (EC-020) | `backend/evaluation/report.py:13` (`DEFAULT_OUT`), `.gitignore` | Evaluation reports and the trace export default to `project-context/2.build/logs/<run_id>/`, inside the public tree, **not git-ignored** (D4 names that folder). A stray `git add .` after an evaluation run would publish raw model outputs and costs. The folder does not exist on the operator's machine today, so nothing has landed there; the operator has been passing `--out`. The real-name scan would still catch a real name. | `@system.arch` (is the export meant to be committed? D4 says only "export"); then `@devops.eng` (one `.gitignore` line) |
+| SEC-002 | Low | fix-now | Repository hygiene (EC-020) | `backend/evaluation/report.py:13` (`DEFAULT_OUT`), `.gitignore` | Evaluation reports and the trace export default to `project-context/2.build/logs/<run_id>/`, inside the public tree, **not git-ignored** (D4 names that folder). A stray `git add .` after an evaluation run would publish raw model outputs and costs. The folder does not exist on the operator's machine today, so nothing has landed there; the operator has been passing `--out`. The real-name scan would still catch a real name. | `@devops.eng`: one `.gitignore` line for `project-context/2.build/logs/`, **in the deploy PR** (operator decision 2026-12-06: the export is never committed) |
 | SEC-003 | Low | fix-now (operator) | Secrets handling | `.env` (permissions only; value not read), `scripts/new-session.sh` | `.env` is mode `rw-r--r--`, readable by other accounts on the machine, and the setup script copies it to every new worktree with the same mode. It is the one file that may hold the provider key. | Operator: `chmod 600` on `.env` and on each worktree copy; `@devops.eng`: make the script do it |
 | SEC-004 | Low | accepted gap | Session secret | `backend/settings.py:136` to `140`, `backend/main.py`, `Makefile:19` | If `SESSION_SECRET` is empty or still the placeholder, the app silently signs the cookie with a **public constant** from the repo. **Probe:** a cookie forged with it works as `specialist-1` (which the sign-in page offers freely) and as `gp-1`; a forged `specialist-eval` is refused, because `identity_from_session` accepts only the two sign-in identities. No escalation locally. It becomes a real hole if anyone else can reach the app (then Medium). **"Local only" rests on the run command's default bind (`127.0.0.1`, because `make run` passes no `--host`), not on anything in the code:** nothing refuses `--host 0.0.0.0`. The cookie is `HttpOnly` and `SameSite=Lax`, with no `Secure` flag (plain http on localhost). | Accepted for local-only use; **trigger:** refuse to start in real mode or when hosted unless a real secret is set (`@backend.eng`, with CR-031) |
 | SEC-005 | Low | accepted gap | CSRF | `backend/main.py` (`SessionMiddleware`) | No token on any form; `SameSite=Lax` is the whole defence, as the SAD states. Cross-site posts do not carry the cookie. Residual: cookies are not scoped by port, so another page served from `localhost` on a different port counts as same-site. In real mode `POST /specialist/runs` spends money. | Accepted, as SAD section 8 says; closed by the parked CR-031 before any hosting |
@@ -88,6 +89,8 @@ Ranked. "Owner" is who should make the change; I have changed nothing.
 | SEC-007 | Low | accepted gap | Spend control, audit integrity | `backend/runtime/harness.py`, `backend/db/schema.sql`, `.gitignore` | The call caps and the cost count are read from the trace in the local database files, which the operator is told they can delete to "start from nothing"; deleting them resets every count. The append-only triggers are application-level and can be dropped by anyone with the file. Both are stated limits (SAD "not tamper-evident"), fine for a one-person local demo. The real backstop for money is a **spend limit at the provider**, which I cannot see. | Accepted; operator confirms a provider-side budget is set (Open Question 2) |
 | SEC-008 | Low | future work | Supply chain, CI | `.github/workflows/ci.yml` | Actions are pinned by tag (`checkout@v4`, `setup-python@v5`), not by commit hash. The workflow itself is tight: `contents: read`, no secrets, no `pull_request_target`, no model key, stand-in only, Tier 2 non-blocking by design. | `@devops.eng`, with SEC-001 |
 | SEC-009 | Low | accepted gap | Control register (missing) | `backend/services/runs.py:404` | CR-032 (Retry, B13b) is not built. The stub fails closed by changing nothing, but writes no audit entry for the refusal and has no `RETRY_*` codes. Also untested: "a `call limit` failure cannot be retried" (QA open item 2). DL-54 lets Retry be dropped. | Accepted until B13b; if built, `@security.eng` re-checks CR-032 and its audit |
+| SEC-013 | Low | fix-now | Dependencies (known vulnerabilities) | `filelock` 4.2.12, required only by `huggingface_hub` | `pip-audit` reports 30 advisories (CVE-2026-144333 to 144404), all fixed in **4.3.0**. I read one (a read-write lock overlapping on a SQLite header: local access only, low integrity and availability impact); the other 29 I did not read individually. Our code does not import `filelock`, and it is not loaded when CrewAI loads in real mode. | `@devops.eng`: take 4.3.0 into the lock file (SEC-001) and run the suite |
+| SEC-014 | Low | accepted gap (proposed) | Dependencies (known vulnerabilities) | `chromadb` 1.5.9, required by `crewai` | `pip-audit` reports 4 distinct advisories (PYSEC-2026-311, 3813, 3814, 3815) and **lists no fixed version**, so an upgrade is not available. I read their titles: pre-authentication and authenticated code injection, and tenant or RBAC checks missing, all in Chroma's **server**. We never start a Chroma server, CrewAI memory is off (`memory=False`, CR-002) and no `backend/` code imports it. The library is loaded when CrewAI loads in real mode, which is not the same as running the vulnerable server. I read the titles only, not the advisory bodies. | Accepted while memory, knowledge and any Chroma server stay off; **trigger:** a SAD edit that turns CrewAI memory or knowledge on, or a fixed release (`@devops.eng` re-runs the lookup against the lock file) |
 | SEC-010 | Info | fix-now | Test evidence | `tests/` | I did not find, by name or by content, the SAD's display test for CR-015 ("model output containing HTML is shown as text") or the before-and-after test for CR-006 (AM T-08). The behaviour is right (my probes show it), but the evidence the SAD promises is thin. | `@qa.eng` adds two small Tier 1 tests |
 | SEC-011 | Info | future work | Hardening | `backend/main.py` | No security response headers (`Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`); `/openapi.json` is served to a signed-out visitor (18 paths) although `/docs` and `/redoc` are off; no app-level length limit on reason fields (the form parser refused a 2 MB value with 400). Harmless on localhost with working escaping. | `@backend.eng`, before any hosted use (with CR-031) |
 | SEC-012 | Info | fix-now (wording) | Documentation | `qa.md` (verification section) | It says the repo has "one `except Exception`". There are three: `backend/runtime/crews.py:210`, `backend/runtime/stages.py:350` (the E-11 one), `backend/evaluation/scripted_gates.py:165`. I checked each: all three fail closed (the unit or the run ends as failed). `stages.py` keeps only the error's class name; the other two keep the error text, in the trace or the run's stop reason, which is stored in the git-ignored database and key-scrubbed on export. No risk; only the sentence is off. | `@qa.eng` |
@@ -127,19 +130,25 @@ static files do not serve `../` paths; CrewAI's telemetry, tracing and version c
   installed but not exercised; they are still attack surface at install time and import time.
 - **Unfamiliar names, checked:** `httpx2` and `httpcore2` are required by `huggingface_hub`; their metadata gives the `pydantic/httpx2` repository and the original
   `httpx` author. I treat that as plausible, not proven; a lock file with hashes (SEC-001) would pin exactly what was reviewed.
-- **Known-vulnerability lookup for Python: not done** (permission refused for downloading and running `pip-audit`). Status unknown. See Open Question 1.
+- **Known-vulnerability lookup for Python (`pip-audit`, run by the operator):** 35 advisories in 2 packages, none in a direct dependency: `chromadb` (SEC-014) and `filelock` (SEC-013). It ran with `--no-deps` on the installed list, so it is only as good as that list; a hash-pinned lock file (SEC-001) would let it be re-run on exactly what CI installs.
 - **Deferred:** licence review, SBOM, and a vendor-risk read of the model provider's terms are outside this MVP assessment.
 
 ## 5. Accepted risks
 
-Proposed by me, **in force only when the operator confirms** (Open Question 4). Each is safe only while the app is local, single-user, with mock data.
+**SEC-004, SEC-005, SEC-007 and SEC-009 were confirmed by the operator on 2026-12-06** (Open Question 4), for local, single-user use with mock data. **SEC-014 is proposed by me and not yet confirmed.** Conditions the operator attached are in the last column and in the note below the table.
 
 | ID | Risk | Owner | Rationale | Trigger that ends the acceptance |
 |----|------|-------|-----------|----------------------------------|
 | SEC-004 | Public fallback session secret | Operator | Sign-in is a mock and offers both roles; the forged identity gains nothing the page does not give. `specialist-eval` cannot be forged. | The app is reachable by anyone else, or is hosted |
 | SEC-005 | No CSRF token | Operator | Stated in SAD section 8; `SameSite=Lax`; local only. | Any hosted use (CR-031) |
-| SEC-007 | Caps and audit protection rest on local files | Operator | One-person demo; mock data; provider-side limit is the real money backstop. | More than one operator, or real data |
+| SEC-007 | Caps and audit protection rest on local files | Operator | One-person demo; mock data; a monthly spend limit is set at the model provider (operator, 2026-12-06), which is the real money backstop. | More than one operator, or real data |
 | SEC-009 | Retry (CR-032) not built | Operator | Fails closed by doing nothing; DL-54 allows dropping it. | B13b is built |
+| SEC-014 | Known `chromadb` server advisories, no fixed version | Operator | Not reachable: no Chroma server, memory off, never imported. | CrewAI memory or knowledge is turned on, or a fixed release exists |
+
+**Operator's condition for the planned deploy (2026-12-06):** stand-in only, no model key on the host. SEC-004 and SEC-005 stay accepted *there* only if the host sets a real random
+`SESSION_SECRET` (`@devops.eng`). **Two points for `@system.arch`, which I record and do not decide:** (1) the SAD (section 8, threat table) says a CSRF token is *required before any hosted use* and
+designs it in the parked CR-031 (F-18); accepting SEC-005 for a deployed copy departs from that sentence, so the SAD needs a recorded decision either way. (2) On a host, SEC-011 (no security
+headers, public `/openapi.json`) and the bind address (nothing in code refuses `--host 0.0.0.0`) stop being harmless and are worth a look in the same deploy PR.
 
 ## Sources
 
@@ -160,24 +169,25 @@ Proposed by me, **in force only when the operator confirms** (Open Question 4). 
 - `AGENTS_MODE=stand_in` for all my checks. I did not assess real-mode behaviour beyond reading the code and the fake-provider tests; the real-run evidence is QA's.
 - QA's account of the real runs (cost, call counts, 0 off-pinned calls) is taken as recorded; I opened no database to verify it.
 - F-8 to F-10 (EC-001, EC-002, EC-004 misses) are **quality findings, not security findings** (DL-34); I did not re-grade them.
-- The permission refusal on `pip-audit` was respected as a limit on this assessment, not worked around.
+- My own attempt to run `pip-audit` was refused by the permission checker and I did not work around it; the operator then ran it and the output is recorded here. I read 5 of the 35 advisory titles (all 4 `chromadb`, 1 `filelock`) in the public advisory database; the other 29 `filelock` entries are assumed to be the same family, not read.
+- The operator confirmed on 2026-12-06 that a monthly spend limit is set at the model provider. The amount is deliberately not written here (public repository). Whether it is a hard stop or only an alert was not stated.
 
 ## Open Questions
 
-1. **Run the Python vulnerability lookup yourself,** from the project folder, then send me or `@devops.eng` the output: `.venv/bin/python -m pip list --format=freeze > /tmp/freeze.txt && uvx pip-audit -r /tmp/freeze.txt --no-deps --disable-pip`.
-   It sends only package names and versions (all public) to the Python package index. Until it is run, SEC-001's risk is "unknown vulnerabilities", not "none".
-2. **Is a monthly spend limit set at the model provider?** That, not the in-app caps, is what bounds the money if a cap file is deleted (SEC-007).
+1. **Closed 2026-12-06.** The operator ran `pip-audit`; see SEC-013 and SEC-014. Still to do: re-run it once the lock file exists (SEC-001), so it describes what CI installs.
+2. **Mostly closed 2026-12-06.** The operator confirms a monthly limit is set at the model provider (SEC-007). Still to confirm: is it a **hard stop** (requests refused at the limit) or an email alert only?
 3. **Three facts only you can read from `.env` and your shell** (I did not look): is `SESSION_SECRET` a real random value rather than empty or the placeholder (SEC-004);
    is `OPENAI_BASE_URL` unset in the shell you run real mode from (SEC-006); and which worktree folders hold a copy of `.env` that should be tightened or deleted (SEC-003).
-4. **Do you accept SEC-004, SEC-005, SEC-007 and SEC-009 as listed in section 5?** If yes, `@devops.eng` can proceed once the five fix-now items are done.
-5. **D4's intent (for `@system.arch`):** is the evaluation trace export meant to be committed, or only kept locally? SEC-002's fix depends on the answer.
-6. **Not done in B10 and not mine:** the acceptance pass, the accessibility check and the copy review (CR-019, EC-018) are still open per QA.
+4. **Closed 2026-12-06.** The operator confirms SEC-004, SEC-005, SEC-007 and SEC-009 (conditions in section 5). SEC-014 is new and still needs a yes or no. `@devops.eng` can proceed once the six fix-now items are scheduled.
+5. **Closed 2026-12-06.** The evaluation trace export is never committed (operator); `@devops.eng` adds it to `.gitignore` in the deploy PR (SEC-002).
+6. **New, for `@system.arch`:** the SAD says a CSRF token is required before any hosted use, and the operator has accepted SEC-005 for the planned deploy (section 5). Record which stands.
+7. **Not done in B10 and not mine:** the acceptance pass, the accessibility check and the copy review (CR-019, EC-018) are still open per QA.
 
 ## Audit
 
 - 2026-12-06 · persona `security-eng` · actions `assess-security`, `scan-secrets`, `review-deps`, `document-security` (handoff H-117) · `AAMAD_TARGET_RUNTIME=crewai` ·
   `AGENTS_MODE=stand_in` · on `origin/main` `c22e49d`, in its own worktree on branch `security-eng/assess-b10`. Read-only apart from this file.
   No code, prompt, config, dependency, test or snapshot changed. No model call, no real key, no paid call. `.env` values not read or printed; `data/app.db` and
-  `data/spike.db` not opened. `npm audit` and the local scans ran; **`pip-audit` was refused by the permission checker and not run.** No `--no-verify`.
-  Result: no Critical or High finding; 12 findings (1 Medium, 8 Low, 3 Info); 5 fix-now, 4 accepted gap, 3 future work. Handoff H-117's Outcome is left for the
+  `data/spike.db` not opened. `npm audit` and the local scans ran; my own `pip-audit` attempt was refused by the permission checker, so the operator ran it, and SEC-013 and SEC-014 were recorded from its output and from five public advisory summaries. Update of the same day: the operator's answers to Open Questions 1 to 4 recorded. No `--no-verify`.
+  Result: no Critical or High finding; 14 findings (1 Medium, 10 Low, 3 Info); 6 fix-now, 5 accepted gap, 3 future work. Handoff H-117's Outcome is left for the
   operator to close, because this task allowed only this one document to change.
