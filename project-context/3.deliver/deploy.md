@@ -2,8 +2,7 @@
 
 Owner: `@devops.eng`. Runtime `AAMAD_TARGET_RUNTIME=crewai` (from `aamad.config.yml`). **The host runs stand-in mode only and does not
 install CrewAI at all.** Built on `origin/main` at `03388e8` (2026-12-06), branch `devops-eng/standin-deploy`.
-**Nothing has been deployed yet.** Everything below was built and rehearsed on a laptop with the host's exact build and start commands;
-the live steps need the operator's Render sign-in (section "What the operator must do").
+**Deployed on 2026-12-06** to https://compliance-calendar-demo.onrender.com (Render free plan), by the operator from the Blueprint in `render.yaml` (merged to `main` as `64068be`; the log does not show which commit Render built). The live evidence is in the section "Live evidence (2026-12-06)" below. Before that, everything was built and rehearsed on a laptop with the host's exact build and start commands.
 
 ## Result in plain words
 
@@ -13,7 +12,7 @@ the live steps need the operator's Render sign-in (section "What the operator mu
   **They cannot cause a model call:** no key exists on the host, `AGENTS_MODE` is `stand_in`, and the host does not even install the agent library.
 - **What a restart does:** the free plan wipes the host's files on every restart, redeploy and after 15 idle minutes, so the database starts empty each time. For a
   mock-data demo that is fine and it is also a clean reset. The first visit after an idle spell takes about a minute to wake up.
-- **Checklist:** the build, start, guard and smoke checks are **met in rehearsal**; every check that needs the live host is **blocked on the operator** (section 8).
+- **Checklist:** every row is **met live** except row 14 (the operator confirms Render never asked for a card) and the operator's own click-through (section 8, step 7). The guard's HOST CHECK block from the live log and a 16 of 16 smoke run on the live URL are recorded below.
 
 ## 1. Release scope
 
@@ -168,27 +167,37 @@ Escalation for every row: the person who sees it tells the operator; the operato
 
 ## 8. Deploy checklist (the proof)
 
-Status: **Met (rehearsal)** = shown on a clean copy with the host's exact build and start commands; **Blocked** = needs the live host, which needs the operator.
+Status: **Met (rehearsal)** = shown on a clean copy with the host's exact build and start commands; **Met (rehearsal and live)** = also shown on the live host; **Blocked** = still needs the operator.
 
 | # | Requirement | Evidence | Status |
 |---|---|---|---|
-| 1 | Stand-in mode only on the host | `render.yaml` sets `AGENTS_MODE=stand_in`; guard prints `app mode on start: stand_in`; specialist page says "stand-in agents (… no AI model is called)" and never "real model" | **Met (rehearsal)**; live: **Blocked** |
-| 2 | **No model key on the host:** variable names listed, `OPENAI_API_KEY` absent | Guard prints all variable **names** (values never) then `OPENAI_API_KEY: absent`. Rehearsal names: `AGENTS_MODE, HOME, LC_CTYPE, PATH, PORT, PWD, PYTHON_VERSION, SESSION_SECRET, SHLVL, _, __CF_USER_TEXT_ENCODING`. No key-shaped name. | **Met (rehearsal)**; live: **Blocked** |
-| 3 | `AGENTS_MODE=real` absent | Guard prints `AGENTS_MODE=real: absent`. **Negative test:** with `AGENTS_MODE=real` the guard prints `REFUSED` and the server did not start | **Met (rehearsal)**; live: **Blocked** |
+| 1 | Stand-in mode only on the host | `render.yaml` sets `AGENTS_MODE=stand_in`; guard prints `app mode on start: stand_in`; specialist page says "stand-in agents (… no AI model is called)" and never "real model" | **Met (rehearsal and live)** |
+| 2 | **No model key on the host:** variable names listed, `OPENAI_API_KEY` absent | Guard prints all variable **names** (values never) then `OPENAI_API_KEY: absent`. Rehearsal names: `AGENTS_MODE, HOME, LC_CTYPE, PATH, PORT, PWD, PYTHON_VERSION, SESSION_SECRET, SHLVL, _, __CF_USER_TEXT_ENCODING`. No key-shaped name. | **Met (rehearsal and live)** |
+| 3 | `AGENTS_MODE=real` absent | Guard prints `AGENTS_MODE=real: absent`. **Negative test:** with `AGENTS_MODE=real` the guard prints `REFUSED` and the server did not start | **Met (rehearsal and live)** |
 | 4 | Guard refuses a key | **Negative test:** with a fake `OPENAI_API_KEY` (and separately `LLM_MODEL_JUDGE`) the guard exits non-zero and uvicorn never starts | **Met (rehearsal)** |
-| 5 | The app starts in stand-in | Uvicorn started (`Application startup complete`) after the guard; the whole stand-in happy path (87 tests incl. green path, demo row, demo failure, roles) passed **on the host-only install** | **Met (rehearsal)**; live: **Blocked** |
+| 5 | The app starts in stand-in | Uvicorn started (`Application startup complete`) after the guard; the whole stand-in happy path (87 tests incl. green path, demo row, demo failure, roles) passed **on the host-only install** | **Met (rehearsal and live)** |
 | 6 | CrewAI cannot run on the host | Not installed: build lists 19 packages; guard prints `crewai installed here: no (real mode cannot run)` | **Met (rehearsal)** |
-| 7 | Real random `SESSION_SECRET` set on the host, never committed | `generateValue: true`; guard prints `set (44 characters, value not shown)`; test fails if `render.yaml` holds a value | **Met (rehearsal, with a locally made secret)**; live: **Blocked** |
-| 8 | Basic security headers | 6 headers + a policy with `script-src 'none'`, `frame-ancestors 'none'`; smoke checks 2 to 9 | **Met (rehearsal)**; live: **Blocked** |
-| 9 | `/openapi.json` hidden from signed-out visitors | smoke: 303 to `/sign-in`, no route list; signed-in still served | **Met (rehearsal)**; live: **Blocked** |
+| 7 | Real random `SESSION_SECRET` set on the host, never committed | `generateValue: true`; guard prints `set (44 characters, value not shown)`; test fails if `render.yaml` holds a value | **Met (rehearsal and live)** |
+| 8 | Basic security headers | 6 headers + a policy with `script-src 'none'`, `frame-ancestors 'none'`; smoke checks 2 to 9 | **Met (rehearsal and live)** |
+| 9 | `/openapi.json` hidden from signed-out visitors | smoke: 303 to `/sign-in`, no route list; signed-in still served | **Met (rehearsal and live)** |
 | 10 | Full lock file, hashes enforced (SEC-001) | `requirements.lock` (150), `requirements-host.lock` (19); this worktree's `.venv` built from it with `--require-hashes`; full suite on it | **Met** |
 | 11 | `filelock` 4.3.0 or newer (SEC-013) | 4.3.3 in the lock; `pip-audit` no longer lists it | **Met** |
 | 12 | `pip-audit` on the lock files | host lock: clean; full lock: only accepted `chromadb` (SEC-014) | **Met** |
 | 13 | Evaluation export ignored (SEC-002) | `.gitignore` line; `git check-ignore` matches `project-context/2.build/logs/…`; test | **Met** |
-| 14 | Free tier, no card | Render free web service; no card on Render's free-plan pages | **Met on paper**; if the sign-up or Blueprint asks for payment: **stop** |
-| 15 | Live host answers and passes the smoke script | `scripts/smoke_host.sh https://<service URL>` | **Blocked** (operator) |
-| 17 | Session cookie has the `Secure` flag on the host (SEC-004 follow-up, #306) | `render.yaml` sets `SESSION_COOKIE_SECURE=true`; `test_host_deploy.py` checks it; `tests/tier1/test_session_cookie_secure.py` (#306) shows the flag is on the cookie only when set; smoke script check `Secure flag on the session cookie` | **Met (rehearsal)**; live: **Blocked** |
+| 14 | Free tier, no card | Render free web service; no card on Render's free-plan pages | **Met on paper**; the operator confirms Render never asked for a card or payment (if it did: stop) |
+| 15 | Live host answers and passes the smoke script | `scripts/smoke_host.sh https://<service URL>` | **Met (live): 16 of 16, 2026-12-06** |
+| 17 | Session cookie has the `Secure` flag on the host (SEC-004 follow-up, #306) | `render.yaml` sets `SESSION_COOKIE_SECURE=true`; `test_host_deploy.py` checks it; `tests/tier1/test_session_cookie_secure.py` (#306) shows the flag is on the cookie only when set; smoke script check `Secure flag on the session cookie` | **Met (rehearsal and live)** |
 | 16 | CI green on the PR (new `host-build` job on Linux) | PR #305: `checks` passed (install from the lock, lint, tests) and `host-build` passed (guard, start, smoke script) on Linux | **Met** |
+
+### Live evidence (2026-12-06)
+
+From the host's own deploy log (pasted by the operator) and a smoke run from outside. **Names only; no value appears.**
+
+- **Guard, live:** `RESULT: OK. Stand-in is the only mode; no model key is present.` Lines: `OPENAI_API_KEY: absent`, `AGENTS_MODE=real: absent`, `SESSION_SECRET: set (44 characters, value not shown)`, `app mode on start: stand_in`, `model key loaded by the app: no`, `crewai installed here: no (real mode cannot run)`.
+- **Variable names on the host:** the guard printed the full list. I read every name: none ends in `_API_KEY`, none starts with `OPENAI_` or `LLM_MODEL_`, and `SPEND_ACTIVITY` is absent. Ours are `AGENTS_MODE`, `PYTHON_VERSION`, `SESSION_SECRET`, `SESSION_COOKIE_SECURE` (plus `PORT`); the rest are Render's own (`RENDER_*`, `KUBERNETES_*`, tool paths). The list is long because the free build image carries many tool variables; none of them is ours or a key.
+- **Start:** uvicorn started after the guard; Render's `/health` checks returned 200. `HEAD /` returned 405 (Render's own probe; the app does not allow HEAD on `/`; harmless).
+- **Smoke, from outside:** `scripts/smoke_host.sh https://compliance-calendar-demo.onrender.com` gave **16 of 16 PASS**, including the six security headers, `script-src 'none'`, the signed-out `/openapi.json` redirect with no route list, the **`Secure` flag on the session cookie**, and the specialist page saying "stand-in agents" and never "real model".
+- **Not covered:** the operator's own click-through of a full review (G1 to G3), the live font download under the policy, and whether Render asked for a card.
 
 **Section 5 gaps: does the hosted deploy keep each one safe?** (`security.md` section 5, accepted by the operator for local use; the planned-deploy condition is stand-in only, no key.)
 
@@ -202,12 +211,12 @@ Status: **Met (rehearsal)** = shown on a clean copy with the host's exact build 
 
 ## What the operator must do (nothing here can be done by Claude)
 
-1. **Review and merge the PR yourself** (I did not merge). The Blueprint reads `render.yaml` from the branch you choose; to deploy before merging, pick `devops-eng/standin-deploy`.
-2. **Create a Render account** (free). **If it asks for a card or any payment, stop and tell me.**
-3. In Render: **New, Blueprint**, connect the public repository (the repository's GitHub URL), choose the branch, **Apply**. It should list one **Free** web service and no secrets to fill in. If the plan shown is not Free, stop.
-4. Wait for the deploy to turn **Live**. Open **Logs**: find the block starting `HOST CHECK (stand-in only)` and confirm it ends `RESULT: OK`. **Copy that block** (names only, no values) into the PR or to me: it is the live proof for checklist rows 1 to 7.
-5. In **Environment**, confirm only `AGENTS_MODE`, `PYTHON_VERSION`, `SESSION_SECRET` exist (Render adds `PORT` and its own at run time). **Do not add anything**, least of all a model key.
-6. On your laptop run `scripts/smoke_host.sh https://<the service URL>`; all checks (15 on plain http, 16 on the https host: the extra one is the `Secure` cookie flag) should say PASS. First call may take a minute while the free host wakes.
+1. ~~Review and merge the PR~~ **Done** (#305 and #306 merged). The Blueprint reads `render.yaml` from the branch you choose; to deploy before merging, pick `devops-eng/standin-deploy`.
+2. ~~Create a Render account~~ **Done.**  *(Original rule:* free; **if it asks for a card or any payment, stop and tell me.***)* **If it asks for a card or any payment, stop and tell me.**
+3. ~~(done 2026-12-06)~~ In Render: **New, Blueprint**, connect the public repository (the repository's GitHub URL), choose the branch, **Apply**. It should list one **Free** web service and no secrets to fill in. If the plan shown is not Free, stop.
+4. ~~(done 2026-12-06)~~ Wait for the deploy to turn **Live**. Open **Logs**: find the block starting `HOST CHECK (stand-in only)` and confirm it ends `RESULT: OK`. **Copy that block** (names only, no values) into the PR or to me: it is the live proof for checklist rows 1 to 7.
+5. ~~(covered 2026-12-06 by the guard's name list in the live log)~~ In **Environment**, confirm only `AGENTS_MODE`, `PYTHON_VERSION`, `SESSION_SECRET` exist (Render adds `PORT` and its own at run time). **Do not add anything**, least of all a model key.
+6. ~~(done 2026-12-06, run by `@devops.eng`: 16 of 16)~~ On your laptop run `scripts/smoke_host.sh https://<the service URL>`; all checks (15 on plain http, 16 on the https host: the extra one is the `Secure` cookie flag) should say PASS. First call may take a minute while the free host wakes.
 7. **Click through it once yourself:** sign in as the specialist, start a review, go through G1, G2, G3. Check the page looks right (see Open Questions: the policy allows Google Fonts and inline styles).
 8. Decide the open items below. **Also (SEC-003, not part of this PR):** `chmod 600 .env` and each worktree copy of it.
 
@@ -238,7 +247,7 @@ Custom domain; uptime monitor to keep the free host awake (a ping every 10 minut
 5. **Google Fonts** is loaded from Google by every page (existing behaviour), so each visitor's browser contacts Google. Fine for a mock demo; say if you want the fonts served from the app instead (a `@frontend.eng` change).
 6. **Who else can reach it?** The link is public, sign-in is a mock, and both roles are offered to anyone. Share the link only as widely as you are comfortable with. When to record the after metric (Outcome Document) is yours to set.
 7. **`ux-review.md`** has no entry for the G1 flag look or G2 changes (QA open item 3); not a deploy blocker, noted under the template's "UI in scope" rule.
-8. **Not tested:** `scripts/smoke_host.sh` and the guard on a real Render instance; the live font download under the policy. (CI on Linux did run and passed, row 16.)
+8. **Not tested:** the live font download under the policy, and a full review click-through on the live site (operator). The guard and smoke script **were** run on the real host (see Live evidence).
 9. **Small, not mine (`@qa.eng` or `@frontend.eng`):** the visual harness leaves `tests/visual/.tmp-eval-g1`, `-g2` and `-g3` folders that `.gitignore` does not cover (it lists only `.tmp-eval/`), so a stray `git add .` after a visual run would add them. I deleted mine and did not change the ignore rule.
 
 ## Audit
@@ -248,3 +257,4 @@ Custom domain; uptime monitor to keep the free host awake (a ping every 10 minut
   resource created and nothing deployed; no `--no-verify`. Ran: full suite (1173 passed, 4 skipped), `ruff`, the visual check (5 passed), a clean-copy rehearsal of the host build and start commands, `scripts/smoke_host.sh` (15 of 15), guard negative tests, `pip-audit` on both lock files.
 - Handoffs to open (operator): `@qa.eng` (`host-build` job, SEC-010, the visual-folder ignore rule), `@system.arch` (SAD section 5 wording).
 - 2026-12-06 · persona `devops-eng` · action `document-deploy` (operator request) · `AAMAD_TARGET_RUNTIME=crewai` · merged `origin/main` (with #306, `9f672cf`) into the branch (merge, no rebase, no force-push); resolved the `backend/main.py` conflict keeping both `https_only=settings.session_cookie_secure` and the security headers; added `SESSION_COOKIE_SECURE=true` to `render.yaml` and checklist row 17; closed Open Question 3. **Doc sync (operator approved all):** `setup.md` (CI install sentence), `README.md` (CI line, dependencies line, `3.deliver/` line). Spec drift left for `@system.arch`: SAD section 5 "Hosting: local only". No `--no-verify`.
+- 2026-12-06 · persona `devops-eng` · action `document-deploy` (operator request) · `AAMAD_TARGET_RUNTIME=crewai` · recorded the live deploy: the operator's deploy log (guard `RESULT: OK`, names only) and a smoke run of the live URL, 16 of 16. Rows 1 to 3, 5, 7 to 9, 15, 17 now met live. No code or config changed; no model call; no key; `.env` not read; no `--no-verify`. Doc sync: no updates.
