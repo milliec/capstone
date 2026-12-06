@@ -34,6 +34,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
+### H-111: Record the rehearsal run (DL-62) and its EC-011 review time
+- From: @project.mgr (operator request, 2026-12-06)   To: @qa.eng   Date: 2026-12-06
+- Touches: `2.build/qa.md` (EC-011, line "measured on the rehearsal run"), `2.build/evals.md`, `2.build/spike-report.md` (or a short rehearsal note, your choice); sad.md EC-011, DL-62 (read, not edited)
+- Ask: Record `RUN-20261206-1`, the one `rehearsal` run of DL-62, read back from `data/app.db` read-only. What `@project.mgr` read on 2026-12-06: `COMPLETED`, real mode, demo rule on, `stage_attempt` 1; **18 trace lines, all `rehearsal`** (extractor 5, verifier 7, judge 6), no retry, no `validation_error`, no `provider_error`, none off the pinned setting, stop reason `stop`, **US$0.0479** (none estimated); the `spike` count is unchanged (58). Audit: Stage A finished 11:22:20 UTC (G1 open), calendar published 11:29:34 UTC, so **EC-011 review time about 7 min 14 s, under 30 minutes, on a run with no failure**. The demo row was refused (`DEMO_ROW_NOT_APPROVABLE`) then rejected; two `GATE_INCOMPLETE` refusals (Finish pressed with one item undecided at G1 and G2) are guard refusals, not failures. G1: 6 approved, 1 rejected. Judge: 1 `applies`, 1 `does_not_apply`, 4 `unsure`. Calendar: 22 entries, **21 precautionary**, the same split as `RUN-20261124-2`. Please confirm these numbers yourself, say whether the two `GATE_INCOMPLETE` refusals change the EC-011 reading, and record EC-011 as measured.
+- Why: DL-62 makes this run the EC-011 measurement, and B9 starts from a recorded rehearsal.
+- Outcome: (the owner fills this in)
+
 ### H-097: B8, what is left: PRs 2, 4, 5 and 6, in this order, three checks on each, PR 4 waits for the operator
 - From: @project.mgr (operator request, 2026-11-24)   To: @qa.eng   Date: 2026-11-24
 - Touches: `backend/evaluation/` (new run starter, trace export, void rule, copy cases), `tests/tier1/`, `tests/tier2/`, `2.build/qa.md`; sad.md EC-R2, EC-R7, EC-R8, D4, T-D4-1, DL-45 (read, not edited); related: H-095 (`@system.arch`), H-096 (`@backend.eng`)
