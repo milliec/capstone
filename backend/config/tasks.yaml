@@ -30,13 +30,20 @@ extract_rows:
 
     3. For each row give: obligation_name (a short name in the source's own terms); frequency,
     anchor and offset as the paragraph states them; recipient_code from the allowed recipient
-    codes and recipient_name as written; responsible_role, only if this document says who files:
-    the party's name as the document writes it, with no explanation; otherwise "not stated in
-    source"; applicability_rule, the condition the paragraph puts on who must comply, in one plain
-    sentence; business_day_rule, not_confirmed unless the paragraph says what happens when the
-    deadline falls on a weekend or holiday; source_paragraph_id, exactly one ID from this
-    document; and quote, the words in that paragraph that state the deadline, copied character
-    for character as one unbroken piece.
+    codes and recipient_name as written; responsible_role, only if this document names who files
+    or sends the report: the party's name exactly as the document writes it, with no explanation;
+    otherwise write exactly "not stated in source" and nothing else; applicability_rule, the words
+    of the paragraph that say who must comply, copied word for word as one unbroken piece, with no
+    word added, dropped, changed or reordered, and never a summary or a mix of two places;
+    business_day_rule, not_confirmed unless the paragraph says what happens when the deadline falls
+    on a weekend or holiday; source_paragraph_id, exactly one ID from this document; and quote,
+    the words in that paragraph that state the deadline, copied character for character as one
+    unbroken piece.
+
+    Who must comply and who files are two different things. The party the duty is addressed to is
+    named in applicability_rule. It does not go in responsible_role just because the paragraph
+    names it. responsible_role holds a party only when the document says that party files or sends
+    the report.
 
     4. Do not calculate or write any date. Do not use knowledge from outside the document.
 

@@ -6,8 +6,9 @@
 # no test notes). The same guardrail as a real model's output checks these rows before use.
 #
 # "responsible_role": the party as the document writes it, only when the document says who files;
-# otherwise "not stated in source" (card 1, step 3). Business-day rule: not_confirmed, because no
-# source paragraph says what happens on a weekend or holiday.
+# otherwise "not stated in source" (card 1, step 3). "applicability_rule": the paragraph's own words
+# for who must comply, copied word for word (H-115; a code check tests it, as it does the quote).
+# Business-day rule: not_confirmed, because no source paragraph says what happens on a weekend or holiday.
 
 SRC-CSSF15627:
   - obligation_name: Monthly financial information report U1.1
@@ -17,7 +18,7 @@ SRC-CSSF15627:
     recipient_code: CSSF
     recipient_name: CSSF
     responsible_role: fund administrator
-    applicability_rule: The undertaking is subject to Part II of the Law of 17 December 2010.
+    applicability_rule: Each undertaking for collective investment within the scope of this circular
     business_day_rule: not_confirmed
     source_paragraph_id: SRC-CSSF15627-P2
     quote: no later than 10 calendar days after the end of each month
@@ -30,7 +31,7 @@ SRC-UCILAW:
     recipient_code: AED
     recipient_name: Administration de l'enregistrement, des domaines et de la TVA
     responsible_role: not stated in source
-    applicability_rule: The undertaking is established in Luxembourg.
+    applicability_rule: Undertakings for collective investment established in Luxembourg
     business_day_rule: not_confirmed
     source_paragraph_id: SRC-UCILAW-P2
     quote: within 20 calendar days following the end of each calendar quarter
@@ -41,7 +42,7 @@ SRC-UCILAW:
     recipient_code: CSSF
     recipient_name: CSSF
     responsible_role: not stated in source
-    applicability_rule: The undertaking is subject to Part II of this law.
+    applicability_rule: An undertaking for collective investment subject to Part II of this law
     business_day_rule: not_confirmed
     source_paragraph_id: SRC-UCILAW-P3
     quote: within six months of the end of the period to which it relates
@@ -54,7 +55,7 @@ SRC-CNMV:
     recipient_code: CNMV
     recipient_name: CNMV
     responsible_role: local reporting agent
-    applicability_rule: The undertaking is registered with the CNMV for marketing in Spain.
+    applicability_rule: Foreign undertakings for collective investment registered with the CNMV for marketing in Spain
     business_day_rule: not_confirmed
     source_paragraph_id: SRC-CNMV-P1
     quote: within two months after the last calendar day of the quarter
@@ -67,7 +68,7 @@ SRC-RBELAW:
     recipient_code: LBR
     recipient_name: Luxembourg Business Registers
     responsible_role: not stated in source
-    applicability_rule: The entity is a registered entity.
+    applicability_rule: Registered entities
     business_day_rule: not_confirmed
     source_paragraph_id: SRC-RBELAW-P1
     quote: within one month of becoming aware of the event that made the change necessary
@@ -80,7 +81,7 @@ SRC-VATLAW:
     recipient_code: AED
     recipient_name: Administration de l'enregistrement, des domaines et de la TVA
     responsible_role: not stated in source
-    applicability_rule: The taxable person is registered for value added tax in Luxembourg.
+    applicability_rule: Every taxable person registered for value added tax in Luxembourg
     business_day_rule: not_confirmed
     source_paragraph_id: SRC-VATLAW-P1
     quote: by 31 October of the year following the financial year concerned

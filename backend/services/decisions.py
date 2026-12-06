@@ -18,6 +18,7 @@ status at G1 reads "Approval blocked" (ux.md page 4), read from that refusal's a
 import sqlite3
 
 from backend.domain import sources, wording
+from backend.domain.copy_check import check_applicability_copy, check_responsible_role
 from backend.domain.fund_facts import load_fund_facts
 from backend.services import guards, runs
 from backend.services.audit import now_utc, write_audit
@@ -106,6 +107,31 @@ def _decided_line(d: sqlite3.Row) -> dict:
             "reason": d["reason"]}
 
 
+def _code_flags(conn: sqlite3.Connection, run_id: str, records) -> dict[str, list[str]]:
+    """H-115: the two "copy the wording exactly" checks for each model row, as short sentences.
+
+    Derived here from the stored row and the run's stored paragraphs, never stored (like the open
+    question below), so no table is added. Code decides; a failure only FLAGS the row for the
+    specialist. It does not drop the row and it does not block approval. The demo row is code's,
+    not a model's, so it is not checked.
+    """
+    by_document: dict[str, dict[str, str]] = {}
+    for p in conn.execute("SELECT paragraph_id, document_id, paragraph_text FROM paragraphs "
+                          "WHERE run_id = ?", (run_id,)):
+        by_document.setdefault(p["document_id"], {})[p["paragraph_id"]] = p["paragraph_text"]
+    own = {pid: text for document in by_document.values() for pid, text in document.items()}
+    flags: dict[str, list[str]] = {}
+    for r in records:
+        if r["origin"] != "model":
+            flags[r["row_id"]] = []
+            continue
+        applicability = check_applicability_copy(r["applicability_rule"], r["source_paragraph_id"], own)
+        role = check_responsible_role(r["responsible_role"], r["applicability_rule"],
+                                      by_document.get(r["document_id"], {}))
+        flags[r["row_id"]] = [c.mismatch for c in (applicability, role) if not c.passed]
+    return flags
+
+
 def get_g1_view(conn: sqlite3.Connection, run: dict) -> dict:
     """The rows to check at G1, read from what stage A stored, with the H-036 V-8 view fields.
 
@@ -128,6 +154,7 @@ def get_g1_view(conn: sqlite3.Connection, run: dict) -> dict:
            LEFT JOIN row_decisions d ON d.row_id = r.row_id
            WHERE r.run_id = ? ORDER BY r.rowid""", (run["run_id"],)).fetchall()
     # B7: demo rows whose approval has been refused at least once (their audit entries).
+    code_flags = _code_flags(conn, run["run_id"], records)
     blocked = {b["subject_id"] for b in conn.execute(
         "SELECT DISTINCT subject_id FROM audit_log WHERE run_id = ? AND refusal_code = ?",
         (run["run_id"], "DEMO_ROW_NOT_APPROVABLE"))}
@@ -156,6 +183,7 @@ def get_g1_view(conn: sqlite3.Connection, run: dict) -> dict:
             "paragraph": {"document": titles.get(r["document_id"], r["document_id"]),
                           "text": r["paragraph_text"]},
             "flags": flags, "has_flag": bool(flags),
+            "code_flags": code_flags[r["row_id"]],              # H-115, from code, not the AI checker
             "needs_who_files": r["responsible_role"] == SOURCE_SILENT,
             "filing_parties": FILING_PARTIES,
             "open_question": open_questions.get((r["source_paragraph_id"], r["recipient_code"]),
