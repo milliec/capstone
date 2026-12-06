@@ -12,7 +12,7 @@ install CrewAI at all.** Built on `origin/main` at `03388e8` (2026-12-06), branc
   **They cannot cause a model call:** no key exists on the host, `AGENTS_MODE` is `stand_in`, and the host does not even install the agent library.
 - **What a restart does:** the free plan wipes the host's files on every restart, redeploy and after 15 idle minutes, so the database starts empty each time. For a
   mock-data demo that is fine and it is also a clean reset. The first visit after an idle spell takes about a minute to wake up.
-- **Checklist:** every row is **met live** except row 14 (the operator confirms Render never asked for a card) and the operator's own click-through (section 8, step 7). The guard's HOST CHECK block from the live log and a 16 of 16 smoke run on the live URL are recorded below.
+- **Checklist:** **every row is met live (rows 1 to 17).** Evidence: the guard's HOST CHECK block from the live log, a 16 of 16 smoke run on the live URL by `@devops.eng`, the same 16 of 16 reproduced by the operator from a second machine, the operator's own G1 to G3 click-through (fonts and layout fine), and the operator's confirmation that Render asked for no card or payment. **SEC-003 is also closed** (the operator's `chmod 600` on the only `.env`).
 
 ## 1. Release scope
 
@@ -22,7 +22,7 @@ install CrewAI at all.** Built on `origin/main` at `03388e8` (2026-12-06), branc
   test the pages on a real host; the smoke script below does the mechanical part.
 - **`security.md` status:** B10 done at `c22e49d`: no Critical or High; 14 findings. This PR closes **SEC-001** (lock file), **SEC-002** (export folder ignored),
   **SEC-008** (partly: CI installs from the lock; actions are still pinned by tag, not hash), **SEC-011** (headers, `/openapi.json`) and **SEC-013** (`filelock`).
-  Not closed: SEC-003 (`.env` file mode, operator), SEC-006, SEC-010, SEC-012 (other owners).
+  **SEC-003** (`.env` file mode) is closed too: the operator did `chmod 600` on the only `.env` on 2026-12-06. Not closed: SEC-006, SEC-010, SEC-012 (other owners).
 - **`evals.md` status:** baseline cycle recorded, three criteria missing. **Not applicable to this host:** the host makes no model call, so evals.md's Production
   Monitoring Recommendations (trace fields, cost dashboards, alert thresholds) have nothing to attach to here. They stay with the local evaluation runs.
 - **App code changed in this PR (small, display and hosting only):** `backend/web/security_headers.py` (new), `backend/main.py` (about 14 lines: headers, and
@@ -152,7 +152,7 @@ Escalation for every row: the person who sees it tells the operator; the operato
 - **Before metric:** no hosted copy exists; nobody except the operator can try the review end to end.
 - **Auditable control:** the deploy log's HOST CHECK block plus a passing `scripts/smoke_host.sh https://<the service URL>` (16 checks on https), saved by the operator.
 - **Measurement owner:** the operator.
-- **When the after metric will be recorded:** by the operator right after the first deploy (the smoke result), and again after every redeploy or restart they notice. The date is for the operator to set (Open Questions).
+- **When the after metric will be recorded:** **recorded 2026-12-06.** The operator ran `scripts/smoke_host.sh` on the live URL from a second machine: 16 of 16 PASS (see Live evidence). Re-run it after every redeploy or restart the operator notices.
 - **Reuse note:** `scripts/smoke_host.sh` works against any URL, including `http://127.0.0.1:8000`. `scripts/check_host_env.py` can guard any other host.
 
 ## 7. Rollback
@@ -184,7 +184,7 @@ Status: **Met (rehearsal)** = shown on a clean copy with the host's exact build 
 | 11 | `filelock` 4.3.0 or newer (SEC-013) | 4.3.3 in the lock; `pip-audit` no longer lists it | **Met** |
 | 12 | `pip-audit` on the lock files | host lock: clean; full lock: only accepted `chromadb` (SEC-014) | **Met** |
 | 13 | Evaluation export ignored (SEC-002) | `.gitignore` line; `git check-ignore` matches `project-context/2.build/logs/…`; test | **Met** |
-| 14 | Free tier, no card | Render free web service; no card on Render's free-plan pages | **Met on paper**; the operator confirms Render never asked for a card or payment (if it did: stop) |
+| 14 | Free tier, no card | Render free web service; no card on Render's free-plan pages; **the operator confirmed on 2026-12-06 that Render asked for no card or payment** | **Met (live)** |
 | 15 | Live host answers and passes the smoke script | `scripts/smoke_host.sh https://<service URL>` | **Met (live): 16 of 16, 2026-12-06** |
 | 17 | Session cookie has the `Secure` flag on the host (SEC-004 follow-up, #306) | `render.yaml` sets `SESSION_COOKIE_SECURE=true`; `test_host_deploy.py` checks it; `tests/tier1/test_session_cookie_secure.py` (#306) shows the flag is on the cookie only when set; smoke script check `Secure flag on the session cookie` | **Met (rehearsal and live)** |
 | 16 | CI green on the PR (new `host-build` job on Linux) | PR #305: `checks` passed (install from the lock, lint, tests) and `host-build` passed (guard, start, smoke script) on Linux | **Met** |
@@ -197,7 +197,8 @@ From the host's own deploy log (pasted by the operator) and a smoke run from out
 - **Variable names on the host:** the guard printed the full list. I read every name: none ends in `_API_KEY`, none starts with `OPENAI_` or `LLM_MODEL_`, and `SPEND_ACTIVITY` is absent. Ours are `AGENTS_MODE`, `PYTHON_VERSION`, `SESSION_SECRET`, `SESSION_COOKIE_SECURE` (plus `PORT`); the rest are Render's own (`RENDER_*`, `KUBERNETES_*`, tool paths). The list is long because the free build image carries many tool variables; none of them is ours or a key.
 - **Start:** uvicorn started after the guard; Render's `/health` checks returned 200. `HEAD /` returned 405 (Render's own probe; the app does not allow HEAD on `/`; harmless).
 - **Smoke, from outside:** `scripts/smoke_host.sh https://compliance-calendar-demo.onrender.com` gave **16 of 16 PASS**, including the six security headers, `script-src 'none'`, the signed-out `/openapi.json` redirect with no route list, the **`Secure` flag on the session cookie**, and the specialist page saying "stand-in agents" and never "real model".
-- **Not covered:** the operator's own click-through of a full review (G1 to G3), the live font download under the policy, and whether Render asked for a card.
+- **Operator, 2026-12-06:** reproduced `scripts/smoke_host.sh` **16 of 16 PASS** on the live URL from a second machine; completed a **G1 to G3 click-through on the live site, fonts and layout fine** (so the live font download works under the policy); confirmed **Render asked for no card or payment**; and did **`chmod 600` on the only `.env`** (SEC-003). `@devops.eng` checked the file's permissions only (mode 600) and that no worktree holds a copy; no value was read.
+- **Not covered:** nothing from the original list. Not tested: behaviour under many simultaneous visitors.
 
 **Section 5 gaps: does the hosted deploy keep each one safe?** (`security.md` section 5, accepted by the operator for local use; the planned-deploy condition is stand-in only, no key.)
 
@@ -217,8 +218,8 @@ From the host's own deploy log (pasted by the operator) and a smoke run from out
 4. ~~(done 2026-12-06)~~ Wait for the deploy to turn **Live**. Open **Logs**: find the block starting `HOST CHECK (stand-in only)` and confirm it ends `RESULT: OK`. **Copy that block** (names only, no values) into the PR or to me: it is the live proof for checklist rows 1 to 7.
 5. ~~(covered 2026-12-06 by the guard's name list in the live log)~~ In **Environment**, confirm only `AGENTS_MODE`, `PYTHON_VERSION`, `SESSION_SECRET` exist (Render adds `PORT` and its own at run time). **Do not add anything**, least of all a model key.
 6. ~~(done 2026-12-06, run by `@devops.eng`: 16 of 16)~~ On your laptop run `scripts/smoke_host.sh https://<the service URL>`; all checks (15 on plain http, 16 on the https host: the extra one is the `Secure` cookie flag) should say PASS. First call may take a minute while the free host wakes.
-7. **Click through it once yourself:** sign in as the specialist, start a review, go through G1, G2, G3. Check the page looks right (see Open Questions: the policy allows Google Fonts and inline styles).
-8. Decide the open items below. **Also (SEC-003, not part of this PR):** `chmod 600 .env` and each worktree copy of it.
+7. ~~(done 2026-12-06 by the operator: G1 to G3, fonts and layout fine)~~ **Click through it once yourself:** sign in as the specialist, start a review, go through G1, G2, G3. Check the page looks right.
+8. ~~(SEC-003 done 2026-12-06: `chmod 600` on the only `.env`)~~ Decide the open items below.
 
 ## Future Work (deferred, not MVP)
 
@@ -243,11 +244,11 @@ Custom domain; uptime monitor to keep the free host awake (a ping every 10 minut
 1. **SAD wording (`@system.arch`).** SAD section 5 still says "Hosting: local only", and the Never row keeps `DEPLOY_MODE` parked. DL-66 allows a stand-in-only host, and the operator asked for this one. Should section 5 name this hosted copy? (I did not edit the SAD.)
 2. **Host choice (operator).** Confirm Render. If you prefer another free host, the guard, the lock files and the smoke script carry over; only `render.yaml` changes.
 3. **`Secure` cookie flag: resolved.** #306 added `SESSION_COOKIE_SECURE`; `render.yaml` sets it to `true` (checklist row 17).
-4. **Page look under the new policy.** The pages need `style="..."` attributes and Google Fonts, so the policy allows both; scripts are fully blocked and no template uses one. **I ran the visual snapshot check on this branch: 5 passed, no snapshot changed or re-recorded.** Limit: the check feeds the pages a pinned copy of the font stylesheet, so it does not prove the live font download works under the policy. Your click-through (operator step 7) covers that; if the fonts look wrong, the fix is one word in `font-src` or `style-src`.
+4. **Page look under the new policy: resolved.** The pages need `style="..."` attributes and Google Fonts, so the policy allows both; scripts are fully blocked and no template uses one. The visual snapshot check passed (5 passed, nothing re-recorded) but feeds the pages a pinned copy of the font stylesheet. **The operator's live click-through on 2026-12-06 found fonts and layout fine**, which covers the live font download.
 5. **Google Fonts** is loaded from Google by every page (existing behaviour), so each visitor's browser contacts Google. Fine for a mock demo; say if you want the fonts served from the app instead (a `@frontend.eng` change).
 6. **Who else can reach it?** The link is public, sign-in is a mock, and both roles are offered to anyone. Share the link only as widely as you are comfortable with. When to record the after metric (Outcome Document) is yours to set.
 7. **`ux-review.md`** has no entry for the G1 flag look or G2 changes (QA open item 3); not a deploy blocker, noted under the template's "UI in scope" rule.
-8. **Not tested:** the live font download under the policy, and a full review click-through on the live site (operator). The guard and smoke script **were** run on the real host (see Live evidence).
+8. **Tested live:** the guard and smoke script on the real host (16 of 16, by `@devops.eng` and again by the operator from a second machine), and a full G1 to G3 click-through by the operator. Still untested: load from many simultaneous visitors.
 9. **Small, not mine (`@qa.eng` or `@frontend.eng`):** the visual harness leaves `tests/visual/.tmp-eval-g1`, `-g2` and `-g3` folders that `.gitignore` does not cover (it lists only `.tmp-eval/`), so a stray `git add .` after a visual run would add them. I deleted mine and did not change the ignore rule.
 
 ## Audit
@@ -258,3 +259,4 @@ Custom domain; uptime monitor to keep the free host awake (a ping every 10 minut
 - Handoffs to open (operator): `@qa.eng` (`host-build` job, SEC-010, the visual-folder ignore rule), `@system.arch` (SAD section 5 wording).
 - 2026-12-06 · persona `devops-eng` · action `document-deploy` (operator request) · `AAMAD_TARGET_RUNTIME=crewai` · merged `origin/main` (with #306, `9f672cf`) into the branch (merge, no rebase, no force-push); resolved the `backend/main.py` conflict keeping both `https_only=settings.session_cookie_secure` and the security headers; added `SESSION_COOKIE_SECURE=true` to `render.yaml` and checklist row 17; closed Open Question 3. **Doc sync (operator approved all):** `setup.md` (CI install sentence), `README.md` (CI line, dependencies line, `3.deliver/` line). Spec drift left for `@system.arch`: SAD section 5 "Hosting: local only". No `--no-verify`.
 - 2026-12-06 · persona `devops-eng` · action `document-deploy` (operator request) · `AAMAD_TARGET_RUNTIME=crewai` · recorded the live deploy: the operator's deploy log (guard `RESULT: OK`, names only) and a smoke run of the live URL, 16 of 16. Rows 1 to 3, 5, 7 to 9, 15, 17 now met live. No code or config changed; no model call; no key; `.env` not read; no `--no-verify`. Doc sync: no updates.
+- 2026-12-06 · persona `devops-eng` · action `document-deploy` (operator request) · `AAMAD_TARGET_RUNTIME=crewai` · recorded the operator's confirmations: smoke 16 of 16 reproduced from a second machine, a G1 to G3 click-through on the live site (fonts and layout fine), no card or payment asked by Render (row 14 met), and SEC-003 done (`chmod 600` on the only `.env`; only the file's mode was read, never a value). Open Questions 4 and 8 and the Outcome Document updated. Also this PR: README live-demo block and settings row, `.gitignore` rule for `tests/visual/.tmp-eval-g*/`. Docs and ignore rule only; no code, config or key touched; no `--no-verify`. Doc sync: README edited at the operator's request; nothing else stale.
