@@ -8,7 +8,7 @@ do) creates no app and no database file.
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
@@ -21,6 +21,7 @@ from backend.settings import Settings, load_settings
 from backend.web.deps import NotSignedIn, render
 from backend.web.refusal_pages import render_refused
 from backend.web.routes import calendar, gates, runs, sign_in
+from backend.web.security_headers import SecurityHeadersMiddleware
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -37,16 +38,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     finally:
         conn.close()
 
-    app = FastAPI(title="Compliance calendar (demo)", docs_url=None, redoc_url=None)
+    app = FastAPI(title="Compliance calendar (demo)", docs_url=None, redoc_url=None,
+                  openapi_url=None)
     app.state.settings = settings
 
     # The signed session cookie that holds the mock identity (SAD §4). Signed means the browser
     # cannot change it without the server noticing; it is not encrypted, and holds no secret.
     app.add_middleware(SessionMiddleware, secret_key=settings.session_secret,
                        session_cookie="session", same_site="lax", https_only=False)
+    # Basic security headers on every response (SEC-011).
+    app.add_middleware(SecurityHeadersMiddleware)
 
     for module in (sign_in, runs, gates, calendar):
         app.include_router(module.router)
+
+    @app.get("/openapi.json", include_in_schema=False)
+    def openapi_json(request: Request):
+        # SEC-011: the list of every route is not for signed-out visitors. They get the same answer
+        # as for any page that does not exist (a redirect to sign-in, see http_error below).
+        if identity_from_session(request.session) is None:
+            raise StarletteHTTPException(status_code=404)
+        return JSONResponse(app.openapi())
 
     # Display only (frontend.md W-3): serve the one stylesheet at /static/site.css (SAD §3).
     app.mount("/static", StaticFiles(directory=Path(__file__).parent / "web" / "static"),
