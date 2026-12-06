@@ -39,7 +39,7 @@ install CrewAI at all.** Built on `origin/main` at `03388e8` (2026-12-06), branc
 | Why `0.0.0.0` | Render must reach the app. The app's own default is `127.0.0.1` (SEC-004). The host is the only place that sets it. |
 | Port | `$PORT`, set by Render |
 | Health check | `GET /health` (`{"status":"ok"}`), already in the app |
-| Auto deploys | **off** (`autoDeploy: false`): a deploy happens only when the operator clicks it |
+| Auto deploys | **after green CI** (`autoDeployTrigger: checksPass`, which replaces the deprecated `autoDeploy: false`). Deploys now happen automatically: each push to `main` runs CI, and Render deploys that commit only if every check passes. Render does not deploy if a check fails or if no checks are detected, so a red `main` stays on the previous deploy. **Why this is safe:** auto deploy changes *when* a build starts, not *what* runs. Every deploy still goes through the same build and the same start command, so the start-up guard (`scripts/check_host_env.py`) runs on every automatic deploy and refuses to start if a model key or `AGENTS_MODE=real` ever appears. A manual deploy from the dashboard still works. |
 | Disk | none (free plan). The SQLite file `data/app.db` is created on start and lost on restart |
 | Free-plan limits | spins down after 15 idle minutes (about 1 minute to wake); 512 MB; pooled 750 instance-hours a month, then suspended until next month (a hard stop, not a charge); Render may restart it at any time; no shell access |
 
