@@ -6,8 +6,9 @@
      document's text names. It is never the applicability subject, even when that text is in the
      source.
 
-A failure FLAGS the row at G1 (the row stays, and the specialist can still approve it); it does not
-drop the row and it does not block approval, unlike a failed quote check. The checks run in code, so
+A failure FLAGS the row at G1 (the row stays, and the specialist can still approve it, with a written
+reason, like a row the verifier flagged); it does not drop the row and it does not block approval,
+unlike a failed quote check. The checks run in code, so
 no model can overrule them. Tests use the mock source paragraphs (as test_quote_check.py does) and
 never the answer key.
 """
@@ -20,6 +21,7 @@ from backend.domain.copy_check import NOT_STATED, check_applicability_copy, chec
 from backend.domain.schemas import Row
 from backend.runtime import agents, stages
 from backend.services import FUND_ID, decisions, runs, stage_store
+from backend.services.refusals import Refused
 
 
 @pytest.fixture(scope="module")
@@ -178,17 +180,20 @@ def test_the_stand_in_rows_pass_both_checks_so_the_happy_path_has_no_new_flags(c
 
 
 def _bad_extractor(real_extract, applicability, role):
-    """An extractor that returns the stand-in rows, with the first document's two fields changed."""
+    """An extractor that returns the stand-in rows, with the first document's two fields changed.
+
+    A field given as None is left as the stand-in wrote it, so one half can be bad on its own."""
     def extract(settings, **kwargs):
         rows = real_extract(settings, **kwargs)
         if kwargs["document_id"] == "SRC-CSSF15627":
-            rows = [Row.model_validate({**rows[0].model_dump(), "applicability_rule": applicability,
-                                        "responsible_role": role})]
+            changes = {"applicability_rule": applicability, "responsible_role": role}
+            rows = [Row.model_validate({**rows[0].model_dump(),
+                                        **{k: v for k, v in changes.items() if v is not None}})]
         return rows
     return extract
 
 
-def test_a_bad_row_is_flagged_at_g1_kept_and_still_approvable(conn, settings, monkeypatch):
+def test_a_bad_row_is_flagged_at_g1_kept_and_approvable_with_a_reason(conn, settings, monkeypatch):
     monkeypatch.setattr(agents, "extract_rows", _bad_extractor(
         agents.extract_rows, "The undertaking is within the scope.", "depositary"))
     run = _stored_run(conn, settings)
@@ -202,13 +207,92 @@ def test_a_bad_row_is_flagged_at_g1_kept_and_still_approvable(conn, settings, mo
     assert all(r["code_flags"] == [] for r in view["rows"][1:])   # the other rows are untouched
     assert view["summary"]["flags"] == 1                          # the checker's count is not changed
 
-    # A code flag asks for a look; it does not block approval the way a failed quote check does.
+    # A code flag does not block approval the way a failed quote check does: the specialist can still
+    # approve, but only with a written reason (see the flagged-needs-reason tests below).
     row_id = f"ROW-{run['run_id']}-1"
-    decisions.decide_row(conn, row_id=row_id, version=1, decision="approve",
-                         business_day_rule="roll_forward", who_files="AIFM", approve_reason=None,
-                         reject_reason=None, actor="specialist-1")
+    _approve(conn, row_id, reason="Checked the source: the wording is fine")
     assert conn.execute("SELECT decision FROM row_decisions WHERE row_id = ?",
                         (row_id,)).fetchone()["decision"] == "approve"
+
+
+# --- A flag from the code checks needs a written reason to approve, like a verifier flag ----------
+# The flags are still worked out when needed, never stored (F-7): these tests also check that.
+
+def _approve(conn, row_id, reason=None):
+    return decisions.decide_row(conn, row_id=row_id, version=1, decision="approve",
+                                business_day_rule="roll_forward", who_files="AIFM",
+                                approve_reason=reason, reject_reason=None, actor="specialist-1")
+
+
+def _counts(conn):
+    return [conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+            for t in ("row_decisions", "flags")]
+
+
+@pytest.mark.parametrize("applicability, role", [
+    ("The undertaking is within the scope.", None),        # only the applicability half is bad
+    (None, "depositary"),                                  # only the role half is bad
+    ("The undertaking is within the scope.", "depositary"),    # both
+])
+def test_t_flagged_needs_reason_approving_a_code_flagged_rule_needs_a_reason(
+        conn, settings, monkeypatch, applicability, role):
+    monkeypatch.setattr(agents, "extract_rows",
+                        _bad_extractor(agents.extract_rows, applicability, role))
+    run = _stored_run(conn, settings)
+    row_id = f"ROW-{run['run_id']}-1"
+    assert decisions.get_g1_view(conn, run)["rows"][0]["code_flags"]      # it is code-flagged
+    assert conn.execute("SELECT COUNT(*) FROM flags WHERE row_id = ?", (row_id,)).fetchone()[0] == 0
+
+    before = _counts(conn)
+    audits = conn.execute("SELECT COUNT(*) FROM audit_log WHERE event_type = 'refusal'").fetchone()[0]
+    for blank in (None, "", "   "):                         # none, empty, or only spaces
+        with pytest.raises(Refused) as caught:
+            _approve(conn, row_id, reason=blank)
+        assert caught.value.refusal.code == "REASON_REQUIRED"
+        assert caught.value.refusal.anchor == "row-1"
+    assert _counts(conn) == before                          # nothing stored: no decision, no flag
+    assert conn.execute("SELECT COUNT(*) FROM audit_log WHERE event_type = 'refusal'"
+                        ).fetchone()[0] == audits + 3       # each refusal audited once
+
+    _approve(conn, row_id, reason="  Checked the source: the wording is fine ")
+    stored = conn.execute("SELECT decision, reason FROM row_decisions WHERE row_id = ?",
+                          (row_id,)).fetchone()
+    assert (stored["decision"], stored["reason"]) == ("approve", "Checked the source: the wording is fine")
+    assert _counts(conn) == [before[0] + 1, before[1]]      # still no flag row stored (F-7)
+
+
+def test_t_flagged_needs_reason_rejecting_a_code_flagged_rule_is_unchanged(conn, settings, monkeypatch):
+    monkeypatch.setattr(agents, "extract_rows", _bad_extractor(
+        agents.extract_rows, "The undertaking is within the scope.", "depositary"))
+    run = _stored_run(conn, settings)
+    row_id = f"ROW-{run['run_id']}-1"
+    decisions.decide_row(conn, row_id=row_id, version=1, decision="reject", business_day_rule=None,
+                         who_files=None, approve_reason=None, reject_reason="Wrong wording",
+                         actor="specialist-1")
+    assert conn.execute("SELECT decision FROM row_decisions WHERE row_id = ?",
+                        (row_id,)).fetchone()["decision"] == "reject"
+
+
+def test_t_unflagged_unchanged_a_clean_rule_still_approves_without_a_reason(conn, settings):
+    run = _stored_run(conn, settings)
+    view = decisions.get_g1_view(conn, run)
+    clean = view["rows"][0]
+    assert clean["code_flags"] == [] and not clean["has_flag"]            # no flag of either kind
+    row_id = clean["row_id"]
+    _approve(conn, row_id)                                  # no reason given
+    stored = conn.execute("SELECT decision, reason FROM row_decisions WHERE row_id = ?",
+                          (row_id,)).fetchone()
+    assert (stored["decision"], stored["reason"]) == ("approve", None)
+
+
+def test_t_unflagged_unchanged_the_verifier_flagged_rule_still_needs_a_reason(conn, settings):
+    run = _stored_run(conn, settings)
+    row_id = f"ROW-{run['run_id']}-3"                       # the stand-in's one verifier flag
+    assert decisions.get_g1_view(conn, run)["rows"][2]["code_flags"] == []   # not a code flag
+    with pytest.raises(Refused) as caught:
+        _approve(conn, row_id)
+    assert caught.value.refusal.code == "REASON_REQUIRED"
+    _approve(conn, row_id, reason="The source is the later one")
 
 
 def test_the_page_says_so_and_a_clean_row_shows_nothing_new(conn, settings, specialist_client, monkeypatch):

@@ -207,12 +207,15 @@ def decide_row(conn: sqlite3.Connection, *, row_id: str, version: int, decision:
 
     Approve needs: a quote check that passed (QUOTE_CHECK_FAILED); a business-day rule
     (BUSINESS_DAY_RULE_REQUIRED); a filing party when the source is silent and one the page offers
-    (WHO_FILES_REQUIRED, VALIDATION); and a reason when the rule is flagged (REASON_REQUIRED).
+    (WHO_FILES_REQUIRED, VALIDATION); and a reason when the rule is flagged, by the verifier or by
+    the H-115 code checks (REASON_REQUIRED).
     Reject needs a reason. The fields of the answer not chosen are ignored (DL-48).
     """
     row = conn.execute(
-        """SELECT r.*, q.result AS quote_result FROM rows r
-           JOIN quote_checks q ON q.row_id = r.row_id WHERE r.row_id = ?""", (row_id,)).fetchone()
+        """SELECT r.*, q.result AS quote_result, p.document_id FROM rows r
+           JOIN quote_checks q ON q.row_id = r.row_id
+           JOIN paragraphs p ON p.run_id = r.run_id AND p.paragraph_id = r.source_paragraph_id
+           WHERE r.row_id = ?""", (row_id,)).fetchone()    # document_id: the H-115 role check needs it
     if row is None:
         raise NotFound(row_id)
     run = runs.get_run(conn, row["run_id"])
@@ -250,7 +253,10 @@ def decide_row(conn: sqlite3.Connection, *, row_id: str, version: int, decision:
             refuse_here("WHO_FILES_REQUIRED")
         if silent and who_files not in [value for value, _ in FILING_PARTIES]:
             refuse_here("VALIDATION", "field", field="who files")
-        if _flags(conn, row_id) and not reason:
+        # A flag from the verifier (stored) or from the H-115 code checks (worked out now, from the
+        # stored row and paragraphs, as at page build; never stored, F-7) both need a written reason.
+        flagged = bool(_flags(conn, row_id) or _code_flags(conn, run["run_id"], [row])[row_id])
+        if flagged and not reason:
             refuse_here("REASON_REQUIRED", "approve_flag")
         rule, filer = business_day_rule, (who_files if silent else None)
 
