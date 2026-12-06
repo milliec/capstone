@@ -307,6 +307,14 @@ second decision of its own: confirming routine rows together would break the rul
 approvals. It's like a smoke alarm that goes off whenever you cook: it is safe, and it still teaches
 people to take the battery out (DL-63).
 
+**"Is it in the source?" is a weaker test than "is it the right thing?".** The extractor was putting
+the group a rule covers ("Registered entities") into the field for who files. A check that only asks
+whether the value appears in the source paragraph would have let it through, because the source does
+say those words. So the second check also asks where the words came from: a value that sits inside
+the applicability sentence is the group covered, not the filer, and is refused. Test the mistake you
+saw, not just the rule you wrote down (H-115). And a check that flags a row (shows it, keeps it, lets
+the specialist decide) is not the same as one that blocks it; say which one you built and why.
+
 ## 3. Testing and evaluation
 
 **An answer key is how you prove the agents work.** QA runs the agents on the mock sources and compares
@@ -793,3 +801,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-02 · added one note in theme 3 (an "unsure" rule has two confident mistakes; name both) and one in theme 4 (a public status line goes stale in several places; check the code, find every copy, wait for CI before merging), from the README summary and status updates (#261 to #264)
 - 2026-12-06 · added one note in theme 2 (a safe default has a cost someone else pays; a demo can hide how often a precaution fires; DL-63) and one in theme 4 (a new worktree lacks the ignored files the checks read; link them in, never skip the hook)
 - 2026-12-06 · added one note in theme 4 (a branch can be open in only one worktree; check `git worktree list` before agreeing to share one; wait for the merge or use your own branch), from recording DL-64
+- 2026-12-06 · added one note in theme 2 (a "is it in the source" test is weaker than "is it the right thing"; flag versus block), from H-115

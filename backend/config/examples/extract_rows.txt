@@ -12,10 +12,10 @@ Answer:
   "recipient_code": "SSA",
   "recipient_name": "Sample Supervisory Authority",
   "responsible_role": "not stated in source",
-  "applicability_rule": "The fund falls within the circular.",
+  "applicability_rule": "Each fund that falls within this circular",
   "business_day_rule": "roll_forward",
   "source_paragraph_id": "SRC-SAMPLE-P1",
   "quote": "by the fifteenth calendar day after the close of every quarter"
 }]}
 
-Why: P1 states a duty, so it gives one row. It says who must comply but not who sends the return, so responsible_role is "not stated in source". It states what happens on a non-business day, so the business-day rule is taken from the text; had it been silent, the rule would be not_confirmed. P2 gives the authority a power and puts no deadline on the fund, so it gives no row.
+Why: P1 states a duty, so it gives one row. Its applicability_rule is the paragraph's own words for who must comply, copied as they stand. The paragraph says who must comply but not who sends the return, so responsible_role is "not stated in source", not the fund that must comply. It states what happens on a non-business day, so the business-day rule is taken from the text; had it been silent, the rule would be not_confirmed. P2 gives the authority a power and puts no deadline on the fund, so it gives no row.

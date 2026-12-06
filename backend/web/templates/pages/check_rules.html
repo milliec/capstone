@@ -118,6 +118,10 @@
           {%- else %}Quote check: failed. The quote does not appear word for word in paragraph {{ r.source_paragraph_id }}. This rule can only be rejected.{% endif %}
         </p>
         {%- endif %}
+        {#- H-115: shown only when code found a copy problem, so a clean rule's card is unchanged. It is a flag, not a block: the rule can still be approved. -#}
+        {%- for message in r.code_flags %}
+        <p class="check">Checked by code: {{ message }} Compare it with the paragraph below; you can still approve or reject it.</p>
+        {%- endfor %}
 
         {%- if r.paragraph is defined %}
         <h3>Paragraph {{ r.source_paragraph_id }}, {{ r.paragraph.document }}</h3>
