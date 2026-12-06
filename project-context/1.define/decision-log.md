@@ -1742,6 +1742,39 @@ or adds to a Define document, so it is logged here as DL-13 requires.
   (frozen until after the demo).
 - **Changed**: this entry; the DL-65 row, one sentence in EC-R9 and two change-log lines in `sad.md`.
 
+### DL-66 · A CSRF token is required before any hosted use with real mode, a model key or real data; a stand-in-only deploy with mock data and no key may run without it
+
+- **Status: confirmed by the operator, 2026-12-06** (decision 3 on `security.md`, PR #301, Open Question 6).
+  Docs only: no code, no test, no prompt, no eval change, no model call. Nothing is built by this entry.
+- **What was open.** `sad.md` §8 says "a token on every form is required before any hosted use". The
+  operator has accepted SEC-005 (no CSRF token) in `security.md` for the planned deploy, which is
+  stand-in only with no model key on the host. Accepting it for a deployed copy departs from the
+  sentence as it was written, so one of the two had to change (`@security.eng`, Open Question 6).
+- **Decision** (the operator, 2026-12-06).
+  1. **The CSRF token (CR-031) is required before any hosted use that has any of these three:** real
+     mode (`AGENTS_MODE=real`), a model key on the host, or real data.
+  2. **A stand-in-only deploy with mock data and no model key may run with SEC-005 accepted.** The
+     conditions the operator attached to that deploy stay in `security.md` (for example a real random
+     `SESSION_SECRET`); this entry does not repeat or change them.
+  3. **The token is still not built now.** It stays in the parked F-18 design (CR-031, block S3,
+     Appendix A) and the Build card and Never row are unchanged. This entry only changes *when* it
+     becomes required, not whether it is built in Build week.
+- **Why (the operator's wording, 2026-12-06).** In a stand-in-only copy with mock data and no key, a forged cross-site form can do nothing a
+  visitor could not already do: there is nothing to spend, and only mock demo data to change. Real mode, a key or real data each remove one of those protections. Then
+  `POST /specialist/runs` can spend money, and a forged form can change real records. `SameSite=Lax` is
+  then not a sufficient defence on its own (SEC-005: cookies are not scoped by port).
+- **Stated plainly: what enforces "no key on the host".** `DEPLOY_MODE` and its start-up refusal
+  (T-HOST-1) are parked with F-18, so **no code in the application stops a key being set on a host**.
+  The rule is held by how the host is configured, which is `@devops.eng`'s deploy PR and the operator's
+  to check. This entry does not add a guard; adding one is a SAD change and a handoff first.
+- **Not changed**: the Build card, the Never row, the parked F-18 design and its blocks S1 to S4,
+  `DEPLOY_MODE`, T-CSRF-1 and T-HOST-1 (still parked), `AGENTS_MODE=stand_in`, any code, and
+  `docs/architecture-decisions-summary.html` (frozen until after the demo). Decisions 1, 2 and 4 of the
+  same message (SEC-014, the spend limit, the host checks) are `@security.eng`'s and `@devops.eng`'s
+  and are not recorded here.
+- **Changed**: this entry; the DL-66 row, the §8 CSRF row, the paragraph under it, the Appendix A banner
+  and one change-log line in `sad.md`.
+
 ## Audit
 
 - 2026-11-09 · persona `product-mgr` · action `update` · log created; DL-01 to DL-12 from the UX and
@@ -1832,3 +1865,4 @@ or adds to a Define document, so it is logged here as DL-13 requires.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction) · action `update` · new DL-63: "unsure" rules are kept and shown as "May not be required" (precaution), and the cost is a GP calendar that can fill with "maybe" dates (22 dates, 21 labelled, in `RUN-20261206-1` and `RUN-20261124-2`; the stand-in demo shows 4); accepted for the capstone because a missed obligation costs more and the specialist is accountable at G2; future mitigation (specialist resolves "unsure" at G2, with stakes-based review routing) is not built in Sprint 5 and needs a decision on SD AC-026. Docs only: no code, no prompt, no eval change, no database query, no model call. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction) · action `update` · new DL-64: the evaluation cap raised from 63 to 74 for the one cycle (63 + the 11 calls, US$0.0268, already used by `RUN-20261206-2`, which was abandoned at G1 by a script gap, not an agent failure; handoff H-114); three fresh runs fit on the fixed commit; the abandoned run stays in the record and is not counted towards the cycle; no other change. The code still says 63 until H-113 (`@backend.eng`) changes it. H-114's ask to change the other 63s in `sad.md` is not done here (operator's choice of scope). Docs only: no code, no test, no prompt, no eval change, no database query, no model call. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-12-06 · persona `project-mgr` (at the operator's instruction; this file is owned by `system-arch`) · action `update` · new DL-65: after the B9 baseline the operator fixes the extractor's role field and the applicability copy together (H-115, #287) and measures it with one tuning run, reported as one run and not a cycle (no 3-of-3, no pass claimed, not best-of, never replaces the baseline); paid from the tuning cap (60, none used) because evaluation has only 6 of 74 left; recorded after #287 merged; the tuning-run method is open (the starter accepts only `evaluation`); handoff H-116. Also an update note on DL-64 (the cap in the code is 74, H-113 #278; the live 63s in `sad.md` now say 74; H-114 closed). Docs only: no code, no real call. `AAMAD_TARGET_RUNTIME=crewai`.
+- 2026-12-06 · persona `system-arch` (at the operator's instruction; `security.md` Open Question 6, PR #301) · action `update` · new DL-66: a CSRF token (CR-031) is required before any hosted use with real mode, a model key or real data; a stand-in-only deploy with mock data and no key may run with SEC-005 accepted; the token is still not built now (F-18 stays parked); stated plainly that no code enforces "no key on the host" while `DEPLOY_MODE` is parked. Docs only: no code, no test, no real call. `AAMAD_TARGET_RUNTIME=crewai`.
