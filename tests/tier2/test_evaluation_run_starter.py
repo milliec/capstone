@@ -118,7 +118,7 @@ def test_the_plan_shows_the_commit_models_projected_calls_and_the_cap(env, spike
     text = console.text
     assert COMMIT in text and all(model in text for model in MODELS.values())
     assert "19 calls expected" in text and "21 at most" in text           # (5 + 6 + 6) + 2 copy cases; the most seen + 2
-    assert "0 of 63" in text and "--go" in text
+    assert "0 of 74" in text and "--go" in text
     assert fake.requests == []                                              # nothing sent
     assert not (tmp_path / "app.db").exists() and not spike_db.exists()     # nothing created
 
@@ -160,8 +160,8 @@ def test_there_is_no_command_line_way_to_turn_the_planted_row_on(env, spike_db, 
         start(env, spike_db, tmp_path, Console(), "--planted-row")
 
 
-@pytest.mark.parametrize("used,allowed", [(42, True), (43, False), (63, False)])
-def test_the_run_must_fit_under_the_63_call_cap_counting_the_worst_case(
+@pytest.mark.parametrize("used,allowed", [(53, True), (54, False), (74, False)])   # 53 + 21 = 74; 54 + 21 = 75
+def test_the_run_must_fit_under_the_74_call_cap_counting_the_worst_case(
         used, allowed, env, tmp_path, spike_db, fake):
     add_spike_lines(spike_db, used)
     console = Console()
@@ -169,7 +169,7 @@ def test_the_run_must_fit_under_the_63_call_cap_counting_the_worst_case(
     if allowed:
         assert code == 0 and "REFUSED" not in console.text
     else:
-        assert code == 2 and "REFUSED" in console.text and f"{used} of 63" in console.text
+        assert code == 2 and "REFUSED" in console.text and f"{used} of 74" in console.text
         assert fake.requests == [] and console.asked == []
 
 
