@@ -101,7 +101,7 @@ def _counting_databases(settings: Settings) -> list:
 
 
 def _real_call_cap_reached(settings: Settings) -> bool:
-    """Is this run's activity at its real-call cap (EC-R10, DL-59: spike 70, tuning 60, evaluation 63)?
+    """Is this run's activity at its real-call cap (EC-R10, DL-59: spike 70, tuning 60, evaluation 74)?
     Real mode only.
 
     Stand-in mode makes no real call, so it never looks. The count adds the activity's lines over BOTH

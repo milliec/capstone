@@ -16,7 +16,7 @@ result (EC-R8):
   * All failed units count, from every stage attempt. The strict reading voids less, which is the safe
     side for a rule that must not look like it was bent.
   * A voided run is re-run ONCE on the same commit, but only after the operator has recorded a decision
-    to spend the calls (DL-59: the voided run's calls stay in the 63). Without that decision the run is
+    to spend the calls (DL-59: the voided run's calls stay in the 74). Without that decision the run is
     not replaced and the report says the cycle has fewer than three runs, every criterion INCOMPLETE.
   * If the replacement also fails for a model-service reason it is a MISS with the reason
     "model service", and it is not re-run again.
@@ -119,7 +119,7 @@ def next_step(outcome: RunOutcome, *, is_replacement: bool = False, decision: st
                     "miss", "model service")
     if not (decision or "").strip():
         return Next(NEEDS_DECISION, "Voided. It is NOT replaced: a replacement is a call beyond the "
-                    "cap of 63 and needs the operator's recorded decision first (DL-59, EC-R10 point 3). "
+                    "cap of 74 and needs the operator's recorded decision first (DL-59, EC-R10 point 3). "
                     "The cycle has fewer than three runs, and every criterion is INCOMPLETE, not a pass.",
                     "incomplete")
     return Next(RE_RUN, "Voided. Re-run it ONCE on the same commit; the operator's decision is "
