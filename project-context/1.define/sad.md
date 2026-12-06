@@ -726,7 +726,7 @@ deviations D1 to D6. Four notes on that:
 
 - **CR-013** (audit and trace append-only) is present *with a stated limit*: not tamper-evident, because
   anyone with the file can drop a trigger (SEC-007, accepted). **CR-021** is present *with findings*
-  (SEC-003, SEC-004).
+  (SEC-004, accepted; SEC-003 since closed, `deploy.md`).
 - **CR-019** (GP text implies no permission or advice) is a human control and **not assessable by
   code**. The copy review that is its record is **not yet recorded** (`qa.md` open item; EC-018 is
   "not tested").
@@ -2103,9 +2103,12 @@ present.`, with `OPENAI_API_KEY: absent`, `AGENTS_MODE=real: absent`, a `SESSION
 characters (value not shown), `app mode on start: stand_in` and `crewai installed here: no`. The smoke
 script `scripts/smoke_host.sh`, run against the live address, gave **16 of 16 PASS**, including the six
 headers, `script-src 'none'`, the signed-out `/openapi.json` redirect and the `Secure` flag.
-**Not yet recorded:** the operator's own click-through of a full review (G1 to G3) on the live copy;
-whether the live font download works under the content policy; and the operator's confirmation that
-the host never asked for a card or payment (the runbook marks that row "met on paper").
+**Recorded since, by the operator on 2026-12-06 (`deploy.md`, "Live evidence" and checklist rows 14, 15
+and 17):** the operator reproduced `scripts/smoke_host.sh` **16 of 16** on the live address from a
+second machine; completed a **G1 to G3 click-through on the live copy, with fonts and layout fine**
+(so the live font download works under the content policy); and confirmed that **the host asked for no
+card or payment**, so row 14 is met and no longer "met on paper". **Still not recorded:** behaviour
+under many simultaneous visitors.
 
 **Free-plan limits, stated so nobody reads the copy as more than it is.** It sleeps after 15 idle
 minutes (the first visit then takes about a minute); 512 MB; a pooled 750 instance-hours a month,
@@ -2297,9 +2300,10 @@ key, no database opened).** No Critical or High finding. 14 findings: 1 Medium (
 SEC-001), 10 Low and 3 Info. Every Control Register row was found present except two, listed under
 "Control Register at the end of Build" below. **Closed since by the deploy PR (`deploy.md`):**
 SEC-001 (lock files), SEC-002 (export folder ignored), SEC-011 (headers, `/openapi.json`) and SEC-013
-(`filelock`); SEC-008 is partly closed. **Not recorded as closed in any merged file:** SEC-003 (the `.env`
-file mode, the operator's), SEC-006 (the request guard does not check the host), SEC-010 (two
-named tests not found) and SEC-012 (a wording slip in `qa.md`).
+(`filelock`); **SEC-003** (the `.env` file mode: the operator did `chmod 600` on the only `.env` on
+2026-12-06, recorded in `deploy.md`); SEC-008 is partly closed. **Not recorded as closed in any merged
+file:** SEC-006 (the request guard does not check the host), SEC-010 (two named tests not found) and
+SEC-012 (a wording slip in `qa.md`).
 
 **Accepted gaps.** Five findings are accepted by the operator as limits, not controls
 (`security.md` §5; the first four confirmed on 2026-12-06 for local, single-user use with mock data,
@@ -2315,8 +2319,8 @@ The last column is the hosted copy's position, from the runbook (`deploy.md`).
 | **SEC-014** | `chromadb` 1.5.9, pulled in by CrewAI, has 4 advisories (PYSEC-2026-311, 3813, 3814, 3815) with **no fixed version**. They concern a Chroma **server** that we never start; CrewAI memory is off and no `backend/` code imports it. Only the titles were read, not the advisory bodies | Not reachable as built | **We enable CrewAI memory or run Chroma**; a fixed release also ends it | **Stronger:** `chromadb` is not installed on the host at all |
 
 **Findings that are not accepted gaps and are still open:** SEC-006 (a stray `OPENAI_BASE_URL` would
-send a real key to another host; only a local real run is exposed), SEC-003, SEC-010 and SEC-012
-(above). The code-quality misses of the evaluation (EC-001, EC-002, EC-004) are **quality findings,
+send a real key to another host; only a local real run is exposed), SEC-010 and SEC-012
+(above). SEC-003 is closed (`deploy.md`). The code-quality misses of the evaluation (EC-001, EC-002, EC-004) are **quality findings,
 not security findings** (DL-34).
 
 **Compliance.** The output is an interpretation approved by a specialist, **not legal advice** (SD
@@ -2631,8 +2635,7 @@ EC-002 did not move, because copying the source's wording exactly cannot change 
 **Not yet recorded** (so nobody reads a gap as a pass): a second run, or any run, of Stage B and Stage C
 on the changed extractor card; `I-1` and the injection case on that card; a second evaluation cycle
 (EC-R10 point 3 allows one); the copy review (EC-018, CR-019); the B10 acceptance pass and the
-accessibility check (`security.md` Open Question 7); the operator's click-through of the live hosted copy
-(§5); how the tuning run was started, by hand with `SPEND_ACTIVITY=tuning` or through a changed
+accessibility check (`security.md` Open Question 7); how the tuning run was started, by hand with `SPEND_ACTIVITY=tuning` or through a changed
 starter, which DL-65 left open and no merged file answers; and whether the prompt version
 `cbf2c737b7e556c1` matches the repository (no check against the code is recorded). Whether to spend the
 **6 evaluation calls left** (68 of 74 used; a run takes up to 21, so a full run does not fit) or to
@@ -3758,3 +3761,4 @@ dropped visual pass becomes post-course work (F-17), the link may stay unshared 
 - 2026-12-06 · persona `project-mgr` (at the operator's instruction; `sad.md` is owned by `system-arch`) · action `update` · **Recorded DL-65 (after the B9 baseline, the role-field and applicability-copy fix is measured by one tuning run, not a cycle).** Docs only; no code, no test, no prompt, no eval change, no database query, no model call. Changed in `sad.md`: the DL-65 row and one sentence in EC-R9. Evidence cited, not re-queried: H-116 and the operator (baseline `RUN-20261206-3`, `-4`, `-5` on `955965e`; 68 of 74 evaluation calls used; no tuning calls). Not changed: the 74 cap, the 70 and 60 caps, EC-R1, EC-R1a, EC-R5, EC-R11, DL-23, DL-62, any prompt or code. Stated plainly: the fix (H-115, #287) merged before this decision was recorded, and the evaluation starter accepts only the `evaluation` label, so how the tuning run is made is still open.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction; `security.md` Open Question 6, PR #301) · action `update` · **Recorded DL-66 (the CSRF token is required before hosted use with real mode, a model key or real data).** Docs only; `AAMAD_TARGET_RUNTIME=crewai`, `AGENTS_MODE=stand_in`; no code, no test, no prompt, no eval change, no database query, no model call. Changed in `sad.md`: the DL-66 row, the §8 CSRF baseline row, the paragraph under that table and the Appendix A banner. Not changed: the Build card, the Never row, CR-031, T-CSRF-1, T-HOST-1, `DEPLOY_MODE`, blocks S1 to S4 (all still parked). Noticed, not changed: nothing in the code stops a model key on a host while `DEPLOY_MODE` is parked.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction; final docs update) · action `update` · **Recorded the final state of `main`.** Docs only; `AAMAD_TARGET_RUNTIME=crewai`, `AGENTS_MODE=stand_in`; no code, no test, no prompt, no eval change, no database opened, no model call, no paid call. Changed in `sad.md`: the header status and the decision-log range; **§5** (hosting is now "local, plus one stand-in-only hosted copy" under DL-66: no model key, CrewAI not installed, the start-up guard `scripts/check_host_env.py`, the `Secure` cookie, security headers, hash-pinned lock files, the `host-build` CI job, live evidence, free-plan limits, and what is not yet recorded); **§8** (a hosted-copy baseline row, transit and dependency rows, the B10 result and a table of the accepted gaps SEC-004, 005, 007, 009 and 014 with what ends each); **the Control Register** (a new subsection "Control Register at the end of Build": row status, a guardrail table with fail-closed and fail-open behaviour, the prompt-only rules, and review routing as a designed next step and an accepted gap); **§9** (EC-R5 now points to the operator's written rules; a new subsection "Results recorded at the end of Build": the real runs, the baseline result, the EC-002 marks, `RUN-20261206-6`, and the H-115 role check flagging `OBL-04`, `05` and `06`); the known limitations (four rows); the DL-63, DL-65 and DL-66 rows; Future Work F-18 (a note) and new F-20. Every figure is copied from `qa.md`, `evals.md`, `deploy.md`, `security.md` and `handoffs.md` and none was re-measured; where a figure is in none of them it says "not yet recorded". Not changed: the Build card, the Never row, any Control Register row, CR-031 and Appendix A (parked), `DEPLOY_MODE`, any code or test, and `docs/architecture-decisions-summary.html` (frozen until after the demo). Noticed, not changed: `security.md` still shows SEC-001, 002, 011 and 013 as open and its Open Question 3 is for the operator; `deploy.md` Open Question 1 (the §5 wording) is now answered here.
+- 2026-12-06 · persona `system-arch` (at the operator's instruction; after #309) · action `update` · **Pointed the "not yet recorded" lines at `deploy.md`.** Docs only; `AAMAD_TARGET_RUNTIME=crewai`, `AGENTS_MODE=stand_in`; no code, no test, no prompt, no eval change, no database opened, no model call, no paid call. Changed in `sad.md`: **§5** (the click-through of the live copy, the live font download and the card confirmation are now recorded as done by the operator, with `deploy.md` as the source; the only item left is behaviour under many simultaneous visitors); the list of items "not yet recorded" at the end of Build (the click-through removed); and **SEC-003** (now closed, per `deploy.md`) in the security summary, the open-findings sentence and the CR-021 note. **Not changed:** the design, the Control Register, the decision log, the build card, any DL. **No decision-log entry, and not routed through review**: an accepted gap at the operator's instruction. No `--no-verify`.
