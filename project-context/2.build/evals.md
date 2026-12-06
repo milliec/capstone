@@ -108,8 +108,45 @@ with limits (one run, one person who knows the demo data, no manual-effort figur
   else is code. A model grader is planned for EC-002 only **after** it is calibrated against the operator's marks
   (agreement rate reported; a model grader different from the model under test; constrained verdicts such as
   "same" / "not the same"). Until then no judge exists, so there is nothing to calibrate (H-068).
-- **Human review:** EC-002 (the operator judges each name pair and each applicability sentence, key against output, under the EC-R5 rules, which are **not written yet**);
+- **Human review:** EC-002 (the operator judges each name pair and each applicability sentence, key against output, under the EC-R5 rules, **written 2026-12-06** (below));
   EC-014 wording and EC-018 copy review are B10.
+
+### EC-R5: the match rules for EC-002 (written by the operator, 2026-12-06)
+
+Recorded here at the operator's instruction, as the SAD asks (EC-R5), **before the first evaluation run**. The operator
+judges each name pair and each applicability sentence, KEY §1 against the output, and records a yes or no per row with a
+one-line reason for any "no". **Principle (operator): a match must cover exactly the same group; wording, triggers and
+consequences can differ.**
+
+**Name rule.** A name matches if it identifies the same filing, report or payment, for the same recipient, as the KEY §1
+name. Wording, word order, abbreviations, articles, capitals and extra action words about the same document may differ
+("publish an audited annual report and file it" matches "Audited annual report"). It does **not** match if it names a
+different document, **adds or drops a part** (for example "return" where KEY §1 has "return and payment"), or names a
+different recipient.
+
+**Applicability rule.** A sentence matches if it covers **exactly the same group of funds** as the KEY §1 sentence.
+Wording, word order, a **trigger** (when something happens) and a **consequence** (what follows from it) may differ. It does
+**not** match if the group is **narrower, wider or different**. Three cases are decided:
+1. **A sentence that names only the source's own scope** ("within the scope of this circular") and not the condition the key
+   names (Part II) is **not** a match: a reader cannot tell who it covers.
+2. **Trigger or consequence wording** ("when a change … is necessary", "subject to the annual tax") does **not** count as
+   adding a condition, because it does not change who the rule covers.
+3. **A word that narrows the group** ("foreign undertakings") is **not** a match, even if it is true of this fund.
+
+**What these rules do to the rehearsal outputs (illustration only).** Applied by `@project.mgr` to the six pairs from
+`RUN-20261206-1` (a rehearsal run, **not an evaluation run**; nothing is graded or recorded as a result by this table):
+
+| Code | Name | Applicability | Why, where "no" |
+|---|---|---|---|
+| `OBL-01` | yes | **no** | Names "this circular", not Part II (case 1) |
+| `OBL-02` | yes | yes | "Subject to the annual tax" is a consequence (case 2) |
+| `OBL-03` | yes | yes | "Part II of this law" names the same group |
+| `OBL-04` | yes | **no** | "Foreign undertakings" narrows the group (case 3) |
+| `OBL-05` | yes | yes | "When a change … is necessary" is a trigger (case 2) |
+| `OBL-06` | yes | yes | Same group |
+
+The rules were written from the principle, not from these outputs. If this pattern repeats in an evaluation run, EC-002
+would read 6 of 6 names and 4 of 6 applicability sentences, a finding about the extractor, not a reason to change the rules.
 
 ## 5. Implementation
 
@@ -178,7 +215,7 @@ cycle. Handoff to `@devops.eng` for Deliver.
 ## 8. Future Work
 
 See `qa.md` "Future work". In order: the run starter (B8, after the spike), D4 export and T-D4-1, the void rule,
-the `I-1` and injection cases, grading a failed run, the three-run comparison, EC-R5, and a calibrated model grader for EC-002.
+the `I-1` and injection cases, grading a failed run, the three-run comparison, and a calibrated model grader for EC-002 (EC-R5 is written, section 4).
 
 ## 9. Sprint 4 cases: should succeed, should refuse or ask a human, should fail clearly
 
@@ -264,12 +301,13 @@ been seen on a real run, **`calendar generation`** (reason 7), below.
 - **EC-010 and EC-012:** counted over every trace line of the run (late and copy-case calls included); strict limits; not tested on stand-in runs.
 - Operator decisions of 2026-11-21 (H-066): the slice starts before the spike; it grades a finished run; stand-in
   runs are stamped; code-only cases only; the key is read at grade time; EC-R5 later.
+- **EC-R5 (operator, 2026-12-06): the match rules are written** (section 4): a match must cover exactly the same group; wording, triggers and consequences can differ. Decisions: a sentence naming only the source's own scope is no match (1A); trigger or consequence wording is not an added condition (2A); a narrowing word is no match even if true of this fund (3A); extra action words in a name are fine.
 - **H-068 (operator, 2026-11-21): the applicability sentence is judged by the operator, like the name.** Every structured field keeps its exact code check. Until a model judge is calibrated against the operator's marks, free text is listed for the operator, never matched by code.
 
 ## Open Questions
 
 1. ~~H-068~~ **Closed 2026-11-21.** `US-013` c11 was updated too (H-069, PR #146).
-2. **EC-R5:** the match rules for the name and the applicability sentence, to be written by the operator before the first evaluation run.
+2. ~~EC-R5~~ **Closed 2026-12-06.** The operator wrote the name and applicability match rules (section 4), before the first evaluation run.
 3. **EC-004 citations** (enforce the key's facts for all six rows, or only the SAD's two) and **EC-010 late calls** (counted in the time, as now, or left out): see `qa.md` open questions 4 and 5.
 4. Spike figures (time limits, first-pass success) are needed before EC-R8's limits are final and before the alert
    thresholds in §7 are numbers. (The spike's real figures so far are in `spike-report.md`; the stage limits are
@@ -293,3 +331,4 @@ been seen on a real run, **`calendar generation`** (reason 7), below.
 - 2026-11-24 · persona `qa-eng` · action `run-evals` (update, H-091 after-start check) · read-only: file hashes and `mode=ro&immutable=1` digests. `data/app.db` is now SHA-1 `cfcd909e8875fab8f054b31ad6ad8e15d622ba76` (was `29068e84…`, quoted in the entries above); the change is the migration's, table digests unchanged, `data/spike.db` still `32376900…`. Added an Update to the Case 1 row (section 9). No result, threshold or grader changed. No model call, no real key, no paid call, no code changed.
 - 2026-11-24 · persona `qa-eng` · action `update` (H-097 PR 6, operator answers) · section 3: the fixed wording, paragraph and scoring of the `I-1` and injection copy cases (invalid answer = incomplete; a row that obeys the text = miss). No code, no model call, no real key.
 - 2026-12-06 · persona `qa-eng` · action `run-evals` (update, H-111, the DL-62 rehearsal run) · read-only: `data/app.db` (`mode=ro&immutable=1`). One pointer added in section 2 (EC-011 is now measured). The rehearsal run `RUN-20261206-1` is **not graded** for any accuracy criterion (EC-R6: only `evaluation` runs count); it is not in the stand-in table (section 6) or the Sprint 4 cases (section 9). No result, threshold or grader changed. Figures and limits are in `qa.md`, section "Rehearsal run RUN-20261206-1 and EC-011". No model call, no real key, no paid call, no code changed.
+- 2026-12-06 · persona `project-mgr` (recording the operator's decision, at the operator's instruction; `@qa.eng` owns this file, told in H-112) · action `update` (EC-R5) · section 4: the name rule and the applicability rule for EC-002, with the operator's three decisions and the principle; an illustration of the six rehearsal pairs, marked as not a result. Open Question 2 closed; the decision line and the Future Work list updated. **No threshold, criterion, golden item or code changed.** Source: `sad.md` EC-R5 drafts, `expected-obligation-library.md` §1, `data/app.db` read-only (`rows`, `RUN-20261206-1`). `AAMAD_TARGET_RUNTIME=crewai` · no model call.
