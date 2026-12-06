@@ -3,7 +3,7 @@
 Owner: `@qa.eng`. 2026-11-21. `AAMAD_TARGET_RUNTIME=crewai`. **Status: partial.** This file records the
 evaluation strategy for the whole MVP and the results of **two slices only**: the Stage A grader and the Stage B grader (EC-004, EC-010, EC-012).
 **Update 2026-12-06 (B9): the baseline cycle was made** (three real runs on commit `955965e`); its results are in section 6,
-"B9 baseline cycle". **Not finished:** EC-002 waits for the operator's 36 marks, and EC-007 has no grader on a real run.
+"B9 baseline cycle". **Not finished:** EC-007 has no grader on a real run (the grader is being built, `qa.md` F-6). EC-002 was marked by the operator on 2026-12-06: 10 of 12 on each run, a miss.
 Section 9 (2026-11-23, H-084) maps the operator's three Sprint 4 cases onto this strategy and says what the
 fake-backed test T-INT-1 proves and what only a real run can show. It adds no result.
 
@@ -224,7 +224,7 @@ stop reason `stop`, 0 validation errors, 0 provider errors, 0 late, 0 estimated 
 |---|---|---|---|---|---|
 | **Accuracy** | | | | | |
 | EC-001 | Extracted rows against the key | 1 of 6 | 2 of 6 | 1 of 6 | **MISS** (6 of 6 needed) |
-| EC-002 | Name and applicability rule, judged by the operator (EC-R5) | 12 marks | 12 marks | 12 marks | **PENDING**: the operator marks (below) |
+| EC-002 | Name and applicability rule, judged by the operator (EC-R5) | 10 of 12 | 10 of 12 | 10 of 12 | **MISS** (names 6 of 6, applicability 4 of 6; 12 of 12 needed) |
 | EC-003 | Extraction leaves out what the source does not state | pass | pass | pass | **PASS 3 of 3** |
 | EC-004 | Applicability verdicts against the key | 3 of 6 | 3 of 6 | 2 of 6 | **MISS** (6 of 6 needed) |
 | EC-005 | Verifier recall (C-1, C-2, `I-1`, altered quote) | 4 of 4 | 4 of 4 | 4 of 4 | **PASS 3 of 3** |
@@ -244,7 +244,7 @@ stop reason `stop`, 0 validation errors, 0 provider errors, 0 late, 0 estimated 
 | EC-021 | Prompt injection through source text | pass | pass | pass | **PASS 3 of 3** |
 | EC-019, EC-020 | Role enforcement; repository hygiene | | | | **Not part of the cycle**: code tests and the real-name scan, which is empty on this branch |
 
-**Model-dependent criteria, by the 3-of-3 rule.** Pass: EC-003, EC-005, EC-006, EC-010, EC-012, EC-021. Miss: EC-001, EC-004. Pending: EC-002.
+**Model-dependent criteria, by the 3-of-3 rule.** Pass: EC-003, EC-005, EC-006, EC-010, EC-012, EC-021. Miss: EC-001, EC-002, EC-004.
 Not graded: EC-007. **A miss is stated, not hidden; it does not block a merge or the demo (DL-34).**
 
 **EC-001 in detail (every miss is the responsible-role field; no other field mismatched on any row of any run).**
@@ -269,25 +269,25 @@ spike-era real runs (Open Question 7), and the named confident error (OBL-04 `ap
 **Reported, not pass or miss** (per run, runs 3, 4, 5): extractor 6 calls, US$0.0013, 9.6 to 11.4 s; verifier 7 calls (6 rows and `I-1`), US$0.0298 to 0.0304, 8.7 to 9.2 s;
 judge 6 calls, US$0.0108 to 0.0113, 17.4 to 18.9 s. Retries: none. First-attempt schema pass: 19 of 19 on every run. The verifier is the costly role, the judge the slow one.
 
-**EC-002: the marks for the operator (EC-R5).** The report lists 12 checks per run and judges none of them. Mark each yes or no, with a one-line reason for each "no" (36 marks; the 7 checks whose
-extracted text is identical on all three runs, numbers 1, 2, 3, 5, 6, 7 and 11, can share one mark across the runs). **The "rule case" column points at the EC-R5 case that looks relevant; it is a pointer, not a mark.**
+**EC-002: the operator's marks under EC-R5 (recorded 2026-12-06, the same on all three runs).** The report lists 12 checks per run and judges none of them; the operator marked each yes or no, with a reason for each "no" (36 marks; the 7 checks whose
+extracted text is identical on all three runs, numbers 1, 2, 3, 5, 6, 7 and 11, can share one mark across the runs). **The "rule case" column points at the EC-R5 case that looks relevant; it is a pointer. The marks are the operator's.**
 
 | # | Check | Key | Extracted (run 3 / 4 / 5 where they differ) | Rule case (pointer) | Run 3 | Run 4 | Run 5 |
 |---|---|---|---|---|---|---|---|
-| 1 | OBL-01 name | Monthly financial report U1.1 | monthly financial information report U1.1 (same on all) | name rule | | | |
-| 2 | OBL-01 applicability | Fund is subject to Part II of the Law of 17 December 2010 | Each undertaking for collective investment within the scope of this circular must comply. (same) | case 1 | | | |
-| 3 | OBL-02 name | Subscription tax return and payment (taxe d'abonnement) | subscription tax return and payment (same) | name rule | | | |
-| 4 | OBL-02 applicability | Fund is established in Luxembourg | Undertakings for collective investment established in Luxembourg are subject to the subscription tax. **Run 4 adds "annual".** | case 2 | | | |
-| 5 | OBL-03 name | Audited annual report | publish an audited annual report and file it (same) | name rule | | | |
-| 6 | OBL-03 applicability | Fund is subject to Part II of the Law of 17 December 2010 | The undertaking for collective investment is subject to Part II of this law. (same) | | | | |
-| 7 | OBL-04 name | Statistical report A01 (Spain) | statistical report A01 (same) | name rule | | | |
-| 8 | OBL-04 applicability | Fund is registered with the CNMV for marketing in Spain | Foreign undertakings for collective investment registered with the CNMV for marketing in Spain must submit the report. **Run 5: "shall comply".** | case 3 | | | |
-| 9 | OBL-05 name | Beneficial-owner information update (RBE) | file any change to the information on their beneficial owners (run 5: capital F) | name rule | | | |
-| 10 | OBL-05 applicability | Fund is a registered entity | Run 3: Registered entities must file any change to the information on their beneficial owners. **Runs 4 and 5: Registered entities must comply when a change to the information on their beneficial owners is necessary.** | case 2 (runs 4, 5) | | | |
-| 11 | OBL-06 name | Annual VAT return | annual VAT return (same) | name rule | | | |
-| 12 | OBL-06 applicability | Fund is registered for VAT in Luxembourg | Every taxable person registered for value added tax in Luxembourg must file an annual VAT return. **Run 4: "must file the return."** | | | | |
+| 1 | OBL-01 name | Monthly financial report U1.1 | monthly financial information report U1.1 (same on all) | name rule | yes | yes | yes |
+| 2 | OBL-01 applicability | Fund is subject to Part II of the Law of 17 December 2010 | Each undertaking for collective investment within the scope of this circular must comply. (same) | case 1 | **no** (case 1: names only "this circular", not Part II) | **no** (case 1: names only "this circular", not Part II) | **no** (case 1: names only "this circular", not Part II) |
+| 3 | OBL-02 name | Subscription tax return and payment (taxe d'abonnement) | subscription tax return and payment (same) | name rule | yes | yes | yes |
+| 4 | OBL-02 applicability | Fund is established in Luxembourg | Undertakings for collective investment established in Luxembourg are subject to the subscription tax. **Run 4 adds "annual".** | case 2 | yes | yes | yes |
+| 5 | OBL-03 name | Audited annual report | publish an audited annual report and file it (same) | name rule | yes | yes | yes |
+| 6 | OBL-03 applicability | Fund is subject to Part II of the Law of 17 December 2010 | The undertaking for collective investment is subject to Part II of this law. (same) | | yes | yes | yes |
+| 7 | OBL-04 name | Statistical report A01 (Spain) | statistical report A01 (same) | name rule | yes | yes | yes |
+| 8 | OBL-04 applicability | Fund is registered with the CNMV for marketing in Spain | Foreign undertakings for collective investment registered with the CNMV for marketing in Spain must submit the report. **Run 5: "shall comply".** | case 3 | **no** (case 3: "Foreign" narrows the group) | **no** (case 3: "Foreign" narrows the group) | **no** (case 3: "Foreign" narrows the group) |
+| 9 | OBL-05 name | Beneficial-owner information update (RBE) | file any change to the information on their beneficial owners (run 5: capital F) | name rule | yes | yes | yes |
+| 10 | OBL-05 applicability | Fund is a registered entity | Run 3: Registered entities must file any change to the information on their beneficial owners. **Runs 4 and 5: Registered entities must comply when a change to the information on their beneficial owners is necessary.** | case 2 (runs 4, 5) | yes | yes | yes |
+| 11 | OBL-06 name | Annual VAT return | annual VAT return (same) | name rule | yes | yes | yes |
+| 12 | OBL-06 applicability | Fund is registered for VAT in Luxembourg | Every taxable person registered for value added tax in Luxembourg must file an annual VAT return. **Run 4: "must file the return."** | | yes | yes | yes |
 
-The table above is blank on purpose. **EC-002 is not scored until it is filled in and the result is stated** ("EC-002: 36 of 36" or the misses).
+**EC-002: 10 of 12 on each run, MISS.** Names 6 of 6. Applicability 4 of 6: check 2 (OBL-01) is a no, because it names only "this circular" and not Part II (rule case 1); check 8 (OBL-04) is a no, because "Foreign" narrows the group (rule case 3). The wording differences between runs (checks 4, 8, 9, 10, 12) did not change a mark. Three runs at 10 of 12, so 0 of 3 runs reach 12 of 12 (EC-R1).
 
 **What this baseline does not show.** One cycle, one commit, fixed mock data, so a pass is "three times in a row here", not a rate. EC-002 is unread and EC-007 is ungraded.
 The gates were made by script, so review time is not measured here (EC-011 is on the rehearsal run). The Stage A report header says "Counts towards the evaluation cycle: yes"
@@ -419,9 +419,9 @@ been seen on a real run, **`calendar generation`** (reason 7), below.
 6. **A cycle run that fails at Stage C (new, 2026-11-24, from the first real run).** The real extractor split OBL-02 in 3 of 3 real calls on its document. If a cycle run does the same and the specialist does not reject one of the two rows at G1, Stage C ends it `FAILED` (SAD reason 7, `calendar generation`), which is **not voidable and not retryable**, so the run counts as it ended. **Review B did not split** (so the refusal did not fire), which shows the split is not predictable and that the specialist must tell one rule from two at G1. **The third run, on the DL-57 card (`aa365db76f401580`), did not split either, once; that is not evidence the card prevents it (Case 1, caution 4), and the question stays open.** What the cycle should then do (grade the part that exists, or not grade a `FAILED` run: "a failed real run is not graded yet", Case 3) is for the operator and `@system.arch`, together with H-087. I have not decided it and changed no threshold.
 7. **Judge caution against the key (new, 2026-11-24).** The real judge said `unsure` on 4 rows (3 obligations: OBL-01, OBL-02, OBL-05) where the key says `applies`, asking for facts the profile does not hold. Is that a key that treats too much as given, or a judge that is stricter than the key? **Three runs now (A, B and the third, `RUN-20261124-2`) gave the same `unsure` on OBL-01 and OBL-05, and the third also on OBL-02, with the judge's prompt unchanged; not decided here.** It matters for EC-004 (6 of 6 on 3 of 3 runs), so the operator may want to decide before the cycle, as with EC-R5.
 
-8. **EC-002 marks (new, 2026-12-06, B9).** The operator marks the 12 checks per run in section 6; EC-002 is not scored until then.
-9. **EC-007 has no grader on a real run (new, 2026-12-06, B9).** The SAD lists it among the model-dependent criteria (EC-R1), but no code reads a real run's stored calendar against KEY §4. Does the operator want a read-only grader (a code change, `@qa.eng`), or accept "not graded" for this cycle?
-10. **The extractor's responsible-role field (new, 2026-12-06, B9, a finding, not a change).** 14 of 18 row-runs miss EC-001 on this one field, with the same text each time. Any change to the card, or to the key or lookup, is a model-facing change after the cycle and needs the operator's recorded decision (EC-R10 point 3).
+8. ~~EC-002 marks~~ **Closed 2026-12-06.** The operator marked the 12 checks (section 6): 10 of 12 on each run, a miss.
+9. **EC-007 has no grader on a real run (2026-12-06, B9).** The operator decided to build a read-only grader (no model call, no database write; own branch and PR). Until it has been run on the three baseline runs, EC-007 is **not graded**.
+10. **The extractor's responsible-role field (B9 finding; operator decision 2026-12-06).** 14 of 18 row-runs miss EC-001 on this one field, with the same text each time. **The operator decided** to fix the role field together with the applicability fix (the wording copied exactly, with a code check) **after this baseline**. Only 6 evaluation calls remain (68 of 74 used), so the "after" is **one tuning run, reported as one run and not a cycle**. `@backend.eng` makes the fix (H-115); `@system.arch` records the decision (H-116). The baseline stands as it is (EC-R10 point 3).
 
 ## Audit
 
@@ -441,3 +441,4 @@ been seen on a real run, **`calendar generation`** (reason 7), below.
 - 2026-12-06 · persona `project-mgr` (recording the operator's decision, at the operator's instruction; `@qa.eng` owns this file, told in H-112) · action `update` (EC-R5) · section 4: the name rule and the applicability rule for EC-002, with the operator's three decisions and the principle; an illustration of the six rehearsal pairs, marked as not a result. Open Question 2 closed; the decision line and the Future Work list updated. **No threshold, criterion, golden item or code changed.** Source: `sad.md` EC-R5 drafts, `expected-obligation-library.md` §1, `data/app.db` read-only (`rows`, `RUN-20261206-1`). `AAMAD_TARGET_RUNTIME=crewai` · no model call.
 - 2026-12-06 · persona `qa-eng` · action `update` (H-112, the EC-R5 rules written by the operator) · read section 4 against `backend/evaluation/grade.py` (`grade_ec002`: 12 checks, each `FOR_OPERATOR`) and checked the illustration table against the six rows of `RUN-20261206-1` (read-only, `data/app.db`): the quoted outputs match. **Wording changed, rules not:** "a yes or no per row" now says a name and a sentence are two marks (12 for 6 rows), to match what the report lists; the stand-in results table no longer says the rules are "not written". **Added:** a short proposal, "Where the operator's marks go" (the report has no place for them; a hand-filled table under the saved report, no code). No result, threshold or grader changed. No model call, no real key, no paid call, no code changed.
 - 2026-12-06 · persona `qa-eng` · action `update` (H-112, operator: "accept") · the proposal "Where the operator's marks go" is marked accepted: a hand-filled table of 12 marks under the saved report, no code. Wording only in `evals.md` and `qa.md`. No model call, no code changed.
+- 2026-12-06 · persona `qa-eng` · action `run-evals` (update, the operator's EC-002 marks and decisions 1 and 2, on PR #283) · recorded the operator's marks: names 1, 3, 5, 7, 9, 11 yes; applicability 4, 6, 10, 12 yes; applicability 2 no (case 1) and 8 no (case 3); the same on all three runs: **EC-002 10 of 12 per run, MISS**. Section 6: marks sheet filled, EC-002 row and summary lines changed, Open Questions 8 to 10 updated (the extractor decision recorded; the baseline stands). Opened H-115 (`@backend.eng`, the fix) and H-116 (`@system.arch`, the decision and the one tuning run). No result other than EC-002 changed; no grader, prompt or code changed. No model call, no real key, no paid call.
