@@ -186,7 +186,7 @@ Status: **Met (rehearsal)** = shown on a clean copy with the host's exact build 
 | 13 | Evaluation export ignored (SEC-002) | `.gitignore` line; `git check-ignore` matches `project-context/2.build/logs/…`; test | **Met** |
 | 14 | Free tier, no card | Render free web service; no card on Render's free-plan pages | **Met on paper**; if the sign-up or Blueprint asks for payment: **stop** |
 | 15 | Live host answers and passes the smoke script | `scripts/smoke_host.sh https://<service URL>` | **Blocked** (operator) |
-| 16 | CI green on the PR (new `host-build` job on Linux) | PR checks | pending (runs when pushed) |
+| 16 | CI green on the PR (new `host-build` job on Linux) | PR #305: `checks` passed (install from the lock, lint, tests) and `host-build` passed (guard, start, smoke script) on Linux | **Met** |
 
 **Section 5 gaps: does the hosted deploy keep each one safe?** (`security.md` section 5, accepted by the operator for local use; the planned-deploy condition is stand-in only, no key.)
 
@@ -236,7 +236,7 @@ Custom domain; uptime monitor to keep the free host awake (a ping every 10 minut
 5. **Google Fonts** is loaded from Google by every page (existing behaviour), so each visitor's browser contacts Google. Fine for a mock demo; say if you want the fonts served from the app instead (a `@frontend.eng` change).
 6. **Who else can reach it?** The link is public, sign-in is a mock, and both roles are offered to anyone. Share the link only as widely as you are comfortable with. When to record the after metric (Outcome Document) is yours to set.
 7. **`ux-review.md`** has no entry for the G1 flag look or G2 changes (QA open item 3); not a deploy blocker, noted under the template's "UI in scope" rule.
-8. **Not tested:** `scripts/smoke_host.sh` and the guard on a real Render instance; the PR's CI on Linux until it runs; the live font download under the policy.
+8. **Not tested:** `scripts/smoke_host.sh` and the guard on a real Render instance; the live font download under the policy. (CI on Linux did run and passed, row 16.)
 9. **Small, not mine (`@qa.eng` or `@frontend.eng`):** the visual harness leaves `tests/visual/.tmp-eval-g1`, `-g2` and `-g3` folders that `.gitignore` does not cover (it lists only `.tmp-eval/`), so a stray `git add .` after a visual run would add them. I deleted mine and did not change the ignore rule.
 
 ## Audit
