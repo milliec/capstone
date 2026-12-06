@@ -746,6 +746,14 @@ overrule button's `value`. The service should refuse a `value` that does not mat
   `evaluation-at-step.spec.js` (H-104) adds 9 pictures of an evaluation review waiting at a step: pages 2, 4, 5 and 6 at 1280 and 360 px, plus a 360 px top crop of page 4. Only one review can be active at a time, so each step has its own app and database (ports 8779 to 8781, `seed_evaluation.py` `seed_at_step`). Page 3 was held until H-108 was answered; H-110 adds it at G1, G2 and G3 (6 pictures, 1280 and 360 px) (recorded 2026-11-26, operator approved).
   `06-publish-after-g3-evaluation-1280` was re-recorded on 2026-11-25 (H-106, operator approved): it now shows the evaluation line. The at-a-step pictures for pages 3 to 6 are held for the H-104 PR.
 
+### 11.2 Known limitation: the "Who files" marker on page 4
+
+On the G1 rule card, a failed code check shows in the flag look, and "Who files, as the source says" gets
+the same orange bar when a flag is about the role. The template knows which flag is about the role only
+because the flag sentence starts with "The role" (`backend/domain/copy_check.py`). If that wording
+changes, the marker stops appearing without any error. The sturdier fix is for the backend to name the
+field each flag is about. The operator decided not to do that now (2026-12-06).
+
 ## Sources
 
 - `project-context/2.build/ux.md` (approved 2026-11-16): workflow, §1 to §11, Assumptions, Open
