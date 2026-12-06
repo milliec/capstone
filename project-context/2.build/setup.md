@@ -476,23 +476,24 @@ repo's `CLAUDE.md` but not your auto-memory for the main folder.
 
 ## Hand-off: what is next for each downstream agent
 
-*Refreshed 2026-12-04 (`@project.mgr`), replacing the snapshot of 2026-11-19 to 2026-11-23. Merged on
+*Refreshed 2026-12-04 and 2026-12-06 (`@project.mgr`), replacing the snapshot of 2026-11-19 to 2026-11-23. Merged on
 `main`: B1 with CI, B2, B3 (stand-in and real mode, step 7b), B4, B5, B7, B12, B13a, **the spike** and
 **B8, the evaluation runner** (H-097: trace export, run starter with scripted G1 to G3, void rule,
 the `I-1` and injection copy cases; H-099 keeps an evaluation run off the live calendar).
 **Real calls so far:** 58 trace lines labelled `spike` (6 in `data/spike.db`, 52 in `data/app.db` from three
 real reviews through the web app on 2026-11-23 and 24; the third published a 22-entry calendar, see
-`spike-report.md`). No `rehearsal` or evaluation run has been made yet. The verifier bake-off (DL-26) is
-dropped by DL-55: not run and not owed. **Next, per the Build card:** the operator's rehearsal run
-(DL-62) → B9 (one evaluation cycle) → B13b → B6 → B10. Drop order: B6 and Tier 2, then B12, then B13b;
+`spike-report.md`). **The rehearsal run is done** (DL-62, `RUN-20261206-1`, 2026-12-06: completed and
+published, 18 `rehearsal` trace lines, US$0.048, no failure, review time about 7 minutes; to be recorded
+by `@qa.eng`, H-111). No evaluation run has been made yet. The verifier bake-off (DL-26) is dropped by
+DL-55: not run and not owed. **Next, per the Build card:** B9 (one evaluation cycle) → B13b → B6 → B10. Drop order: B6 and Tier 2, then B12, then B13b;
 never T-MAP-1. The live list of open requests is `project-context/handoffs.md`.*
 
 | Agent | Next |
 |---|---|
-| Operator | **The rehearsal run (DL-62):** one real review through the web app with `SPEND_ACTIVITY=rehearsal`, **at most 25 real calls**, the US$2.50 per-run hard stop unchanged. It also counts as the EC-011 measurement (review under 30 minutes, made by a person, no failure); a Retry or a `FAILED` run makes it invalid for EC-011. A second `rehearsal` run or a call beyond 25 needs a new recorded decision. **Before the first evaluation run:** write the EC-R5 match rules (`evals.md`), and `T-MAP-1` must pass. Still yours to decide: whether a call off the pinned reasoning setting counts as a failure (it has not arisen, H-079), and the PRD's open questions. `.env` keeps `AGENTS_MODE=stand_in`; do not delete `data/spike.db` |
+| Operator | **The rehearsal run (DL-62) is done:** `RUN-20261206-1` on 2026-12-06, 18 real calls (limit 25), US$0.048, no failure, demo rule refused then rejected, review time about 7 minutes (EC-011, under 30). Its one run is used: a second `rehearsal` run needs a new recorded decision; the `demo` label keeps its one run for the final demo. **Before the first evaluation run:** write the EC-R5 match rules (`evals.md`), and `T-MAP-1` must pass. Still yours to decide: whether a call off the pinned reasoning setting counts as a failure (it has not arisen, H-079), and the PRD's open questions. `.env` keeps `AGENTS_MODE=stand_in`; do not delete `data/spike.db` |
 | `@backend.eng` | Nothing open from B3 or B8. H-086 (`--tally` and the pre-flight line) is fixed in `272c99c`: move it to Done. Later: **B13b** Retry, if time allows |
 | `@frontend.eng` | Nothing open on snapshots (all baselines recorded, including the 11 evaluation ones, H-110). H-061: move H-048 and H-027 to Done (both already carry a Done outcome). Later: **B6** light visual pass (dropped first) |
-| `@qa.eng` | **B8 is built** (H-097, PRs 2, 4a, 4b, 5 and 6): move H-097 to Done with its outcome. H-098: confirm the new `data/app.db` hash baseline after the failure-reason migration is recorded in `qa.md`, then close it. Next: **B9**, one evaluation cycle with the operator, after the rehearsal run. Parked, not scheduled: the three-run comparison (EC-R1) |
+| `@qa.eng` | **H-111** (open): record the rehearsal run `RUN-20261206-1` and EC-011 from `data/app.db`, read-only. **B8 is built** (H-097, PRs 2, 4a, 4b, 5 and 6): move H-097 to Done with its outcome. H-098: confirm the new `data/app.db` hash baseline after the failure-reason migration is recorded in `qa.md`, then close it. Next: **B9**, one evaluation cycle with the operator (the rehearsal run is done). Parked, not scheduled: the three-run comparison (EC-R1) |
 | `@ux.designer` | **H-063** (open): record whether specialist pages at 360 px are a requirement or a courtesy, and sign-in first when narrow (S-33, S-34). Otherwise answers questions from `ux.md` and reviews the pages again after B6 |
 | `@system.arch` | Six entries carry a Done outcome but sit under "Open": H-040, H-066, H-076, H-078, H-079 and H-081: move them to Done. **H-085** (open): name `spike-report.md` in the SAD Audit. Checks the drop order if the clock forces a drop |
 | `@project.mgr` | Keep this table and the README current as blocks merge. H-082 and H-002 are closed (2026-12-04) |
@@ -647,3 +648,9 @@ Not read or used: Future Work, Appendix A, git tag `sad-full-design`.
   already gone) in `handoffs.md`. Entries owned by other personas were not moved: each row names the ones
   its owner can close. Source: git history, `handoffs.md`, DL-55, DL-62, a read-only count of the `trace`
   table. No code. No model call. No real key. No paid call.
+- 2026-12-06 · persona `project-mgr` · action `document-setup` (operator request, after the rehearsal run) ·
+  `AAMAD_TARGET_RUNTIME=crewai` · wording only: the status note, the Operator row and the `@qa.eng` row now
+  say the DL-62 rehearsal run is done (`RUN-20261206-1`: 18 `rehearsal` trace lines, US$0.048, no failure,
+  review time about 7 minutes) and B9 is next. Raised H-111 to `@qa.eng` to record the run and EC-011.
+  Source: `data/app.db`, read-only (`runs`, `trace`, `audit_log`, `calendar_entries`, `verdicts`). The run
+  itself was made by the operator. No code. No model call by this persona.
