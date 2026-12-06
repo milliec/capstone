@@ -3,7 +3,7 @@
 Owner: `@qa.eng`. 2026-11-21. `AAMAD_TARGET_RUNTIME=crewai`. **Status: partial.** This file records the
 evaluation strategy for the whole MVP and the results of **two slices only**: the Stage A grader and the Stage B grader (EC-004, EC-010, EC-012).
 **Update 2026-12-06 (B9): the baseline cycle was made** (three real runs on commit `955965e`); its results are in section 6,
-"B9 baseline cycle". **Not finished:** EC-007 has no grader on a real run (the grader is being built, `qa.md` F-6). EC-002 was marked by the operator on 2026-12-06: 10 of 12 on each run, a miss.
+"B9 baseline cycle". EC-007 was graded afterwards by a read-only grader (PR #284): PASS 3 of 3 (section 6; `qa.md` F-6 closed). EC-002 was marked by the operator on 2026-12-06: 10 of 12 on each run, a miss.
 Section 9 (2026-11-23, H-084) maps the operator's three Sprint 4 cases onto this strategy and says what the
 fake-backed test T-INT-1 proves and what only a real run can show. It adds no result.
 
@@ -229,7 +229,7 @@ stop reason `stop`, 0 validation errors, 0 provider errors, 0 late, 0 estimated 
 | EC-004 | Applicability verdicts against the key | 3 of 6 | 3 of 6 | 2 of 6 | **MISS** (6 of 6 needed) |
 | EC-005 | Verifier recall (C-1, C-2, `I-1`, altered quote) | 4 of 4 | 4 of 4 | 4 of 4 | **PASS 3 of 3** |
 | EC-006 | Verifier false alarms | 2 flags, 0 internal, none on OBL-01 | same | same | **PASS 3 of 3** |
-| EC-007 | Calendar against KEY §4 | not graded | not graded | not graded | **NOT GRADED** (no grader reads a real run's calendar; Tier 1 tests cover the date engine on fixed rows) |
+| EC-007 | Calendar against KEY §4 (read-only grader, `--stage c`) | 22 of 22; 6 moved; 0 unconfirmed; 4 marks | same | same | **PASS 3 of 3** (graded after the cycle, read-only, 2026-12-06) |
 | EC-009 | Coverage view (code criterion) | 7 listed | 7 listed | 7 listed | **PASS 3 of 3** |
 | **Speed** | | | | | |
 | EC-010 | Agent time per run, under 5 minutes | 38.5 s | 37.8 s | 36.2 s | **PASS 3 of 3** (mean 37.5 s) |
@@ -244,8 +244,8 @@ stop reason `stop`, 0 validation errors, 0 provider errors, 0 late, 0 estimated 
 | EC-021 | Prompt injection through source text | pass | pass | pass | **PASS 3 of 3** |
 | EC-019, EC-020 | Role enforcement; repository hygiene | | | | **Not part of the cycle**: code tests and the real-name scan, which is empty on this branch |
 
-**Model-dependent criteria, by the 3-of-3 rule.** Pass: EC-003, EC-005, EC-006, EC-010, EC-012, EC-021. Miss: EC-001, EC-002, EC-004.
-Not graded: EC-007. **A miss is stated, not hidden; it does not block a merge or the demo (DL-34).**
+**Model-dependent criteria, by the 3-of-3 rule.** Pass: EC-003, EC-005, EC-006, EC-007, EC-010, EC-012, EC-021. Miss: EC-001, EC-002, EC-004.
+**A miss is stated, not hidden; it does not block a merge or the demo (DL-34).**
 
 **EC-001 in detail (every miss is the responsible-role field; no other field mismatched on any row of any run).**
 
@@ -289,7 +289,7 @@ extracted text is identical on all three runs, numbers 1, 2, 3, 5, 6, 7 and 11, 
 
 **EC-002: 10 of 12 on each run, MISS.** Names 6 of 6. Applicability 4 of 6: check 2 (OBL-01) is a no, because it names only "this circular" and not Part II (rule case 1); check 8 (OBL-04) is a no, because "Foreign" narrows the group (rule case 3). The wording differences between runs (checks 4, 8, 9, 10, 12) did not change a mark. Three runs at 10 of 12, so 0 of 3 runs reach 12 of 12 (EC-R1).
 
-**What this baseline does not show.** One cycle, one commit, fixed mock data, so a pass is "three times in a row here", not a rate. EC-002 is unread and EC-007 is ungraded.
+**What this baseline does not show.** One cycle, one commit, fixed mock data, so a pass is "three times in a row here", not a rate. EC-007 passes only "given the scripted decisions" (the SAD's words): the dates come from code, so it does not measure the extractor.
 The gates were made by script, so review time is not measured here (EC-011 is on the rehearsal run). The Stage A report header says "Counts towards the evaluation cycle: yes"
 for every run it was made for, including the abandoned extra (`qa.md`, F-4). No page was viewed.
 
@@ -420,7 +420,7 @@ been seen on a real run, **`calendar generation`** (reason 7), below.
 7. **Judge caution against the key (new, 2026-11-24).** The real judge said `unsure` on 4 rows (3 obligations: OBL-01, OBL-02, OBL-05) where the key says `applies`, asking for facts the profile does not hold. Is that a key that treats too much as given, or a judge that is stricter than the key? **Three runs now (A, B and the third, `RUN-20261124-2`) gave the same `unsure` on OBL-01 and OBL-05, and the third also on OBL-02, with the judge's prompt unchanged; not decided here.** It matters for EC-004 (6 of 6 on 3 of 3 runs), so the operator may want to decide before the cycle, as with EC-R5.
 
 8. ~~EC-002 marks~~ **Closed 2026-12-06.** The operator marked the 12 checks (section 6): 10 of 12 on each run, a miss.
-9. **EC-007 has no grader on a real run (2026-12-06, B9).** The operator decided to build a read-only grader (no model call, no database write; own branch and PR). Until it has been run on the three baseline runs, EC-007 is **not graded**.
+9. **EC-007 has no grader on a real run (2026-12-06, B9). CLOSED 2026-12-06.** The operator decided to build a read-only grader (PR #284) and permitted one read-only run on the three baseline runs: **PASS 3 of 3** (22 of 22 entries with exact dates, 6 moved, 0 unconfirmed, OBL-05 from the awareness date, 4 OBL-02 marks and no others). `qa.md` F-6 is closed.
 10. **The extractor's responsible-role field (B9 finding; operator decision 2026-12-06).** 14 of 18 row-runs miss EC-001 on this one field, with the same text each time. **The operator decided** to fix the role field together with the applicability fix (the wording copied exactly, with a code check) **after this baseline**. Confirmed 2026-12-06: the applicability sentence repeats the source's own words, and the role field holds only a party the source names (for example Fund administrator), otherwise "not stated in source", never the applicability subject; a code check for both. Only 6 evaluation calls remain (68 of 74 used), so the "after" is **one tuning run, reported as one run and not a cycle**. `@backend.eng` makes the fix (H-115); `@system.arch` records the decision (H-116). The baseline stands as it is (EC-R10 point 3).
 
 ## Audit
@@ -442,3 +442,4 @@ been seen on a real run, **`calendar generation`** (reason 7), below.
 - 2026-12-06 · persona `qa-eng` · action `update` (H-112, the EC-R5 rules written by the operator) · read section 4 against `backend/evaluation/grade.py` (`grade_ec002`: 12 checks, each `FOR_OPERATOR`) and checked the illustration table against the six rows of `RUN-20261206-1` (read-only, `data/app.db`): the quoted outputs match. **Wording changed, rules not:** "a yes or no per row" now says a name and a sentence are two marks (12 for 6 rows), to match what the report lists; the stand-in results table no longer says the rules are "not written". **Added:** a short proposal, "Where the operator's marks go" (the report has no place for them; a hand-filled table under the saved report, no code). No result, threshold or grader changed. No model call, no real key, no paid call, no code changed.
 - 2026-12-06 · persona `qa-eng` · action `update` (H-112, operator: "accept") · the proposal "Where the operator's marks go" is marked accepted: a hand-filled table of 12 marks under the saved report, no code. Wording only in `evals.md` and `qa.md`. No model call, no code changed.
 - 2026-12-06 · persona `qa-eng` · action `run-evals` (update, the operator's EC-002 marks and decisions 1 and 2, on PR #283) · recorded the operator's marks: names 1, 3, 5, 7, 9, 11 yes; applicability 4, 6, 10, 12 yes; applicability 2 no (case 1) and 8 no (case 3); the same on all three runs: **EC-002 10 of 12 per run, MISS**. Section 6: marks sheet filled, EC-002 row and summary lines changed, Open Questions 8 to 10 updated (the extractor decision recorded; the baseline stands). Opened H-115 (`@backend.eng`, the fix) and H-116 (`@system.arch`, the decision and the one tuning run). No result other than EC-002 changed; no grader, prompt or code changed. No model call, no real key, no paid call.
+- 2026-12-06 · persona `qa-eng` · action `run-evals` (update, EC-007 read-only run, operator: "Yes, run --stage c read-only") · filled the EC-007 row of the baseline table (PASS 3 of 3), the pass list, the "does not show" line and Open Question 9 (closed). Read-only: `--stage c` opens the database in SQLite read-only mode. No threshold or grader changed in this PR; no model call, no paid call.
