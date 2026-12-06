@@ -308,6 +308,38 @@ def test_the_page_says_so_and_a_clean_row_shows_nothing_new(conn, settings, spec
     assert "word for word" in page.text
 
 
+# The page must ask for a reason exactly when the server will (decide_row): for an AI-checker flag
+# OR an H-115 code flag. In the stand-in run, rule 3 carries the one AI flag. Only one review can be
+# active at a time, so each case gets its own test.
+REASON_BOX = 'name="approve_reason"'
+
+
+def test_t_reason_box_an_unflagged_rule_has_no_reason_box(conn, settings, specialist_client):
+    run = _stored_run(conn, settings)
+    view = decisions.get_g1_view(conn, run)
+    assert [r["has_flag"] for r in view["rows"]] == [False, False, True, False, False, False]
+    page = specialist_client.get(f"/specialist/runs/{run['run_id']}/g1")
+    assert page.status_code == 200
+    assert page.text.count(REASON_BOX) == 1               # rule 3 only (the AI flag); no others
+
+
+def test_t_reason_box_a_code_only_flagged_rule_shows_the_reason_box(
+        conn, settings, specialist_client, monkeypatch):
+    # Rule 1 is flagged by the code checks only (no AI flag stored for it).
+    monkeypatch.setattr(agents, "extract_rows", _bad_extractor(
+        agents.extract_rows, "The undertaking is within the scope.", "depositary"))
+    run = _stored_run(conn, settings)
+    row_id = f"ROW-{run['run_id']}-1"
+    assert conn.execute("SELECT COUNT(*) FROM flags WHERE row_id = ?", (row_id,)).fetchone()[0] == 0
+    view = decisions.get_g1_view(conn, run)
+    assert [r["has_flag"] for r in view["rows"]] == [True, False, True, False, False, False]
+    assert view["rows"][0]["flags"] == [] and view["rows"][0]["code_flags"]   # code-only
+    assert view["summary"]["flags"] == 1                  # the "Checker flags" tile is AI-only
+    page = specialist_client.get(f"/specialist/runs/{run['run_id']}/g1")
+    assert page.text.count(REASON_BOX) == 2               # rule 1 (code) and rule 3 (AI), no more
+    assert conn.execute("SELECT COUNT(*) FROM flags WHERE row_id = ?", (row_id,)).fetchone()[0] == 0
+
+
 def test_the_demo_row_is_not_checked(conn, settings):
     """The planted demo row is code's, not a model's: no copy checks (like the extractor guardrail)."""
     run = _stored_run(conn, settings, demo=True)
