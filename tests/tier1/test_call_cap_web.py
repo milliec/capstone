@@ -107,21 +107,21 @@ def test_the_tuning_cap_is_60(tmp_path, fake):
 
 
 def test_the_cap_table_holds_spike_tuning_and_evaluation():
-    """H-096 PR 3, DL-59 (SOQ-36): evaluation has its own cap of 63, beside spike 70 and tuning 60."""
-    assert harness.CALL_CAPS == {"spike": 70, "tuning": 60, "evaluation": 63}
+    """H-096 PR 3, DL-59 (SOQ-36): evaluation has its own cap of 74, beside spike 70 and tuning 60."""
+    assert harness.CALL_CAPS == {"spike": 70, "tuning": 60, "evaluation": 74}
 
 
-@pytest.mark.parametrize("in_app, in_spike", [(63, 0), (0, 63), (30, 33)])
-def test_at_63_an_evaluation_unit_fails_with_call_limit_and_nothing_is_sent(tmp_path, fake, in_app, in_spike):
-    """63 evaluation lines, however they split across the two files: the counts add, no request is sent."""
+@pytest.mark.parametrize("in_app, in_spike", [(74, 0), (0, 74), (37, 37)])
+def test_at_74_an_evaluation_unit_fails_with_call_limit_and_nothing_is_sent(tmp_path, fake, in_app, in_spike):
+    """74 evaluation lines, however they split across the two files: the counts add, no request is sent."""
     settings, conn = _seed(tmp_path, "evaluation", in_app, in_spike)
     run_id = _review(conn, settings)
     assert _units(conn, run_id)[0] == ("failed", "call limit") and fake.requests == []
     assert runs.get_run(conn, run_id)["failure"]["reason_sentence"] == CALL_LIMIT
 
 
-def test_at_62_an_evaluation_call_is_made_and_the_next_unit_is_refused(tmp_path, fake):
-    settings, conn = _seed(tmp_path, "evaluation", 31, 31)                  # 62 in all
+def test_at_73_an_evaluation_call_is_made_and_the_next_unit_is_refused(tmp_path, fake):
+    settings, conn = _seed(tmp_path, "evaluation", 37, 36)                  # 73 in all
     run_id = _review(conn, settings)
     units = _units(conn, run_id)
     assert units[0] == ("done", None) and units[1] == ("failed", "call limit")
