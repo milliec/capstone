@@ -250,6 +250,9 @@ def test_t_flagged_needs_reason_approving_a_code_flagged_rule_needs_a_reason(
             _approve(conn, row_id, reason=blank)
         assert caught.value.refusal.code == "REASON_REQUIRED"
         assert caught.value.refusal.anchor == "row-1"
+        # Neutral wording (ux.md, #313): true whether the AI checker or the code checks flagged it.
+        assert caught.value.refusal.sentence == ("This rule was flagged by a check. Write a reason "
+                                                 "to approve it despite the flag.")
     assert _counts(conn) == before                          # nothing stored: no decision, no flag
     assert conn.execute("SELECT COUNT(*) FROM audit_log WHERE event_type = 'refusal'"
                         ).fetchone()[0] == audits + 3       # each refusal audited once
