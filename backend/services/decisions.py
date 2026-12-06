@@ -182,7 +182,10 @@ def get_g1_view(conn: sqlite3.Connection, run: dict) -> dict:
             "quote_check": {"passed": r["quote_result"] == "pass"},
             "paragraph": {"document": titles.get(r["document_id"], r["document_id"]),
                           "text": r["paragraph_text"]},
-            "flags": flags, "has_flag": bool(flags),
+            # has_flag = "approving this rule needs a written reason": an AI-checker flag (stored)
+            # OR an H-115 code-check flag (worked out now, never stored, F-7). It must match the
+            # refusal in decide_row, so the page shows the reason box whenever the server asks.
+            "flags": flags, "has_flag": bool(flags or code_flags[r["row_id"]]),
             "code_flags": code_flags[r["row_id"]],              # H-115, from code, not the AI checker
             "needs_who_files": r["responsible_role"] == SOURCE_SILENT,
             "filing_parties": FILING_PARTIES,
@@ -195,7 +198,9 @@ def get_g1_view(conn: sqlite3.Connection, run: dict) -> dict:
     return {
         "rows": rows,
         "stage": runs.page_stage(run, "g1"),
-        "summary": {"flags": sum(1 for r in rows if r["has_flag"])},
+        # The "Checker flags" tile counts the AI checker's flags only, as before: code-check
+        # flags show on the card as "Checked by code" and are not counted here.
+        "summary": {"flags": sum(1 for r in rows if r["flags"])},
         "unused_paragraphs": unused_paragraphs(conn, run),
     }
 
