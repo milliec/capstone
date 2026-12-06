@@ -295,6 +295,18 @@ decision changes what a model is told, find where the model's text really lives,
 whoever owns it, and hold the next real run until it lands. It's like updating the style guide
 and finding the old wording still printed on the signs (H-090).
 
+**A safe default has a cost, and someone else pays it.** When the model is unsure about a rule, we keep
+the rule and show it with a "may not be required" label, because missing an obligation is worse than
+showing one too many. That is a sound choice, but it moves the cost to the reader. The first real
+run produced 22 dates and 21 of them carried the label, while the practice demo showed only 4. So the
+demo data had hidden the problem: a precaution looks cheap until real output shows how often it fires.
+Write the cost down next to the decision (here, the General Partner may start to ignore the "maybe"
+dates), say why it is acceptable now, and name the fix you have not built (the specialist settling
+more of the "unsure" rules before they reach the General Partner). Note too that the fix may need a
+second decision of its own: confirming routine rows together would break the rule against bulk
+approvals. It's like a smoke alarm that goes off whenever you cook: it is safe, and it still teaches
+people to take the battery out (DL-63).
+
 ## 3. Testing and evaluation
 
 **An answer key is how you prove the agents work.** QA runs the agents on the mock sources and compares
@@ -606,6 +618,15 @@ for a text-only change: I merged one PR while CI was still running, and it passe
 It's like updating a product's name on the homepage and forgetting the footer, the emails and the help
 pages.
 
+**A new working copy only has what git tracks.** I made a separate worktree (a second folder on its own
+branch) so docs work would not touch the main folder. The commit was then blocked: the checks read
+files that git deliberately ignores (the private list of real names, the Python tools), and a new
+worktree does not get them. The wrong fix is to skip the hook. The right one is to link the ignored
+files in, so the real checks run, then add files by explicit path and look at `git status` before
+committing. Remove the links before deleting the worktree, so nothing in the real folders is touched.
+It's like moving a desk to a new room and finding the key to the supplies cupboard stayed behind: you
+fetch the key, you don't leave the cupboard open.
+
 ## 5. Domain: fund compliance calendars
 
 **Anchor + offset.** A deadline is stored as a rule ("year-end + 6 months"), not a date, so the same
@@ -759,3 +780,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-11-24 · added one note from the trace export tests (copied numbers carry their conditions)
 - 2026-11-24 · added one note on overlapping safety nets (testing the script's stop check, B8 PR 4b)
 - 2026-12-02 · added one note in theme 3 (an "unsure" rule has two confident mistakes; name both) and one in theme 4 (a public status line goes stale in several places; check the code, find every copy, wait for CI before merging), from the README summary and status updates (#261 to #264)
+- 2026-12-06 · added one note in theme 2 (a safe default has a cost someone else pays; a demo can hide how often a precaution fires; DL-63) and one in theme 4 (a new worktree lacks the ignored files the checks read; link them in, never skip the hook)
