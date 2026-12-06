@@ -1622,6 +1622,40 @@ or adds to a Define document, so it is logged here as DL-13 requires.
   test or hash baseline, and `docs/architecture-decisions-summary.html` (frozen until after the demo).
 - **Changed**: this entry; the DL-62 row in `sad.md` and one pointer sentence in EC-R10 point 2.
 
+### DL-63 · "Unsure" rules are kept and shown as "May not be required"; a calendar full of "maybe" dates is an accepted trade-off
+
+- **Status: recorded at the operator's instruction, 2026-12-06.** Docs only: no code, no prompt, no eval
+  change, no model call, and no database query (the figures below come from the operator and from
+  `qa.md` and `handoffs.md` H-111). This entry writes down a behaviour that already follows from P-1 and
+  DL-01; no behaviour changes.
+- **What was seen.** The rehearsal run `RUN-20261206-1` (DL-62) and `RUN-20261124-2` before it gave
+  **22 calendar dates, and 21 of them show "May not be required"**. The real judge answered "applies" on
+  1 rule, "does not apply" on 1 and "unsure" on 4 (the operator's counts). The stand-in demo shows only
+  4 such dates. Rules and dates are different counts: an entry is one per paragraph, recipient and
+  period, so one kept rule can give several dates.
+- **Decision.** An "unsure" rule is **kept, not dropped**. Its safe default is "applies (precautionary)"
+  (P-1, W-12), and it is published as a dated entry labelled "May not be required" with its reason
+  (DL-01 and its amendment). The reason is precaution: a missed obligation is a breach.
+- **Trade-off.** The GP calendar can fill with "maybe" dates. That risks the GP learning to ignore them
+  (alert fatigue, less trust in the calendar), including the one date that matters.
+- **Why this is acceptable for the capstone.** A missed obligation costs more than an extra date. The
+  specialist is accountable at G2: G2 cannot complete with an undecided "unsure" (W-12, CR-007), the
+  label and its reason are always shown (DL-01, CR-019), and nothing reaches the GP before G3.
+- **Future mitigation (not built in Sprint 5).** The specialist resolves "unsure" rules at G2 (to
+  "applies" or "does not apply", on the cited facts) so that fewer "maybe" dates reach the GP. It belongs
+  with **stakes-based review routing**: rows that need a person's judgement come first with the reason
+  shown, and routine rows can be confirmed together. Today the SAD has the first half only as a
+  principle (a reviewer always receives the inputs and the reason for a flag; flagged rows and "unsure"
+  verdicts look different, CR-007), and **"confirmable together" would reverse the no-bulk rule (SD
+  AC-026), so it needs its own decision first.**
+- **Considered**: dropping "unsure" rules from the calendar (not chosen: it turns a doubt into a silent
+  miss); showing them to the specialist only and not to the GP (not chosen: the GP is the one who must
+  not miss a deadline, and DL-01 wants the doubt labelled where the GP reads it).
+- **Not changed**: P-1, DL-01 and its wording, W-12, CR-007, CR-019, SD AC-026, any prompt or agent card
+  (so EC-001 and EC-002 stay like-for-like), any evaluation case, any code or test, and
+  `docs/architecture-decisions-summary.html` (frozen until after the demo).
+- **Changed**: this entry; the DL-63 row and one "Known limitations" row in `sad.md`.
+
 ## Audit
 
 - 2026-11-09 · persona `product-mgr` · action `update` · log created; DL-01 to DL-12 from the UX and
@@ -1709,3 +1743,4 @@ or adds to a Define document, so it is logged here as DL-13 requires.
 - 2026-11-24 · persona `system-arch` (at the operator's instruction; SOQ-36) · action `update` · DL-59: the evaluation cap raised from 57 to 63 (no slot for a retry on a 19-request run; both readings confirmed; fail-closed on an unreadable count applies to all activities); the missing DL-58 entry written. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-11-26 · persona `system-arch` (at the operator's instruction) · action `update` · DL-60 and DL-61 entries written here from their SAD rows (they were in `sad.md` only); no decision changed. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-11-26 · persona `system-arch` (at the operator's instruction) · action `update` · new DL-62, **confirmed**: the one real run for the Sprint 4 demo is labelled `rehearsal` and is also the EC-011 measurement (a Retry or a failed run means EC-011 is not measured); the spike cap stays 70 with 12 free; ceiling of one run and 25 calls; no code cap. Docs only: no code, no real call. `AAMAD_TARGET_RUNTIME=crewai`.
+- 2026-12-06 · persona `system-arch` (at the operator's instruction) · action `update` · new DL-63: "unsure" rules are kept and shown as "May not be required" (precaution), and the cost is a GP calendar that can fill with "maybe" dates (22 dates, 21 labelled, in `RUN-20261206-1` and `RUN-20261124-2`; the stand-in demo shows 4); accepted for the capstone because a missed obligation costs more and the specialist is accountable at G2; future mitigation (specialist resolves "unsure" at G2, with stakes-based review routing) is not built in Sprint 5 and needs a decision on SD AC-026. Docs only: no code, no prompt, no eval change, no database query, no model call. `AAMAD_TARGET_RUNTIME=crewai`.
