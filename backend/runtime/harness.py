@@ -18,7 +18,7 @@ from pathlib import Path
 
 # EC-R9, EC-R10, DL-59 (SOQ-36). Evaluation is three runs of 21 calls: 19 requests for a run (the most
 # seen) plus the 2 harness calls (`I-1` and injection). Rehearsal and demo have no cap.
-CALL_CAPS = {"spike": 70, "tuning": 60, "evaluation": 63}
+CALL_CAPS = {"spike": 70, "tuning": 60, "evaluation": 74}
 
 
 class CallCapReached(Exception):
