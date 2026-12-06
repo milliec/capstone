@@ -34,6 +34,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
+### H-117: security assessment of the MVP build (B10), after QA and `*verify-change` (operator decision, 2026-12-06)
+- From: @qa.eng (operator decision, 2026-12-06)   To: @security.eng   Date: 2026-12-06
+- Touches: `2.build/security.md` (new, yours); read: `2.build/qa.md` (section "Verification: B8 and B9 on `main`", findings F-8 to F-10, F-4, F-7), `2.build/evals.md` (section 7, Production Monitoring Recommendations), `backend.md`, `frontend.md`, `integration.md`, `sad.md` (Control Register, DL-45, DL-59, DL-61, E-11, EC-019, EC-020), `main` at `d901dc9`
+- Ask: Run `*assess-security`, `*scan-secrets` and `*review-deps` on the MVP build and write `security.md` from the template. **What QA read, so you can go deeper (QA's read is not your assessment):** the `backend/` diff since 2026-11-24 adds no dependency, no network call and no key read; the API key is only passed to the trace export to be removed from records (T-D4-1); one new `subprocess` use in `backend/evaluation/run_starter.py` (fixed `git` arguments, no shell); the `specialist-eval` identity and its refusals (DL-61, T-EVALHAND-1); the fail-closed call caps (DL-59, `CALL_CAPS`); the repo's one `except Exception` (E-11). **Please check on your own:** the Control Register rows against the code, EC-019 (role enforcement) and EC-020 (repository hygiene) on the code and the public repo (the real-name scan was empty on 2026-12-06), `.env` handling and the git-ignored `data/` and `reference/` folders, and the dependency list. **Not security findings:** F-8 to F-10 (EC-001, EC-002, EC-004 misses) are quality findings, recorded and not blocking (DL-34).
+- Why: B10 includes the security assessment by checklist, and the persona rules say QA and evals come first; both are now recorded. Fixes go to the owning persona by handoff; do not change application logic.
+- Outcome: (the owner fills this in)
+
 ### H-086: `--tally` counts the pre-flight line inside the extractor's first unit, so its extractor time and cost read high
 - From: @qa.eng (spike report, 2026-11-23)   To: @backend.eng   Date: 2026-11-23
 - Touches: `backend/runtime/spike_tally.py`, `build_units` (the unit's `seconds` and `recorded` are sums over every line of a unit, line 1 included); `2.build/spike-report.md` section 9 and D-1
