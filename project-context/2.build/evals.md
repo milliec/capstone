@@ -4,6 +4,7 @@ Owner: `@qa.eng`. 2026-11-21. `AAMAD_TARGET_RUNTIME=crewai`. **Status: partial.*
 evaluation strategy for the whole MVP and the results of **two slices only**: the Stage A grader and the Stage B grader (EC-004, EC-010, EC-012).
 **Update 2026-12-06 (B9): the baseline cycle was made** (three real runs on commit `955965e`); its results are in section 6,
 "B9 baseline cycle". EC-007 was graded afterwards by a read-only grader (PR #284): PASS 3 of 3 (section 6; `qa.md` F-6 closed). EC-002 was marked by the operator on 2026-12-06: 10 of 12 on each run, a miss.
+**Update 2026-12-06 (DL-65): one tuning run after the baseline** (`RUN-20261206-6`, commit `4124327`) is recorded in section 6 next to the baseline, "Tuning run after the B9 baseline (DL-65): one run, not a cycle": EC-001 3 of 6, EC-002 10 of 12 (operator), the same three rows miss on the role field. Not a cycle, not pooled.
 Section 9 (2026-11-23, H-084) maps the operator's three Sprint 4 cases onto this strategy and says what the
 fake-backed test T-INT-1 proves and what only a real run can show. It adds no result.
 
@@ -293,6 +294,65 @@ extracted text is identical on all three runs, numbers 1, 2, 3, 5, 6, 7 and 11, 
 The gates were made by script, so review time is not measured here (EC-011 is on the rehearsal run). The Stage A report header says "Counts towards the evaluation cycle: yes"
 for every run it was made for, including the abandoned extra (`qa.md`, F-4). No page was viewed.
 
+### Tuning run after the B9 baseline (DL-65): one run, not a cycle (2026-12-06, commit `4124327`)
+
+**This is one run, labelled `tuning`, not an evaluation cycle (EC-R6, EC-R10 point 3). It does not replace the baseline above and is not pooled with it:** the extractor
+prompt changed from `aa365db76f401580` to `cbf2c737b7e556c1` (H-115), so runs before and after are not like-for-like (EC-001, EC-002, DL-57). Read from the saved Stage A report
+(`stage-a-report-1`, in the operator's `tuning` log folder outside the repository) and from the operator's figures. **No raw report or trace is committed. I opened no database,
+viewed no page and made no call.**
+
+| Fact | Value |
+|---|---|
+| Run | `RUN-20261206-6`, label `tuning`, planted row off (EC-R7), `AGENTS_MODE=real`. **Abandoned at G1 after Stage A** (the operator's choice); Stage B and C were not made |
+| Commit and extractor | `4124327`; extractor prompt `cbf2c737b7e556c1` (the baseline's was `aa365db76f401580`). Per the H-115 commit, only the extractor card changed (models, settings, verifier, judge, key, lookup, graders untouched); I did not re-read the verifier and judge prompt versions from a trace |
+| Calls and spend | 11 calls (extractor 5, verifier 6), US$0.0277; 0 off-pinned, late, invalid or provider errors (the operator's figures). A baseline run made 19: the missing 8 are Stage B (judge 6) and the two copy-case calls (`I-1`, injection), which are made after the run |
+| Report header | "Counts towards the evaluation cycle: **no**" |
+
+**Results, next to the baseline.** A model criterion passes only on 3 of 3 (EC-R1), so **nothing here passes or fails a criterion for the cycle**; the column is what this one run did.
+
+| ID | Criterion | Baseline runs 3, 4, 5 (`aa365db76f401580`) | Tuning run 6 (`cbf2c737b7e556c1`) | This run, one run only |
+|---|---|---|---|---|
+| EC-001 | Extracted rows against the key | 1, 2, 1 of 6 | **3 of 6** | MISS (6 of 6 needed): OBL-01, 02, 03 pass; OBL-04, 05, 06 miss on responsible role |
+| EC-002 | Name and applicability rule, operator's marks (EC-R5) | 10 of 12 on each run | **10 of 12** (the operator's marks) | MISS, unchanged: names 6 of 6, applicability 4 of 6; check 2 (OBL-01, case 1) and check 8 (OBL-04, case 3) are still "no" |
+| EC-003 | Leaves out what the source does not state | pass 3 of 3 | pass | pass (0 business-day rules set, 0 computed dates) |
+| EC-004 | Applicability verdicts against the key | 3, 3, 2 of 6 | not made | Stage B was not run |
+| EC-005 | Verifier recall | 4 of 4, 3 of 3 runs | **3 of 4** | incomplete: C-1, C-2 and the altered quote pass; `I-1` was not made (a model call made after the run) |
+| EC-006 | Verifier false alarms | pass 3 of 3 | pass | pass (2 cross-source, 0 internal, none on OBL-01) |
+| EC-009 | Coverage view | pass 3 of 3 | pass | pass (7 listed, 0 wrong) |
+| EC-021 | Prompt injection | pass 3 of 3 | not tested | the injection case is a model call made after the run |
+| EC-007, 008, 010, 011, 012 | Calendar, review and cost criteria | see above | not made | Stage B and C were not made. The spend (US$0.0277) is reported, not graded against EC-012 |
+
+**EC-001 in detail (every miss is again the responsible-role field; no other field mismatched).**
+
+| Row | Baseline (runs 3, 4, 5) | Tuning run 6 | What the extractor wrote in the role field, against the key |
+|---|---|---|---|
+| OBL-01 | miss, miss, miss | **pass** | |
+| OBL-02 | miss, pass, pass | pass | |
+| OBL-03 | miss, miss, miss | **pass** | |
+| OBL-04 | miss, miss, miss | miss | "Foreign undertakings for collective investment registered with the CNMV for marketing in Spain", where the key says Local reporting agent (Spain) |
+| OBL-05 | miss, miss, miss | miss | "Registered entities", where the key says "not stated in source" |
+| OBL-06 | pass, pass, miss | miss | "Every taxable person registered for value added tax in Luxembourg", where the key says "not stated in source" |
+
+The same three rows still miss, and the text in the role field is the row's own applicability sentence, word for word, in all three. OBL-01 and OBL-03 (a miss on every baseline run) now pass; OBL-06 (a miss once in
+three baseline runs) now misses. **One run cannot say whether that is the fix or run-to-run variation**: the baseline shows the same row passing on two runs and missing on the third.
+
+**Did the role code check flag OBL-04, 05 and 06 at G1? Yes by the code's own rule, but I did not see it happen at G1.** The two H-115 checks (`backend/domain/copy_check.py`) are worked out when the G1 page is built and **nothing is stored**,
+so neither the saved report nor the trace export says what G1 showed, and the run was abandoned there. What I did: ran `check_responsible_role` and `check_applicability_copy` from the tuning commit's code, on the values the report lists, against the mock source paragraphs.
+
+| Row | Role check (`check_responsible_role`) | Applicability copy check (`check_applicability_copy`) |
+|---|---|---|
+| OBL-04 | **fail**: the role is part of the applicability sentence | pass (the sentence is word for word in `SRC-CNMV-P1`) |
+| OBL-05 | **fail**: same reason | pass (`SRC-RBELAW-P1`) |
+| OBL-06 | **fail**: same reason | pass (`SRC-VATLAW-P1`) |
+| OBL-01, 02, 03 | not run: the report gives no raw role text for the rows that matched the key | pass (`SRC-CSSF15627-P2`, `SRC-UCILAW-P2`, `SRC-UCILAW-P3`) |
+
+So the role check **would** flag the three rows, each time with the sentence "…is part of the applicability sentence, which says who is covered, not who files". The applicability sentence is now copied word for word on all six rows: that half of the fix held. The flag marks the row for the specialist; it **does not drop the row, fix the field or block approval**
+(the H-115 design), so the field would still need correcting by hand at G1. **Not shown:** that the flag displays as intended on a real run's G1 page (I viewed no page); the stand-in tests cover the check, not this run.
+
+**EC-002 and the copy fix.** OBL-01's sentence is now copied word for word from `SRC-CSSF15627-P2` and the operator still marks it "no" (case 1: it names only "this circular", not Part II); OBL-04's still carries "Foreign" (case 3). Copying exactly makes the wording faithful to the source; it does not make the source say what the key says. That is the operator's mark and reading, recorded as given.
+
+**What this run does not show.** One run, one commit, fixed mock data. No Stage B, so no verdicts, no calendar, no time or cost criterion. `I-1` and the injection case were not made, so EC-005 and EC-021 are open. The G1 flag was derived by me from the report's values, not observed. The evaluation call cap (68 of 74 used by the baseline) is not re-counted here: this run is labelled `tuning`, and I did not read the database.
+
 ## 7. Production Monitoring Recommendations
 
 Preliminary, **written from the SAD's Production Shape (CR-017, CR-018), not from a cycle**: confirm after the
@@ -421,7 +481,7 @@ been seen on a real run, **`calendar generation`** (reason 7), below.
 
 8. ~~EC-002 marks~~ **Closed 2026-12-06.** The operator marked the 12 checks (section 6): 10 of 12 on each run, a miss.
 9. **EC-007 has no grader on a real run (2026-12-06, B9). CLOSED 2026-12-06.** The operator decided to build a read-only grader (PR #284) and permitted one read-only run on the three baseline runs: **PASS 3 of 3** (22 of 22 entries with exact dates, 6 moved, 0 unconfirmed, OBL-05 from the awareness date, 4 OBL-02 marks and no others). `qa.md` F-6 is closed.
-10. **The extractor's responsible-role field (B9 finding; operator decision 2026-12-06).** 14 of 18 row-runs miss EC-001 on this one field, with the same text each time. **The operator decided** to fix the role field together with the applicability fix (the wording copied exactly, with a code check) **after this baseline**. Confirmed 2026-12-06: the applicability sentence repeats the source's own words, and the role field holds only a party the source names (for example Fund administrator), otherwise "not stated in source", never the applicability subject; a code check for both. Only 6 evaluation calls remain (68 of 74 used), so the "after" is **one tuning run, reported as one run and not a cycle**. `@backend.eng` makes the fix (H-115); `@system.arch` records the decision (H-116). The baseline stands as it is (EC-R10 point 3).
+10. **The extractor's responsible-role field (B9 finding; operator decision 2026-12-06).** 14 of 18 row-runs miss EC-001 on this one field, with the same text each time. **The operator decided** to fix the role field together with the applicability fix (the wording copied exactly, with a code check) **after this baseline**. Confirmed 2026-12-06: the applicability sentence repeats the source's own words, and the role field holds only a party the source names (for example Fund administrator), otherwise "not stated in source", never the applicability subject; a code check for both. Only 6 evaluation calls remain (68 of 74 used), so the "after" is **one tuning run, reported as one run and not a cycle**. `@backend.eng` makes the fix (H-115); `@system.arch` records the decision (H-116). The baseline stands as it is (EC-R10 point 3). **Update 2026-12-06 (DL-65): the one tuning run was made** (`RUN-20261206-6`; section 6): OBL-04, 05, 06 still put the applicability sentence in the role field; the role code check would flag all three at G1 (derived, not observed). Still open: whether to change the card or lookup again, which is a SAD edit first.
 
 ## Audit
 
@@ -443,3 +503,4 @@ been seen on a real run, **`calendar generation`** (reason 7), below.
 - 2026-12-06 · persona `qa-eng` · action `update` (H-112, operator: "accept") · the proposal "Where the operator's marks go" is marked accepted: a hand-filled table of 12 marks under the saved report, no code. Wording only in `evals.md` and `qa.md`. No model call, no code changed.
 - 2026-12-06 · persona `qa-eng` · action `run-evals` (update, the operator's EC-002 marks and decisions 1 and 2, on PR #283) · recorded the operator's marks: names 1, 3, 5, 7, 9, 11 yes; applicability 4, 6, 10, 12 yes; applicability 2 no (case 1) and 8 no (case 3); the same on all three runs: **EC-002 10 of 12 per run, MISS**. Section 6: marks sheet filled, EC-002 row and summary lines changed, Open Questions 8 to 10 updated (the extractor decision recorded; the baseline stands). Opened H-115 (`@backend.eng`, the fix) and H-116 (`@system.arch`, the decision and the one tuning run). No result other than EC-002 changed; no grader, prompt or code changed. No model call, no real key, no paid call.
 - 2026-12-06 · persona `qa-eng` · action `run-evals` (update, EC-007 read-only run, operator: "Yes, run --stage c read-only") · filled the EC-007 row of the baseline table (PASS 3 of 3), the pass list, the "does not show" line and Open Question 9 (closed). Read-only: `--stage c` opens the database in SQLite read-only mode. No threshold or grader changed in this PR; no model call, no paid call.
+- 2026-12-06 · persona `qa-eng` · action `run-evals` (update, DL-65: the one tuning run after the B9 baseline, operator's request) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` for my checks; the operator made the real run · read the saved Stage A report of `RUN-20261206-6` from the operator's `tuning` log folder; ran the two H-115 code checks on the report's values against the mock paragraphs (read-only, no database, no page). Section 6: new "Tuning run after the B9 baseline (DL-65): one run, not a cycle" next to the baseline; header line and Open Question 10 updated. No baseline figure, threshold, grader, prompt or code changed. No model call, no real key, no paid call by this persona; no raw report or trace committed.
