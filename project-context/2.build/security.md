@@ -141,7 +141,7 @@ static files do not serve `../` paths; CrewAI's telemetry, tracing and version c
 |----|------|-------|-----------|----------------------------------|
 | SEC-004 | Public fallback session secret | Operator | Sign-in is a mock and offers both roles; the forged identity gains nothing the page does not give. `specialist-eval` cannot be forged. | The app is reachable by anyone else, or is hosted |
 | SEC-005 | No CSRF token | Operator | Stated in SAD section 8; `SameSite=Lax`; local only. | Any hosted use (CR-031) |
-| SEC-007 | Caps and audit protection rest on local files | Operator | One-person demo; mock data; a monthly spend limit is set at the model provider (operator, 2026-12-06), which is the real money backstop. | More than one operator, or real data |
+| SEC-007 | Caps and audit protection rest on local files | Operator | One-person demo; mock data; a monthly hard-stop spend limit is set at the model provider (operator, 2026-12-06), which is the real money backstop. | More than one operator, or real data |
 | SEC-009 | Retry (CR-032) not built | Operator | Fails closed by doing nothing; DL-54 allows dropping it. | B13b is built |
 | SEC-014 | Known `chromadb` server advisories, no fixed version | Operator | Not reachable: no Chroma server, memory off, never imported. | CrewAI memory or knowledge is turned on, or a fixed release exists |
 
@@ -170,12 +170,12 @@ headers, public `/openapi.json`) and the bind address (nothing in code refuses `
 - QA's account of the real runs (cost, call counts, 0 off-pinned calls) is taken as recorded; I opened no database to verify it.
 - F-8 to F-10 (EC-001, EC-002, EC-004 misses) are **quality findings, not security findings** (DL-34); I did not re-grade them.
 - My own attempt to run `pip-audit` was refused by the permission checker and I did not work around it; the operator then ran it and the output is recorded here. I read 5 of the 35 advisory titles (all 4 `chromadb`, 1 `filelock`) in the public advisory database; the other 29 `filelock` entries are assumed to be the same family, not read.
-- The operator confirmed on 2026-12-06 that a monthly spend limit is set at the model provider. The amount is deliberately not written here (public repository). Whether it is a hard stop or only an alert was not stated.
+- The operator confirmed on 2026-12-06 that a monthly spend limit is set at the model provider. The amount is deliberately not written here (public repository). The operator confirmed it is a **hard stop** (requests are refused at the limit), not only an alert.
 
 ## Open Questions
 
 1. **Closed 2026-12-06.** The operator ran `pip-audit`; see SEC-013 and SEC-014. Still to do: re-run it once the lock file exists (SEC-001), so it describes what CI installs.
-2. **Mostly closed 2026-12-06.** The operator confirms a monthly limit is set at the model provider (SEC-007). Still to confirm: is it a **hard stop** (requests refused at the limit) or an email alert only?
+2. **Closed 2026-12-06.** The operator confirms a monthly limit is set at the model provider and that it is a **hard stop**, so it bounds the money even if a call-cap file is deleted (SEC-007).
 3. **Three facts only you can read from `.env` and your shell** (I did not look): is `SESSION_SECRET` a real random value rather than empty or the placeholder (SEC-004);
    is `OPENAI_BASE_URL` unset in the shell you run real mode from (SEC-006); and which worktree folders hold a copy of `.env` that should be tightened or deleted (SEC-003).
 4. **Closed 2026-12-06.** The operator confirms SEC-004, SEC-005, SEC-007 and SEC-009 (conditions in section 5). SEC-014 is new and still needs a yes or no. `@devops.eng` can proceed once the six fix-now items are scheduled.
