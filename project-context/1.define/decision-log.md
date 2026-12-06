@@ -1656,6 +1656,42 @@ or adds to a Define document, so it is logged here as DL-13 requires.
   `docs/architecture-decisions-summary.html` (frozen until after the demo).
 - **Changed**: this entry; the DL-63 row and one "Known limitations" row in `sad.md`.
 
+### DL-64 · The evaluation call cap is raised from 63 to 74, because the first evaluation run was abandoned at G1 by a script gap
+
+- **Status: recorded at the operator's instruction, 2026-12-06 (handoff H-114).** Docs only: no code, no
+  test, no prompt, no eval change, no database query, no model call. The figures below come from the
+  operator and `handoffs.md` H-114 and are not re-queried. This is the recorded decision that EC-R10
+  point 3 and DL-59 (2) require, because it names the new cap.
+- **What happened.** The first evaluation run, `RUN-20261206-2`, was stopped by the script at G1 and
+  ended `ABANDONED`. The cause was a **gap in the script**: for a row whose stored role was "not stated
+  in source", the scripted G1 sent no filing party, and the service refused it (`WHO_FILES_REQUIRED`).
+  It was **not a failure of an agent**. It is a harness fault found before any measurement, so it is
+  **not a cycle run**: it is not voided (the void rule does not apply to `ABANDONED`), it is not a
+  finding, and its report is kept (EC-R1a). It used **11 real calls (US$0.0268)**. Those calls are made,
+  so they **still count** in the evaluation cap (DL-59: a run's calls stay in the count). It is not
+  `RUN-20261206-1`, the DL-62 rehearsal run, which is unaffected. The script now sends "not known" at G1
+  for a silent row it has no party for, and never the answer key's party (FYI for EC-R2).
+- **Decision** (operator, 2026-12-06).
+  1. **The evaluation cap is raised from 63 to 74, for the one cycle.** 74 = 63 + the 11 calls already used. That leaves
+     63 free calls: **three fresh runs of 21** (19 requests and the 2 harness calls, DL-59) on the
+     fixed commit (DL-23: three of three on one commit). As in DL-59, there is no spare slot for a retry.
+  2. **`RUN-20261206-2` stays in the record as abandoned. It is not counted towards the cycle.** The
+     cycle is three fresh runs.
+  3. **No other change.** Nothing else in EC-R10 moves: the balance check, the US$2.50 per-run stop and
+     the one cycle stay.
+- **What follows.** The code still enforces 63 and fails closed at it (`CALL_CAPS` in
+  `backend/runtime/harness.py`). With 11 used, **only two of the three fresh runs would fit** until the
+  cap in the code is 74, so that change has to be made and merged before the first fresh run. It is
+  not part of this entry: it is **H-113** (`@backend.eng`: the constant, the tests and the "of 63"
+  wording in `harness.py`, `stages.py`, `copy_calls.py`, `run_starter.py` and `void_rule.py`).
+- **Not changed**: the 70 (spike) and 60 (tuning) caps, US$2.50 per run, the retry rules, EC-R7, the
+  other points of EC-R10, DL-23, DL-62, EC-011, any prompt, agent card or evaluation case, the other
+  places in `sad.md` that say 63 (DL-59 (2), EC-R10 point 2, failure reason 10, the budget rows, SOQ-36;
+  they are history, and H-114's ask to change them is **not done here**, by the operator's choice of
+  scope), the Outcome lines of H-113 and H-114, and `docs/architecture-decisions-summary.html` (frozen
+  until after the demo).
+- **Changed**: this entry; the DL-64 row and one change-log line in `sad.md`.
+
 ## Audit
 
 - 2026-11-09 · persona `product-mgr` · action `update` · log created; DL-01 to DL-12 from the UX and
@@ -1744,3 +1780,4 @@ or adds to a Define document, so it is logged here as DL-13 requires.
 - 2026-11-26 · persona `system-arch` (at the operator's instruction) · action `update` · DL-60 and DL-61 entries written here from their SAD rows (they were in `sad.md` only); no decision changed. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-11-26 · persona `system-arch` (at the operator's instruction) · action `update` · new DL-62, **confirmed**: the one real run for the Sprint 4 demo is labelled `rehearsal` and is also the EC-011 measurement (a Retry or a failed run means EC-011 is not measured); the spike cap stays 70 with 12 free; ceiling of one run and 25 calls; no code cap. Docs only: no code, no real call. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction) · action `update` · new DL-63: "unsure" rules are kept and shown as "May not be required" (precaution), and the cost is a GP calendar that can fill with "maybe" dates (22 dates, 21 labelled, in `RUN-20261206-1` and `RUN-20261124-2`; the stand-in demo shows 4); accepted for the capstone because a missed obligation costs more and the specialist is accountable at G2; future mitigation (specialist resolves "unsure" at G2, with stakes-based review routing) is not built in Sprint 5 and needs a decision on SD AC-026. Docs only: no code, no prompt, no eval change, no database query, no model call. `AAMAD_TARGET_RUNTIME=crewai`.
+- 2026-12-06 · persona `system-arch` (at the operator's instruction) · action `update` · new DL-64: the evaluation cap raised from 63 to 74 for the one cycle (63 + the 11 calls, US$0.0268, already used by `RUN-20261206-2`, which was abandoned at G1 by a script gap, not an agent failure; handoff H-114); three fresh runs fit on the fixed commit; the abandoned run stays in the record and is not counted towards the cycle; no other change. The code still says 63 until H-113 (`@backend.eng`) changes it. H-114's ask to change the other 63s in `sad.md` is not done here (operator's choice of scope). Docs only: no code, no test, no prompt, no eval change, no database query, no model call. `AAMAD_TARGET_RUNTIME=crewai`.
