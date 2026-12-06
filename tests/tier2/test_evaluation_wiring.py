@@ -3,7 +3,7 @@
   * A run that went through G3 goes on to the two copy-case calls (`I-1`, injection); Stage A is then graded
     WITH their results, so EC-005 and EC-021 are measured, not "not tested".
   * A run that stopped or failed makes NO copy call (it is voided or a miss anyway, and the calls would spend
-    slots of the 63); EC-005's I-1 part and EC-021 stay "not tested".
+    slots of the 74); EC-005's I-1 part and EC-021 stay "not tested".
   * A copy call that fails is incomplete, never a pass; the run is still completed and the exit code is 0.
   * A failed run gets the void rule's verdict printed and a `failed-run-report` saved, and the command
     never decides on a replacement (that needs the operator's recorded decision, DL-59).

@@ -6,8 +6,8 @@
 What it does, in order:
   1. EVERY REFUSAL FIRST, before any prompt. Stand-in mode (T-MODE-1), an activity other than
      `evaluation`, no key or no model ID, the planted row switched on (EC-R7), an unreadable call count,
-     too little room under the 63-call cap, or a review already in progress.
-  2. THE PLAN: the commit, the three models, the projected calls and what is used of the 63.
+     too little room under the 74-call cap, or a review already in progress.
+  2. THE PLAN: the commit, the three models, the projected calls and what is used of the 74.
   3. THE TYPED CONFIRMATION: you type `evaluate <commit> <worst-case calls>` exactly. Anything else, or
      no one to ask (piped input), cancels and sends nothing.
   4. STARTS THE RUN as `specialist-eval` (the same `start_run` the page uses) and lets Stage A finish.
@@ -46,7 +46,8 @@ ACTIVITY = "evaluation"
 # The most requests one run has needed (19 in the first web-app run, DL-59). The plan is checked against
 # the cap with this number, not with the expected one, because the cap has no room for a surprise.
 RUN_WORST_CASE = 19
-# Plus the two copy-case calls, I-1 and the injection (DL-45, DL-59): 21 per run, three runs = 63.
+# Plus the two copy-case calls, I-1 and the injection (DL-45, DL-59): 21 per run. Three runs are 63
+# of the cap of 74 (11 went to the stopped first run, H-114).
 HARNESS_CALLS = 2
 WORST_CASE_CALLS = RUN_WORST_CASE + HARNESS_CALLS
 
@@ -217,7 +218,7 @@ def _execute(settings, plan: RunPlan, out, report_dir: Path) -> int:
 
 def _copy_calls(conn, settings, run_id: str, out) -> dict:
     """The two copy-case calls (PR 6), only for a run that went through G3: a stopped run is voided or a
-    miss anyway, and the calls would spend slots of the 63. A call that fails is incomplete, not re-run."""
+    miss anyway, and the calls would spend slots of the 74. A call that fails is incomplete, not re-run."""
     try:
         results = copy_calls.run_copy_calls(conn, settings, run_id)
     except copy_calls.CopyCallsRefused as refusal:

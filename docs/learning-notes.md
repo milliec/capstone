@@ -627,6 +627,17 @@ committing. Remove the links before deleting the worktree, so nothing in the rea
 It's like moving a desk to a new room and finding the key to the supplies cupboard stayed behind: you
 fetch the key, you don't leave the cupboard open.
 
+**A branch can be open in only one working copy at a time, so "work on their branch" has a limit.** I
+was asked to put my change on the same branch as another person's fix. That branch was already open in
+their worktree, with edits not yet saved, so git would not open it a second time, and I was not going
+to write into their folder. There are two safe ways out: wait until their fix is merged and start from
+the new main, or commit on a branch of my own and let the merge combine the two. Here their pull
+request merged first, so I moved my unsaved edits onto the new main (set them aside, update the branch,
+put them back). Nothing clashed because we had changed different files. Before agreeing to share a
+branch, check which worktree holds it (`git worktree list`) and whether it has unsaved work. It's like
+two people asked to edit the same paper page: one waits for the page to come back, or each works on a
+photocopy and the changes are combined afterwards.
+
 ## 5. Domain: fund compliance calendars
 
 **Anchor + offset.** A deadline is stored as a rule ("year-end + 6 months"), not a date, so the same
@@ -781,3 +792,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-11-24 · added one note on overlapping safety nets (testing the script's stop check, B8 PR 4b)
 - 2026-12-02 · added one note in theme 3 (an "unsure" rule has two confident mistakes; name both) and one in theme 4 (a public status line goes stale in several places; check the code, find every copy, wait for CI before merging), from the README summary and status updates (#261 to #264)
 - 2026-12-06 · added one note in theme 2 (a safe default has a cost someone else pays; a demo can hide how often a precaution fires; DL-63) and one in theme 4 (a new worktree lacks the ignored files the checks read; link them in, never skip the hook)
+- 2026-12-06 · added one note in theme 4 (a branch can be open in only one worktree; check `git worktree list` before agreeing to share one; wait for the merge or use your own branch), from recording DL-64
