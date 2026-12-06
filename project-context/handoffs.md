@@ -34,6 +34,20 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
+### H-114: record the operator's decision: the evaluation cap is 74 for the one cycle (63 plus the 11 calls RUN-20261206-2 used before the harness stopped it)
+- From: @qa.eng (operator decision, 2026-12-06, option 1)   To: @system.arch   Date: 2026-12-06
+- Touches: `sad.md` DL-59 (2) and EC-R10 point 2 (the number 63 and where it is repeated), the decision log; read: EC-R1, EC-R1a, EC-R8, EC-R10 point 3; related: H-113 (`@backend.eng`, the constant), branch `qa-eng/scripted-gates-not-known` (push your edit to this branch, the same PR; the operator merges)
+- Ask: Record in your own words: **(1)** `RUN-20261206-2` (the first evaluation run) was **stopped by the script at G1**, ended `ABANDONED`, after **11 real calls and US$0.0268**: the scripted G1 sent no filing party for a row whose stored role was "not stated in source", and the service refused (`WHO_FILES_REQUIRED`). It is a harness fault found before any measurement, **not a cycle run**: not voided (the rule does not apply to `ABANDONED`), not a finding; its report is kept (EC-R1a) and its 11 calls stay in the count. **(2)** The operator chose **to raise the evaluation cap from 63 to 74 (63 + 11) for the one cycle**, so three full runs fit on the fixed commit. This names the new cap as EC-R10 point 3 and DL-59 (2) ask. Nothing else in EC-R10 changes (the balance check, the US$2.50 per-run stop, one cycle). **(3)** FYI for EC-R2: the script now sends "not known" at G1 for a silent row it has no party for, and never the answer key's party.
+- Why: DL-59 says a call beyond the cap needs a recorded decision that names the new cap; with the cap at 63 the third run is refused (11 + 19 + 19 + 21 is over 63).
+- Outcome: (the owner fills this in)
+
+### H-113: change the evaluation cap constant from 63 to 74 and its tests (operator decision, 2026-12-06, option 1; see H-114)
+- From: @qa.eng   To: @backend.eng   Date: 2026-12-06
+- Touches: `backend/runtime/harness.py` line 4 and `CALL_CAPS` (line 21); tests that state 63: `tests/tier1/test_call_cap_web.py` (the cap assertion and the "63 evaluation lines" split cases), `tests/tier2/test_evaluation_run_starter.py` (the "0 of 63" text and the used 42/43/63 room cases), `tests/tier2/test_evaluation_void_rule.py` (a "63" in a sentence); wording that says 63 in `void_rule.py`, `copy_calls.py`, `run_starter.py` and `stages.py`; branch `qa-eng/scripted-gates-not-known` (push to this branch, the same PR; the operator merges)
+- Ask: Change `CALL_CAPS["evaluation"]` to **74** and update the tests and the sentences that say 63. Keep it fail-closed, keep `RUN_WORST_CASE` 19, `HARNESS_CALLS` 2 and the typed confirmation `evaluate <commit> 21`; only the number moves. The room cases follow from 74 and 21 (a run starts when used is 53 or less). Do not touch the `spike` 70 or `tuning` 60. Run Tier 1 and Tier 2 and `ruff check backend tests`.
+- Why: with 11 of 63 used, the third run on the fixed commit would be refused; the operator chose to raise the cap to 74 (H-114 records it).
+- Outcome: (the owner fills this in)
+
 ### H-086: `--tally` counts the pre-flight line inside the extractor's first unit, so its extractor time and cost read high
 - From: @qa.eng (spike report, 2026-11-23)   To: @backend.eng   Date: 2026-11-23
 - Touches: `backend/runtime/spike_tally.py`, `build_units` (the unit's `seconds` and `recorded` are sums over every line of a unit, line 1 included); `2.build/spike-report.md` section 9 and D-1

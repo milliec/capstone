@@ -32,14 +32,20 @@ from backend.evaluation import golden, grade, stop_rules
 from backend.evaluation.stage_a import load_stage_a
 from backend.services import decisions, gates, publishing, runs
 from backend.services.auth import EVALUATION_ACTOR
+from backend.services.decisions import SOURCE_SILENT
 from backend.services.refusals import Refused
 
 # KEY §5, "Business-day rule per obligation" and "Who files per obligation". Only OBL-02, 03, 05 and 06
-# have a source that is silent about who files; OBL-01 and OBL-04 name their filer, so none is sent.
+# have a source that is silent about who files; OBL-01 and OBL-04 name their filer, so the table sends none.
+# BUT the service asks for a party whenever the STORED role is "not stated in source", whatever the key says
+# (RUN-20261206-2: the extractor left OBL-01 silent and the service refused). So a silent row the table has
+# no party for gets NOT_KNOWN, the service's own "Not known" choice. NEVER the answer key's party: an
+# extractor miss stays a miss in EC-001, and the script does not use the key to cover it.
 BUSINESS_DAY_RULE = {"OBL-01": "roll_forward", "OBL-02": "no_roll", "OBL-03": "roll_forward",
                      "OBL-04": "roll_backward", "OBL-05": "roll_backward", "OBL-06": "no_roll"}
 WHO_FILES = {"OBL-02": "Fund administrator", "OBL-03": "Fund administrator",
              "OBL-05": "AIFM", "OBL-06": "Tax advisor"}
+NOT_KNOWN = "not known"          # the VALUE of the "Not known" choice (decisions.FILING_PARTIES), lower case
 
 # The wording of each written reason (they go to the audit log, so they say it was the script).
 APPROVE_REASON = {
@@ -92,8 +98,11 @@ def decide_g1(conn: sqlite3.Connection, run_id: str) -> tuple[int, int]:
             rejected += 1
             continue
         reason = APPROVE_REASON.get(code) or (APPROVE_FLAGGED_REASON if row.flags else None)
+        who_files = WHO_FILES.get(code)
+        if row.responsible_role == SOURCE_SILENT and not who_files:    # the service will ask: answer "not known"
+            who_files = NOT_KNOWN
         decisions.decide_row(conn, row_id=row.row_id, version=version, decision="approve",
-                             business_day_rule=BUSINESS_DAY_RULE[code], who_files=WHO_FILES.get(code),
+                             business_day_rule=BUSINESS_DAY_RULE[code], who_files=who_files,
                              approve_reason=reason, reject_reason=None, actor=EVALUATION_ACTOR)
         approved += 1
     return approved, rejected
