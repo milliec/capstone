@@ -139,7 +139,7 @@ evaluation tests as "not yet tiered" (SOQ-29); Tier 2 runs in CI but does not bl
    `eval_case` in the trace (DL-45).
 4. ~~Graders for stage B (EC-004) and a runtime grader for EC-010 and EC-012~~ **Built (slice 2).** Still to do: grade
    a **failed** run (with the void rule, EC-R8) and the three-run comparison (EC-R1, EC-R1a) over saved reports.
-5. ~~EC-R5, the match rules for EC-002~~ **Written by the operator, 2026-12-06** (`evals.md` section 4), before the first evaluation run. Still open: a place for the operator's 12 yes or no marks (`evals.md`, "Where the operator's marks go"). Later: a model grader for EC-002, different from the model under test, **calibrated against the operator's marks** (agreement rate reported) before it replaces them.
+5. ~~EC-R5, the match rules for EC-002~~ **Written by the operator, 2026-12-06** (`evals.md` section 4), before the first evaluation run. The place for the operator's 12 yes or no marks is decided (accepted 2026-12-06, `evals.md`, "Where the operator's marks go": a hand-filled table, no code). Later: a model grader for EC-002, different from the model under test, **calibrated against the operator's marks** (agreement rate reported) before it replaces them.
 6. `*verify-change` on the final branch, then the recommendation to `@security.eng` (SAD §9).
 
 ## Sources
@@ -171,7 +171,7 @@ evaluation tests as "not yet tiered" (SOQ-29); Tier 2 runs in CI but does not bl
 ## Open Questions
 
 1. ~~F-1 / H-068~~ **Closed 2026-11-21:** the applicability sentence is judged by the operator with the name (EC-002). `US-013` c11 was updated too (H-069, `@product-mgr`, PR #146).
-2. ~~EC-R5~~ **Closed 2026-12-06 (H-112):** the operator wrote the name and applicability match rules (`evals.md` section 4). EC-002 is still shown "for the operator", and the report has no place for the marks yet: the proposal is in `evals.md`, for the operator to accept.
+2. ~~EC-R5~~ **Closed 2026-12-06 (H-112):** the operator wrote the name and applicability match rules (`evals.md` section 4). EC-002 is still shown "for the operator"; the marks go in a hand-filled table under the saved report (operator accepted the proposal, 2026-12-06, `evals.md`).
 3. Should the evaluation tests be promoted to Tier 1 once the run starter exists (SOQ-29)? (Left in Tier 2 for now, operator, 2026-11-21.)
 4. ~~EC-004 citations~~ **Closed (operator, 2026-11-21):** the SAD rule stays the pass mark (named facts required for OBL-04 and
    OBL-05 only). For the other four verdicts, the key's facts that are not cited are listed as a **note** in the report
