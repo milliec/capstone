@@ -34,6 +34,27 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
+### H-115: Record the operator's decision on evaluation run 1 (`RUN-20261206-2`): cap 63 to 74, run 1 not one of the three
+- From: @project.mgr (operator decision, option A, 2026-12-06)   To: @system.arch   Date: 2026-12-06
+- Touches: `sad.md` DL-59 (the 63-call cap), EC-R10 points 2 and 3, EC-R1, EC-R8 (read) and the decision log; related: H-113 (`@qa.eng`), H-114 (`@backend.eng`)
+- Ask: Record, in the operator's name, a decision with these parts. **(1) What happened.** Evaluation run 1, `RUN-20261206-2`, commit `e87bb29`, was stopped by the evaluation script at G1 (row 1, OBL-01): the extractor wrote "not stated in source" for who files, the service asked for a filing party (`WHO_FILES_REQUIRED`), and the script sent none because its table has no entry for OBL-01 and OBL-04. **ABANDONED at `AT_G1` by our script, not `FAILED`, no failed unit, so EC-R8 does not void it** (a model-service failure is the only reason). 11 real calls (5 extractor, 6 verifier), US$0.0268, no off-pinned call. **(2) Classification.** Run 1 is **not one of the three runs of the cycle**, because the script fix (H-113) changes the commit and EC-R1 needs three runs on one commit. Its report stays in full (EC-R1a, no best-of) and says "stopped by a script defect, a different commit, not counted among the three". Its Stage A results (for example EC-001 at 2 of 6 on the "responsible role" field) are shown beside the cycle as an extra, labelled; they are not used to replace or improve any of the three. **(3) The cap.** The evaluation cap goes from **63 to 74**: the 63 for three fresh runs plus the 11 calls run 1 already used, which **stay counted**. This follows the 57 to 63 precedent (SOQ-36). No other cap changes. **(4) Order.** The three fresh runs start only after H-113 and H-114 are merged and the operator has looked at the new plan. Name the numbers in the SAD (DL-59, EC-R10 point 2) and add the decision-log row.
+- Why: spending beyond 63 needs a recorded operator decision that names the new cap (EC-R10 point 3), and the SAD has no category for a run stopped by our own script.
+- Outcome: (the owner fills this in)
+
+### H-114: backend.eng: raise the evaluation call cap from 63 to 74 (after H-115 is recorded)
+- From: @project.mgr (operator decision, option A, 2026-12-06)   To: @backend.eng   Date: 2026-12-06
+- Touches: `backend/runtime/harness.py` (`CALL_CAPS`, the `"evaluation": 63` entry), the tests that name 63 (search `tests/` for `63`), `2.build/backend.md`; sad.md DL-59, EC-R10 (read, not edited); related: H-115, H-113
+- Ask: Change the evaluation cap from 63 to 74 and update every test and comment that names 63 for evaluation. **Do not start until H-115 is Done** (the SAD rule: a call beyond 63 needs a recorded decision first). Change nothing else: not `spike` (70), not `tuning` (60), not the worst case per run (21), not any guard. No model call, no real key. Keep `AGENTS_MODE=stand_in` in `.env`.
+- Why: run 1 used 11 of the 63; three fresh runs of 21 need 63 more, and the starter refuses a run that would pass the cap.
+- Outcome: (the owner fills this in)
+
+### H-113: qa.eng: the scripted G1 must send a filing party when the extractor wrote "not stated in source" (found by evaluation run 1)
+- From: @project.mgr (operator decision, option A, 2026-12-06)   To: @qa.eng   Date: 2026-12-06
+- Touches: `backend/evaluation/scripted_gates.py` (`WHO_FILES`, `decide_g1`), `tests/tier2/test_evaluation_scripted_gates.py`, `2.build/qa.md`; related: H-115, H-114
+- Ask: In `decide_g1`, send `who_files=WHO_FILES.get(code, "not known")` instead of `WHO_FILES.get(code)`. The service ignores the value unless the row is silent (`decisions.py`, `silent` and `filer`), and `"not known"` is a valid choice, so a row the key expects to name its filer (OBL-01, OBL-04) no longer stops the run when the extractor leaves it blank. **Chosen default: `"not known"`, so the script does not hand the extractor the key's answer.** If the operator prefers the key's party instead (Fund administrator for OBL-01, Local reporting agent (Spain) for OBL-04), only the two values change; ask the operator first. Add one test: a silent OBL-01 row is approved, with `"not known"`, and the run goes on to Stage B. Fix the comment above `WHO_FILES` ("none is sent"). **Change only `scripted_gates.py` and its test:** no prompt, no grader, no `evals.md` threshold, no SAD. Also check, and say in `qa.md`, whether any other scripted step can be refused for the same reason (a service rule that depends on what the extractor wrote). No model call.
+- Why: run 1 stopped at row 1 because of this gap; the refusal depends on the extractor's output, so it can come back in any run.
+- Outcome: (the owner fills this in)
+
 ### H-086: `--tally` counts the pre-flight line inside the extractor's first unit, so its extractor time and cost read high
 - From: @qa.eng (spike report, 2026-11-23)   To: @backend.eng   Date: 2026-11-23
 - Touches: `backend/runtime/spike_tally.py`, `build_units` (the unit's `seconds` and `recorded` are sums over every line of a unit, line 1 included); `2.build/spike-report.md` section 9 and D-1
