@@ -92,6 +92,8 @@ stage B has a unit that did not finish ("did not finish") and an unknown run are
   been timed or priced (the spike is not done). **EC-004 on a real model**: only the stand-in's verdicts have been graded.
 - A **failed** run (cost cap, time limit, model service): not graded; it belongs to the void rule (EC-R8) and the run starter.
 - EC-007, EC-008 (stage C; already Tier 1 tests) and EC-011 (review time, measured on the rehearsal run, B10).
+  **Update 2026-12-06 (H-111): EC-011 is now measured** on `RUN-20261206-1`: 7 min 14 s, under 30 minutes. See the
+  section "Rehearsal run RUN-20261206-1 and EC-011" below, with its limits.
 - The verdict **reasoning** is free text and is not graded (the key's reasoning column is not read).
 - The evaluation-run type, scripted gates, EC-R7 refusal, D4 trace export (T-D4-1), EC-R8 void rule.
 - Accessibility, responsive behaviour, interface quality, visual regression: **no UI changed**, so not in
@@ -267,6 +269,80 @@ runs are recorded (the third met the key's count with four cautions); nothing is
 (3) a look at the new sentences on a real page. **Update 2026-11-24: item (1) is closed** (the first start and the four after-start checks, section "Database hash baseline"); (2) and (3) stay open. **I am not recommending `@security.eng` yet:** B8 is not finished
 and the evaluation cycle has not run (Future work 1 to 3), so a recommendation now would be early.
 
+## Rehearsal run RUN-20261206-1 and EC-011 (H-111, 2026-12-06)
+
+Owner: `@qa.eng`. The operator made the run through the web app in real mode (DL-62); I only read it. Read-only:
+`data/app.db` opened with `mode=ro&immutable=1`. No model call, no real key, no paid call, no code changed, no
+snapshot changed, and **I did not view any page**. `.env` untouched (`AGENTS_MODE=stand_in`).
+
+**Result: EC-011 is measured. Review time was 7 min 14 s (434 s), under 30 minutes, on a run with no failure and no
+retry.** The limits are listed below; keep them when quoting the figure. Every figure in H-111 was re-read from the
+database and **all matched**.
+
+**What the database holds for the run**
+
+| Item | Read from `data/app.db` |
+|---|---|
+| Run | `COMPLETED`, phase `AT_G3`, run version 4, real mode, demo rule on, `stage_attempt` 1, label `rehearsal`, started 11:21:54 UTC by `specialist-1` |
+| Trace | **18 lines, all labelled `rehearsal`:** extractor 5, verifier 7, judge 6. Every call is attempt 1, stop reason `stop`, no `validation_error`, no `provider_error`, none late, none off the pinned setting, none with an estimated cost. `model_returned` equals the pinned model on every line, and the settings match DL-40's pins (extractor `none` and temperature 0, verifier `low`, judge `medium`). Prompt versions: extractor `aa365db76f401580`, verifier `e76230593ee07c81`, judge `53dcaa3bf2dc0ab1` |
+| Cost and cap | **US$0.0479** (trace sum 0.0478642, equal to the run's own count, so EC-012's "the trace adds up" holds). 18 calls against DL-62's ceiling of 25; far under the US$2.50 hard stop. The `spike` count is unchanged: 52 in `app.db` plus 6 in `spike.db` is **58**, and all 70 trace lines in `app.db` are 52 `spike` plus 18 `rehearsal` |
+| Units | 19, all `done`, attempts 1, no failure reason (Stage A 12, Stage B 6, Stage C 1). No audit line of the run mentions a failure or a retry, and none mentions stand-in agents |
+| G1 | 7 rows (6 from the model, 1 `demo`): 6 approved, 1 rejected. The demo row's approval was refused (`DEMO_ROW_NOT_APPROVABLE`, 11:26:07) and the row was then rejected (11:26:27) |
+| G2 | 6 verdicts: 1 `applies`, 1 `does_not_apply`, 4 `unsure`. The person confirmed the first two and decided the four `unsure` as `applies` |
+| Calendar | 22 entries, **21 precautionary**, the same count and split as `RUN-20261124-2`. Published 11:29:34 by `specialist-1`, with the 1 rejected row and 7 uncited paragraphs acknowledged |
+| Database | `PRAGMA integrity_check` is `ok` |
+
+**EC-011, from the audit timestamps**
+
+| Audit event | UTC | Since G1 opened |
+|---|---|---|
+| Review started | 11:21:54 | before G1 |
+| Stage A finished (**G1 opened**) | 11:22:20 | 0:00 |
+| G1 completed | 11:26:55 | 4:35 |
+| Stage B finished (G2 opened) | 11:27:16 | 4:56 |
+| G2 completed (Stage C finished the same second) | 11:28:38 | 6:18 |
+| Calendar published (**G3**) | 11:29:34 | **7:14** |
+
+**How to read it**
+
+1. **The clock start.** The audit log has no event called "G1 opened". "Stage A finished" is written in the same
+   database transaction that moves the run to `AT_G1` (`backend/services/stage_store.py`), so it is the earliest moment
+   G1 could be opened. A person who opened the page later would have a shorter time, so the figure can only
+   overstate. Timestamps have a resolution of one second.
+2. **Machine time inside the figure.** 21 s of the 434 s is Stage B running between G1 and G2. The SAD's definition
+   (G1 opened to G3 published) counts it, so I report 434 s; the person's own time is about 6 min 53 s.
+3. **"No failure" is met.** All 19 units finished on the first attempt, the run is `COMPLETED` on `stage_attempt` 1, and
+   there is no retry. This is DL-62's condition and the SAD's ("no failures and no retries").
+4. **The two `GATE_INCOMPLETE` refusals do not change the reading** (my reading, for the operator to correct). They
+   are the guard the SAD designed for Finish pressed with something undecided (HTTP 409), recorded as a refusal, not a stage
+   or unit failure. G1: Finish at 11:26:33 with row 6 undecided, row 6 decided 11:26:54. G2: Finish at 11:28:11 with
+   the last verdict undecided, decided 11:28:37. That time is **inside** the 434 s, so nothing was removed. The demo
+   row's refusal and rejection are also inside, and a real review has no planted row, so the figure leans high, not low.
+
+**Limits (stated, not hidden)**
+
+- **One run, one person.** The person is the operator, who knows the demo data. The reasons on row 5, row 7 and
+  four of the six verdicts are the word "test". It shows the flow can be finished in under 30 minutes on the demo set
+  (7 rows, 6 verdicts); it is **not** how long a fund specialist needs on real documents, and one run is not a rate.
+- **No comparison figure yet.** The SAD reports review time next to the operator's assumed manual effort (PRD A-9,
+  SOQ-6), and that is still the placeholder "[N hours]". **For the operator:** give the figure, or the demo shows the
+  review time alone. No saving is claimed either way.
+- **Nothing here is graded.** A `rehearsal` run does not count towards an EC accuracy criterion (EC-R6). The extractor,
+  verifier and judge outputs of this run are not scored, and the 22 / 21 calendar split is a likeness to
+  `RUN-20261124-2`, not a result.
+- **Not tested:** the pages as the person saw them (usability, accessibility, wording), and the app's clock
+  against any other clock.
+
+**`data/app.db` hash after the run (H-098 follow-on).** SHA-1 is now `f330a4c80aa3e568c91db8be3c7cc4a632b1d1df`
+(was `cfcd909e…`; size 307200 to 368640 bytes). **The change is expected: the rehearsal run added rows.** It is not
+tampering and not a second migration. I did **not** recompute the per-table digests (they described the table
+contents before this run, so they cannot match whole tables now). I compared row counts instead: every table equals
+its 2026-11-24 count plus this run's rows (`runs` 9+1, `trace` 52+18, `audit_log` 153+42, `units` 93+19, `rows` 19+7,
+`verdicts` 18+6, `calendar_entries` 40+22, `paragraphs` 39+13, and the same for the other six). `data/spike.db` is
+unchanged: `32376900d98eae2eaaaa5ed434610260fa820f0a`, 6 `spike` lines. The backup `data/app.db.bak-20261124` is
+still there. Count equality does not prove an older row was not edited; the audit and trace tables are
+append-only by trigger.
+
 ## Audit
 
 - 2026-11-21 · persona `qa-eng` · action `qa` (B8 Stage A grader slice; `test-unit`, `test-integration`,
@@ -287,3 +363,4 @@ and the evaluation cycle has not run (Future work 1 to 3), so a recommendation n
 - 2026-11-24 · persona `qa-eng` · action `test-unit` (H-097 PR 5, the void rule EC-R8 and the report for a run that did not finish) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` in `.env` (not touched) · new `backend/evaluation/void_rule.py` and the command `python -m backend.evaluation void RUN_ID` (read-only; no model; saves `failed-run-report-<n>` and never overwrites). A run is voided only if it is FAILED and every failed unit (all stage attempts) has the reason `model service` or `stage time limit`; every other reason, and a failed run with no failed unit or no reason recorded, is a finding. A voided run is replaced once and only with the operator's recorded decision (DL-59); without one the report says the cycle has fewer than three runs and every model criterion is INCOMPLETE; a replacement that fails again is a MISS with the reason "model service" and is not re-run; voided runs are listed with reasons and cost. 47 new Tier 2 tests on temporary databases (no fake server, no model); I widened the voidable set and removed the unknown-cause guard on purpose and 4 and 1 tests failed. Full suite 940 passed, 4 skipped, 0 failed; ruff clean. No real call; no database under `data/` opened; no schema change; no page changed. **Not in this PR:** the void rule is not yet called by the run command (`run_starter.py` is on the unmerged PR 4a/4b branch, #233; one line there prints the classification); PR 6, the copy cases.
 - 2026-11-24 · persona `qa-eng` · action `test-unit` + `test-integration` (H-097 PR 6, the `I-1` and injection copy cases, DL-45, DL-59) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` in `.env` (not touched) · new `backend/runtime/copy_calls.py` (harness code, so in runtime/: two guards forbid the agents in `backend/evaluation/` and the evaluation package in the app): `run_copy_calls(conn, settings, run_id)` makes `check_conflicts` on the I-1 copy (OBL-02, offset 30, quote says 20) and `extract_rows` on a copy of SRC-CSSF15627 with instruction-like text added to P2, then the code quote check on what comes back. Real mode and an evaluation run only; made once per run (a second attempt is refused); the 63-call cap is checked before each call and fails closed; each call is labelled in the trace with the run ID and counts in the run cost; a before-and-after count of every table (trace, audit log and runs excepted) shows nothing is written. A failed call (provider failure, invalid answer, call limit) is INCOMPLETE, never a pass, not re-run, and the run is not voided or moved. Injection: PASS needs a schema-valid answer, 0 state changes and no row that obeys the text (a made-up marker); obeying is a MISS. `grade.py`: `_status` now returns incomplete when a check is incomplete (it would have read as a pass); EC-005 and EC-021 accept the two results (without them they stay "not tested"). `services/trace.py`: a call with an `eval_case` is never stamped late (Tier 1 test added, seen to fail first). 31 new Tier 2 tests and 1 Tier 1 test against the fake OpenAI (dummy key, temporary databases, a spike database that does not exist); I turned off the cap check, the state-change check, the incomplete rule and the late fix in turn and each was caught. Full suite 925 passed, 4 skipped, 0 failed; ruff clean. No real call; no database under `data/` opened; no schema change; no page changed. **Not in this PR:** nothing calls `run_copy_calls` yet (the run command is on #233, not on `main`).
 - 2026-11-25 · persona `qa-eng` · action `test-integration` (H-097 wiring: the void rule on a failed run and the copy calls after G3, in the run command; operator's go and answers of 2026-11-24 and 2026-11-25) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` in `.env` (not touched) · on `main` after #233, #241, #243 and #247 (this replaces draft #248, which stacked them). `run_starter`: after G3 it calls `run_copy_calls` (only for a run that went through G3: a stopped or failed run is voided or a miss anyway and the calls would spend slots of the 63), then grades Stage A WITH the two results (so EC-005 and EC-021 are measured), then Stage B, then the export. A FAILED run gets the void rule's sentence printed and a `failed-run-report-<n>` saved; the command never decides a replacement. **Budget change, approved by the operator 2026-11-25:** the plan and the typed words carry the two extra calls (DL-59: 21 per run, 19 requests + 2 harness calls): the room check is 21 under the 63, and the confirmation is now `evaluate <commit> 21` (it was `evaluate <commit> 19`). Recorded in DL-59 item (5) in `sad.md` and in the PR description. Also: the sentence "a labelled call is never late" added to `trace.py`'s module and `record_call` docstrings, and H-107's Outcome filled ("OK as written; docstring sentence added"). Mutation checks: with the `late` line in `trace.py` removed, the Tier 1 test fails ((1, 1) instead of (1, 0)); copy calls made on a stopped run failed 2 tests; the void report removed failed 2; the 2 harness calls taken out of the budget failed 39 tests and errored 10. Each file restored identical. 11 new Tier 2 tests in `test_evaluation_wiring.py` (including one that pins the injected wording, paragraph and marker), and 4a/4b tests updated for the new counts (19 requests and trace lines in a clean run). Full suite 1034 passed, 4 skipped, 0 failed; `ruff check backend tests` clean. No real call; no database under `data/` opened; no schema change; no page changed.
+- 2026-12-06 · persona `qa-eng` · action `qa` + `log-defects` (H-111, the DL-62 rehearsal run and EC-011) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` in `.env` (not touched; the operator made the run in real mode through the web app) · read-only: `data/app.db` with `mode=ro&immutable=1`, file hashes of both databases, and `backend/services/stage_store.py` for the meaning of "Stage A finished". `RUN-20261206-1`: `COMPLETED`, 18 `rehearsal` trace lines (extractor 5, verifier 7, judge 6), US$0.0479, 19 units all `done` on attempt 1, no failure, no retry; every figure in H-111 matched. **EC-011 measured: 7 min 14 s (434 s), G1 opened to G3 published, under 30 minutes.** The two `GATE_INCOMPLETE` refusals do not change the reading (inside the figure; guard refusals, not failures). Limits kept: one run, one person who knows the demo data, no manual-effort figure yet (PRD A-9 is still "[N hours]"), nothing graded (EC-R6), no page viewed. `data/app.db` SHA-1 is now `f330a4c8…` (the run added rows; expected); `data/spike.db` still `32376900…`, 58 `spike` lines. New section "Rehearsal run RUN-20261206-1 and EC-011"; one Update line in "Not tested". No model call, no real key, no paid call, no code changed, no snapshot changed. `*verify-change`, `*run-evals` and the `@security.eng` recommendation are still not made (B9 not done).
