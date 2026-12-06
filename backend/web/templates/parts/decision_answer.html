@@ -55,7 +55,7 @@
   {{ ui.refusal_here(refusal, "verdict-" ~ i) }}
   <div class="if" data-answer="confirm">
     <p>{{ "If you confirm, the General Partner will read AI's reasoning above as the explanation." if ai == "applies" else "If you confirm, this obligation is left off the calendar." }}</p>
-    <button class="btn" type="submit" name="value" value="{{ ai }}">Confirm: {{ L.VALUE_WORDS[ai] }}</button>
+    <button class="btn" type="submit" name="value" value="{{ ai }}">{{ "Add to the calendar" if ai == "applies" else "Leave it off" }}</button>
   </div>
   <div class="if" data-answer="overrule">
     <div class="field">
@@ -63,7 +63,7 @@
       <textarea id="{{ p }}-override-reason" name="override_reason" aria-describedby="{{ p }}-override-hint">{{ typed.override_reason or "" }}</textarea>
       <p class="hint" id="{{ p }}-override-hint">{{ HINT_ENTRY if other == "applies" else HINT_AUDIT }}</p>
     </div>
-    <button class="btn" type="submit" name="value" value="{{ other }}">Overrule: {{ L.VALUE_WORDS[other] }}</button>
+    <button class="btn" type="submit" name="value" value="{{ other }}">{{ "Add to the calendar" if other == "applies" else "Leave it off" }}</button>
   </div>
 {%- endif %}
 </form>
