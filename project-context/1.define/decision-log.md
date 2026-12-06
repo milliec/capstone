@@ -1759,9 +1759,8 @@ or adds to a Define document, so it is logged here as DL-13 requires.
   3. **The token is still not built now.** It stays in the parked F-18 design (CR-031, block S3,
      Appendix A) and the Build card and Never row are unchanged. This entry only changes *when* it
      becomes required, not whether it is built in Build week.
-- **Why (my reading of the operator's reason, for the operator to confirm).** In a stand-in-only copy with mock data and no key, a forged cross-site form can do nothing a
-  visitor could not already do: there is no model call to spend money on and no real data to change
-  or read. Real mode, a key or real data each remove one of those protections. Then
+- **Why (the operator's wording, 2026-12-06).** In a stand-in-only copy with mock data and no key, a forged cross-site form can do nothing a
+  visitor could not already do: there is nothing to spend, and only mock demo data to change. Real mode, a key or real data each remove one of those protections. Then
   `POST /specialist/runs` can spend money, and a forged form can change real records. `SameSite=Lax` is
   then not a sufficient defence on its own (SEC-005: cookies are not scoped by port).
 - **Stated plainly: what enforces "no key on the host".** `DEPLOY_MODE` and its start-up refusal
