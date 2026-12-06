@@ -500,6 +500,14 @@ annoying but safe. When you write the rule, name both mistakes ("never a confide
 when unsure"), then say which one a given test case checks and why. It's like a form field that must
 never be filled in by guessing: guessing "yes" and guessing "no" are both guesses.
 
+**A re-test with few calls left must be labelled so it cannot be read as proof.** The baseline found a
+role-field mistake, the operator chose to fix it, and only 6 evaluation calls were left, so the check
+afterwards is one run, not the usual three. One run can look better by luck, so the decision records
+the label ("One tuning run after the baseline. Not a cycle.") and bans the words "pass", "3 of 3" and
+"cycle" for it; its counts sit beside the baseline's three runs rather than replacing them. The
+baseline itself is never re-graded. It's like weighing yourself once after a diet and saying "one
+reading", not "I have lost weight" (H-116, DL-65).
+
 ## 4. Data, privacy and public repositories
 
 **A public repo is published forever.** Treat anything committed as public, even if deleted later.
@@ -645,6 +653,20 @@ put them back). Nothing clashed because we had changed different files. Before a
 branch, check which worktree holds it (`git worktree list`) and whether it has unsaved work. It's like
 two people asked to edit the same paper page: one waits for the page to come back, or each works on a
 photocopy and the changes are combined afterwards.
+
+**A local copy can lag behind the shared one, so fetch before saying something does not exist.** I was
+told to record a decision in H-116, searched my local files, found nothing and said it did not exist.
+It did: it had been merged to `origin/main` after my folder was last updated. Run `git fetch origin`
+first, then look at `origin/main`, and say "not in my copy" rather than "does not exist" until you
+have. It's like telling someone a shop has closed because your map is a year old (H-116).
+
+**When a number changes, sort every copy into change, mark, or leave.** Raising the evaluation cap from
+63 to 74 left the old number in about ten places. Not all should change: the current rules and cost
+table were edited to 74; the decision that first set 63 got a note "raised to 74 by DL-64" but kept its
+63, because it records what was true on that date; the dated audit lines and answered questions were
+left alone. Make the list first, put each place in one of the three groups, and write the groups into
+the handoff outcome so the next reader can see nothing was missed by accident. It's like updating a
+price list while keeping last year's receipts as they were (H-114).
 
 ## 5. Domain: fund compliance calendars
 
@@ -802,3 +824,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-06 · added one note in theme 2 (a safe default has a cost someone else pays; a demo can hide how often a precaution fires; DL-63) and one in theme 4 (a new worktree lacks the ignored files the checks read; link them in, never skip the hook)
 - 2026-12-06 · added one note in theme 4 (a branch can be open in only one worktree; check `git worktree list` before agreeing to share one; wait for the merge or use your own branch), from recording DL-64
 - 2026-12-06 · added one note in theme 2 (a "is it in the source" test is weaker than "is it the right thing"; flag versus block), from H-115
+- 2026-12-06 · added one note in theme 3 (a re-test with few calls left must be labelled so it cannot be read as proof; DL-65) and two in theme 4 (fetch before saying something does not exist; sort each copy of a changed number into change, mark or leave; H-114), from recording DL-65 and H-114
