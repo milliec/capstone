@@ -129,6 +129,40 @@ def test_the_answer_key_table_agrees_with_the_stories_demo_choices():
     assert {f"OBL-0{n}": who for n, who in flow.DEMO_WHO.items() if who} == scripted_gates.WHO_FILES
 
 
+# --- A row the extractor left silent, where the key says the source names the filer (B9, run 1) ---------
+
+def test_a_silent_row_with_no_party_in_the_table_is_approved_with_not_known_never_the_keys_party(
+        env, spike_db, tmp_path, fake):
+    """RUN-20261206-2 stopped at G1: the extractor wrote "not stated in source" for OBL-01, where the key says
+    the source names the Fund administrator. The table has no party for OBL-01 or OBL-04 (the key says their
+    sources name the filer), so nothing was sent and the service refused (WHO_FILES_REQUIRED). The script now
+    sends "not known" there, and never the answer key's party: an extractor miss must stay a miss (EC-001)."""
+    from backend.evaluation import golden
+    key = {r.code: r for r in golden.load_golden_set().rows}
+    silent_for = {key["OBL-01"].source_paragraph_id, key["OBL-04"].source_paragraph_id}
+
+    def leaves_two_roles_silent(body):
+        reply = the_answer_key(body)
+        if ROLE_OF_MODEL.get(body["model"]) == "extract":
+            for row in reply.content["rows"]:
+                if row["source_paragraph_id"] in silent_for:
+                    row["responsible_role"] = "not stated in source"
+        return reply
+    fake.answer_with(leaves_two_roles_silent)
+    code, console, conn, run = go(env, spike_db, tmp_path)
+    assert code == 0, console.text
+    assert (run["status"], run["phase"]) == ("COMPLETED", "AT_G3")
+    got = decisions_by_code(conn, run["run_id"])
+    assert got["OBL-01"]["who_files"] == got["OBL-04"]["who_files"] == scripted_gates.NOT_KNOWN == "not known"
+    assert got["OBL-01"]["who_files"] != key["OBL-01"].responsible_role          # never the answer key's party
+    assert got["OBL-04"]["who_files"] != key["OBL-04"].responsible_role
+    assert {c: d["who_files"] for c, d in got.items() if c not in ("OBL-01", "OBL-04")} == \
+        {"OBL-02": "Fund administrator", "OBL-03": "Fund administrator", "OBL-05": "AIFM", "OBL-06": "Tax advisor"}
+    audit = [r[0] for r in conn.execute("SELECT reason FROM audit_log WHERE run_id = ? AND event_type = 'decision' "
+                                        "AND subject_id LIKE 'ROW-%'", (run["run_id"],))]
+    assert any(reason.startswith("approve (roll_forward; not known)") for reason in audit)   # OBL-01, in the log
+
+
 # --- The publish is real but never the live calendar (DL-60) ----------------------------------------
 
 def test_the_scripted_publish_is_real_but_the_general_partner_still_sees_being_prepared(
