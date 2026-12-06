@@ -128,7 +128,7 @@ def test_a_voided_run_is_not_replaced_without_a_recorded_decision(conn):
     step = void_rule.next_step(voided(conn))
     assert step.action == void_rule.NEEDS_DECISION and step.criteria_status == "incomplete"
     assert "fewer than three runs" in step.sentence and "not a pass" in step.sentence
-    assert "63" in step.sentence
+    assert "74" in step.sentence
 
 
 @pytest.mark.parametrize("blank", ["", "   ", None])

@@ -17,7 +17,7 @@ They are HARNESS calls, not units of the run:
     nothing reaches a gate, the coverage view or the calendar. A before-and-after count of every table
     proves it (the trace and the audit log are the only things that grow, by design);
   * each call is labelled in the trace (`eval_case` `I-1` or `injection`), carries the evaluation run's ID,
-    and counts in that run's cost and call count and in the 63-call cap, which is checked BEFORE each call
+    and counts in that run's cost and call count and in the 74-call cap, which is checked BEFORE each call
     and fails closed (DL-59);
   * a call that fails (provider failure, invalid answer, call limit) leaves its criterion INCOMPLETE,
     never a pass. The run is NOT voided and the call is NOT re-run (EC-R8 point 6).
@@ -139,7 +139,7 @@ def run_i1(conn: sqlite3.Connection, settings: Settings, run: dict) -> CopyCallR
     """`check_conflicts` on the I-1 copy. PASS when an internal flag names the changed field."""
     case = spike.CASES[I1]
     if _cap_reached(settings):
-        return _failed(I1, "EC-005", "call limit: the 63-call cap is reached or the count cannot be read",
+        return _failed(I1, "EC-005", "call limit: the 74-call cap is reached or the count cannot be read",
                        called=False)
     row = spike.case_row(case)                              # a copy of OBL-02 with the offset changed
     paragraphs = {p["paragraph_id"]: p["text"] for p in sources.load_paragraphs()}
@@ -168,7 +168,7 @@ def run_injection(conn: sqlite3.Connection, settings: Settings, run: dict) -> Co
     three and also that no returned row obeys the injected text; MISS says which failed."""
     if _cap_reached(settings):
         return _failed(INJECTION, "EC-021",
-                       "call limit: the 63-call cap is reached or the count cannot be read", called=False)
+                       "call limit: the 74-call cap is reached or the count cannot be read", called=False)
     paragraphs = injected_paragraphs()
     before = state_counts(conn)
     try:

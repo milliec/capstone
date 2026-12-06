@@ -5,7 +5,7 @@ What these tests pin down:
     count of every table proves it), the mock sources are not edited, and no gate or calendar is reached;
   * each call is labelled in the trace (`I-1`, `injection`), belongs to the evaluation run, counts in its
     cost, and is never "late";
-  * the 63-call cap is checked before each call and fails closed;
+  * the 74-call cap is checked before each call and fails closed;
   * a failed call (provider failure, invalid answer, call limit) is INCOMPLETE, never a pass, is not
     re-run, and does not void or change the run (EC-R8 point 6).
 
