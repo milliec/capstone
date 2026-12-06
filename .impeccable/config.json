@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "backend/web/static/site.css"
+        ],
+        "createdAt": "2026-12-06T17:22:54.883Z",
+        "reason": "operator instructed reuse of the existing checker-flag pattern (ivory + orange bar) for the G1 code-flag line (PR #295); the same bar is the project's documented style for flags, notices and gate bars"
+      }
+    ]
+  }
+}
