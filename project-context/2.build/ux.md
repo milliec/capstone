@@ -1317,7 +1317,7 @@ for that sentence. `{…}` are values the server fills in.
 | `ALREADY_DECIDED` | Rule (G1) | **"This rule was already decided, so your decision was not recorded. The page now shows the decision that stands."** |
 | `ALREADY_DECIDED` | Answer (G2) | **"This answer was already decided, so your decision was not recorded. The page now shows the decision that stands."** |
 | `REASON_REQUIRED` | Reject a rule | **"Write a reason to reject this rule."** |
-| `REASON_REQUIRED` | Approve over a flag | **"The AI checker flagged this rule. Write a reason to approve it despite the flag."** |
+| `REASON_REQUIRED` | Approve over a flag (from the AI checker or the code checks, H-115) | **"This rule was flagged by a check. Write a reason to approve it despite the flag."** (Neutral on purpose: true for either source. `backend/services/refusals.py` still has "The AI checker flagged this rule." and needs this exact text, `@backend.eng`.) |
 | `REASON_REQUIRED` | G2 overrule to applies, or "can't tell" decided as add it | **"Write a reason. The General Partner will read it as the explanation for this entry."** |
 | `REASON_REQUIRED` | G2 overrule to doesn't apply, or "can't tell" decided as leave it off | **"Write a reason. It is kept in the audit log; the General Partner will not see it."** |
 | `BUSINESS_DAY_RULE_REQUIRED` | Approve without a weekend-or-holiday choice | **"Choose what happens if the deadline falls on a weekend or holiday to approve this rule: move to the following working day, move to the preceding working day, or keep the date."** (U9, H-021) |
