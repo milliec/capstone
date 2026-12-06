@@ -1,6 +1,6 @@
 """The Stage A and Stage B reports: readable text, and saved files that are never overwritten (US-013 c5).
 
-One report per grading, keyed by run ID: `<out>/<run_id>/stage-<a|b>-report-<n>.json` and `.md`, with n
+One report per grading, keyed by run ID: `<out>/<run_id>/stage-<a|b|c>-report-<n>.json` and `.md`, with n
 counting up from 1, separately for each stage. Grading the same run again makes report 2, never an edit of report 1 (EC-R1a:
 every report is kept). The export of the trace is separate (D4): see trace_export.py.
 """
@@ -35,6 +35,8 @@ def render_markdown(report: dict) -> str:
     if stage == "A":
         rows = f"- Rows drafted by the extractor: {report['rows_drafted_by_the_extractor']}; "
         rows += f"demo rows not graded: {report['demo_rows_not_graded']}"
+    elif stage == "C":
+        rows = f"- Calendar entries stored: {report['entries_stored']}"
     else:
         rows = f"- Rows approved at G1: {report['rows_approved_at_g1']}; verdicts stored: "
         rows += f"{report['verdicts_stored']}; model calls in the trace: {report['trace_calls']}"

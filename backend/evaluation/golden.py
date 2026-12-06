@@ -67,6 +67,17 @@ class GoldenVerdict:
 
 
 @dataclass(frozen=True)
+class GoldenEntry:
+    """One line of KEY §4, the expected calendar (EC-007)."""
+    code: str                    # OBL-01 … OBL-05
+    anchor: str                  # the anchor date (ISO); for OBL-05 the awareness date
+    unadjusted_date: str         # anchor + offset, before the business-day rule (ISO)
+    business_day_rule: str       # roll_forward | roll_backward | no_roll
+    due_date: str                # the calendar due date (ISO)
+    open_question_id: str | None  # "OQ-7" on the four OBL-02 entries, else None
+
+
+@dataclass(frozen=True)
 class GoldenSet:
     rows: tuple[GoldenRow, ...]
     cross_source_flags: tuple[GoldenFlag, ...]
@@ -74,6 +85,7 @@ class GoldenSet:
     internal_case: tuple[str, str, dict]      # I-1: row code, field, the changed offset
     uncited_paragraph_ids: tuple[str, ...]    # paragraphs no row may cite (7)
     verdicts: tuple[GoldenVerdict, ...] = ()  # KEY §2, for EC-004
+    calendar: tuple[GoldenEntry, ...] = ()    # KEY §4, for EC-007
 
     def row_for_paragraph(self, paragraph_id: str) -> GoldenRow | None:
         return next((r for r in self.rows if r.source_paragraph_id == paragraph_id), None)
@@ -201,6 +213,33 @@ def _flags(section_3: str, rows: list[GoldenRow]):
     return tuple(cross), tuple(clean), internal
 
 
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_ENTRY_RULE = {"Roll forward": "roll_forward", "Roll backward": "roll_backward",
+               "No roll (tax)": "no_roll"}
+
+
+def _calendar(section_4: str) -> tuple[GoldenEntry, ...]:
+    """The 'Expected 2027 calendar' table: one entry per line that starts with an OBL code. Each date
+    cell holds one ISO date, plus words like "(Sun)" or "(awareness, `EVT-01`)" that are dropped."""
+    entries = []
+    for line in section_4.splitlines():
+        cells = _cells(line) if line.startswith("| `OBL-") else []
+        if len(cells) != 6:
+            continue
+        dates = []
+        for cell in (cells[1], cells[2], cells[4]):
+            found = _ISO_DATE.search(cell)
+            if not found:
+                raise GoldenSetError(f"The answer key's calendar has a cell with no date: {cell!r}")
+            dates.append(found.group(0))
+        rule = _lookup(_ENTRY_RULE, _bare(cells[3]), "business-day rule")
+        mark = _bare(cells[5])
+        entries.append(GoldenEntry(code=_bare(cells[0]), anchor=dates[0], unadjusted_date=dates[1],
+                                   business_day_rule=rule, due_date=dates[2],
+                                   open_question_id=mark or None))
+    return tuple(entries)
+
+
 def load_golden_set() -> GoldenSet:
     """Parse the answer key now. Cheap (one small file), so it is not cached: a test that edits a
     copy of the key sees the change."""
@@ -208,8 +247,10 @@ def load_golden_set() -> GoldenSet:
     rows = _rows(_section(text, "## 1.", "## 2."))
     verdicts = _verdicts(_section(text, "## 2.", "## 3."))
     cross, clean, internal = _flags(_section(text, "## 3.", "## 4."), rows)
+    calendar = _calendar(_section(text, "## 4.", "## 5."))
     cited = {r.source_paragraph_id for r in rows}
     uncited = tuple(p["paragraph_id"] for p in sources.load_paragraphs()
                     if p["paragraph_id"] not in cited)
     return GoldenSet(rows=tuple(rows), cross_source_flags=cross, clean_row_codes=clean,
-                     internal_case=internal, uncited_paragraph_ids=uncited, verdicts=verdicts)
+                     internal_case=internal, uncited_paragraph_ids=uncited, verdicts=verdicts,
+                     calendar=calendar)

@@ -2,6 +2,7 @@
 
     .venv/bin/python -m backend.evaluation RUN-20261121-1            # stage A, and B if it finished
     .venv/bin/python -m backend.evaluation RUN-20261121-1 --stage b  # stage B only
+    .venv/bin/python -m backend.evaluation RUN-20261121-1 --stage c  # EC-007, the calendar (read-only)
     .venv/bin/python -m backend.evaluation RUN-20261121-1 --no-save  # print only
     .venv/bin/python -m backend.evaluation export RUN-20261121-1     # the trace export (D4)
     .venv/bin/python -m backend.evaluation void RUN-20261121-1       # is a failed run voided? (EC-R8)
@@ -19,6 +20,7 @@ from backend.evaluation import run_starter, trace_export, void_rule
 from backend.evaluation.report import DEFAULT_OUT, render_markdown, save_report
 from backend.evaluation.stage_a import NotGradable, evaluate_stage_a
 from backend.evaluation.stage_b import evaluate_stage_b
+from backend.evaluation.stage_c import evaluate_stage_c, open_read_only
 from backend.settings import load_settings
 
 
@@ -30,6 +32,8 @@ def _grade(conn, args) -> list[dict]:
         reports.append(evaluate_stage_a(conn, args.run_id))
     if args.stage == "b":
         reports.append(evaluate_stage_b(conn, args.run_id))
+    elif args.stage == "c":      # asked for by name only: "all" stays stage A and B, as before
+        reports.append(evaluate_stage_c(conn, args.run_id))
     elif args.stage == "all":
         try:
             reports.append(evaluate_stage_b(conn, args.run_id))
@@ -83,8 +87,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m backend.evaluation", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("run_id")
-    parser.add_argument("--stage", choices=("a", "b", "all"), default="all",
-                        help="all (default): stage A, then stage B if the run finished it")
+    parser.add_argument("--stage", choices=("a", "b", "c", "all"), default="all",
+                        help="all (default): stage A, then stage B if the run finished it; "
+                             "c: the calendar (EC-007), opened read-only")
     parser.add_argument("--no-save", action="store_true", help="print the report, save nothing")
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="folder for saved reports")
     args = parser.parse_args(argv)
@@ -92,7 +97,8 @@ def main(argv: list[str] | None = None) -> int:
     if not database.exists():   # connect() would quietly create an empty file
         print(f"Nothing to grade: there is no database at {database}.", file=sys.stderr)
         return 2
-    conn = connect(database)
+    # --stage c opens the file so that it cannot be written to; a and b keep the app's own connection.
+    conn = open_read_only(database) if args.stage == "c" else connect(database)
     try:
         reports = _grade(conn, args)
     except NotGradable as error:
