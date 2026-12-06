@@ -34,6 +34,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
+### H-112: EC-R5 match rules are written in evals.md: use them for EC-002, and check the wording
+- From: @project.mgr (operator decision, 2026-12-06)   To: @qa.eng   Date: 2026-12-06
+- Touches: `2.build/evals.md` section 4 "EC-R5" (new), Open Question 2, Future Work, Audit; `2.build/qa.md` (the EC-R5 lines in "Future work" and open questions); sad.md EC-R5, EC-002 (read, not edited)
+- Ask: The operator wrote the two EC-R5 rules and asked me to record them in your file, as the SAD allows. Please (1) read section 4 of `evals.md`, (2) fix any wording that clashes with how the report lists the key's text against the output (H-068), (3) update the EC-R5 lines in `qa.md` ("still to be written" is now out of date), and (4) say if the report needs a place to record the operator's yes or no and one-line reason per row. Do not change the rules themselves: they are the operator's.
+- Why: EC-R5 had to be written before the first evaluation run; the operator has now done it, so B9 can start once T-MAP-1 passes.
+- Outcome: (the owner fills this in)
+
 ### H-097: B8, what is left: PRs 2, 4, 5 and 6, in this order, three checks on each, PR 4 waits for the operator
 - From: @project.mgr (operator request, 2026-11-24)   To: @qa.eng   Date: 2026-11-24
 - Touches: `backend/evaluation/` (new run starter, trace export, void rule, copy cases), `tests/tier1/`, `tests/tier2/`, `2.build/qa.md`; sad.md EC-R2, EC-R7, EC-R8, D4, T-D4-1, DL-45 (read, not edited); related: H-095 (`@system.arch`), H-096 (`@backend.eng`)
