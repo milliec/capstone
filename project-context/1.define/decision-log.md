@@ -1655,6 +1655,15 @@ or adds to a Define document, so it is logged here as DL-13 requires.
   (so EC-001 and EC-002 stay like-for-like), any evaluation case, any code or test, and
   `docs/architecture-decisions-summary.html` (frozen until after the demo).
 - **Changed**: this entry; the DL-63 row and one "Known limitations" row in `sad.md`.
+- **Update (2026-12-06, final docs update, at the operator's instruction).** The routing half of the
+  future mitigation is now recorded as **a designed next step and an accepted gap**, not as a vague
+  intention. **As built:** every row, verdict and the calendar goes to a person one decision at a time,
+  with no bulk action; flagged rows and "unsure" verdicts look different and carry the reason. **Not
+  built:** any routing by confidence, reversibility or error cost, and any ordering of flagged rows
+  first. The H-115 code flags are stored nowhere (`qa.md` F-7), so nothing downstream could use them
+  yet; storing them is a schema change, a SAD edit first. It is in `sad.md` as Future Work **F-20** and
+  under "Control Register at the end of Build". The decision itself (keep "unsure" rules, accept the
+  "maybe" dates) is unchanged. Docs only.
 
 ### DL-64 · The evaluation call cap is raised from 63 to 74, because the first evaluation run was abandoned at G1 by a script gap
 
@@ -1741,6 +1750,22 @@ or adds to a Define document, so it is logged here as DL-13 requires.
   card edit is H-115's, already merged); the baseline reports; and `docs/architecture-decisions-summary.html`
   (frozen until after the demo).
 - **Changed**: this entry; the DL-65 row, one sentence in EC-R9 and two change-log lines in `sad.md`.
+- **Outcome (2026-12-06, final docs update; figures as `@qa.eng` recorded them in `evals.md` §6 and
+  `qa.md`, none re-measured).** The tuning run was made as **`RUN-20261206-6`**, labelled `tuning`, on
+  commit `4124327`, and ended at G1 after Stage A, by the operator's choice. **11 calls, US$0.0277**
+  (the operator's figures; the tuning count against its cap of 60 was not re-counted). Its report
+  header says "Counts towards the evaluation cycle: no", so it is not pooled with the baseline.
+  **EC-001 3 of 6** (baseline 1, 2, 1): `OBL-01`, `02`, `03` pass; `OBL-04`, `05`, `06` miss, every miss
+  again on the role field. **EC-002 10 of 12** (the operator's marks), unchanged. EC-003, EC-006 and
+  EC-009 pass; EC-005 3 of 4 (`I-1` not made); EC-021 not tested; Stage B and C not made. **The role code
+  check flagged `OBL-04`, `05` and `06`, and the operator saw the three flags on the G1 page**; the
+  applicability copy check passed on all six rows. The flag does not correct the field, and it is
+  stored nowhere (`qa.md` F-7). **One run, not a cycle, no pass claimed**: it cannot separate the fix
+  from variation.
+- **Still open, after the outcome.** *How the tuning run was started* (by hand with
+  `SPEND_ACTIVITY=tuning`, or through a changed starter) is **not yet recorded** in any merged file.
+  Whether to spend the 6 evaluation calls left (68 of 74; a run takes up to 21) or stop here is the
+  operator's (`qa.md` F-8). Nothing is claimed beyond what is listed here.
 
 ### DL-66 · A CSRF token is required before any hosted use with real mode, a model key or real data; a stand-in-only deploy with mock data and no key may run without it
 
@@ -1774,6 +1799,20 @@ or adds to a Define document, so it is logged here as DL-13 requires.
   and are not recorded here.
 - **Changed**: this entry; the DL-66 row, the §8 CSRF row, the paragraph under it, the Appendix A banner
   and one change-log line in `sad.md`.
+- **Update (2026-12-06, final docs update): the deploy this entry allowed has been made.** A
+  stand-in-only copy runs on a free-plan web host, deployed by the operator on 2026-12-06 from the
+  Blueprint `render.yaml` (PRs #305, #306, #307; runbook `3.deliver/deploy.md`). **No model key on the
+  host and CrewAI not installed**; a start-up guard script (`scripts/check_host_env.py`) refuses to
+  start if a key-shaped or real-mode setting, a `.env` file or a weak `SESSION_SECRET` is present; the
+  session cookie has the `Secure` flag (`SESSION_COOKIE_SECURE`, #306); security headers and a signed-in
+  `/openapi.json` close SEC-011. Live evidence: the guard's block ends `RESULT: OK`, and the smoke
+  script gave 16 of 16 on the live address. **The statement above about enforcement stands:** no
+  *application* code stops a key on a host, because `DEPLOY_MODE` is still parked; the guard is a
+  deploy-layer script, not CR-031, and no T-HOST-1 exists. **SEC-005 stays accepted for this condition
+  only.** SEC-004, SEC-007, SEC-009 and SEC-014 are likewise accepted, and `sad.md` §8 lists each with
+  what ends it. **Not yet recorded:** the operator's click-through of a full review on the live copy and
+  the operator's confirmation that the host never asked for a card. `sad.md` §5 now says all this
+  (it used to say "local only").
 
 ## Audit
 
@@ -1866,3 +1905,4 @@ or adds to a Define document, so it is logged here as DL-13 requires.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction) · action `update` · new DL-64: the evaluation cap raised from 63 to 74 for the one cycle (63 + the 11 calls, US$0.0268, already used by `RUN-20261206-2`, which was abandoned at G1 by a script gap, not an agent failure; handoff H-114); three fresh runs fit on the fixed commit; the abandoned run stays in the record and is not counted towards the cycle; no other change. The code still says 63 until H-113 (`@backend.eng`) changes it. H-114's ask to change the other 63s in `sad.md` is not done here (operator's choice of scope). Docs only: no code, no test, no prompt, no eval change, no database query, no model call. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-12-06 · persona `project-mgr` (at the operator's instruction; this file is owned by `system-arch`) · action `update` · new DL-65: after the B9 baseline the operator fixes the extractor's role field and the applicability copy together (H-115, #287) and measures it with one tuning run, reported as one run and not a cycle (no 3-of-3, no pass claimed, not best-of, never replaces the baseline); paid from the tuning cap (60, none used) because evaluation has only 6 of 74 left; recorded after #287 merged; the tuning-run method is open (the starter accepts only `evaluation`); handoff H-116. Also an update note on DL-64 (the cap in the code is 74, H-113 #278; the live 63s in `sad.md` now say 74; H-114 closed). Docs only: no code, no real call. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction; `security.md` Open Question 6, PR #301) · action `update` · new DL-66: a CSRF token (CR-031) is required before any hosted use with real mode, a model key or real data; a stand-in-only deploy with mock data and no key may run with SEC-005 accepted; the token is still not built now (F-18 stays parked); stated plainly that no code enforces "no key on the host" while `DEPLOY_MODE` is parked. Docs only: no code, no test, no real call. `AAMAD_TARGET_RUNTIME=crewai`.
+- 2026-12-06 · persona `system-arch` (at the operator's instruction; final docs update) · action `update` · recorded the final state of `main` in the log: an Update note on DL-63 (review routing is a designed next step and an accepted gap, Future Work F-20; the decision itself is unchanged), an Outcome note on DL-65 (`RUN-20261206-6`: EC-001 3 of 6, EC-002 10 of 12, the role check flagged `OBL-04`, `05` and `06`; one run, not a cycle; how it was started is not yet recorded) and an Update note on DL-66 (the stand-in-only deploy was made: no key and no CrewAI on the host, a start-up guard, the `Secure` cookie, security headers; the application still has no refusal of its own, so `DEPLOY_MODE` and CR-031 stay parked). No new decision was taken: every figure is copied from `qa.md`, `evals.md`, `deploy.md`, `security.md` and `handoffs.md`, none re-measured. Docs only: no code, no test, no prompt, no eval change, no database opened, no model call. `AAMAD_TARGET_RUNTIME=crewai`.
