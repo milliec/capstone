@@ -1,0 +1,10 @@
+# What the free host installs: the app in STAND-IN mode only. Same exact pins as pyproject.toml
+# [project].dependencies, WITHOUT crewai. Stand-in never loads crewai (T-MODE-1), and leaving it out
+# keeps the host inside 512 MB and means a real model call cannot run there even by mistake.
+# A test (tests/tier1/test_host_files.py) fails if these pins drift from pyproject.toml.
+fastapi==0.163.1
+uvicorn==0.54.0
+jinja2==3.1.6
+python-multipart==0.0.34
+itsdangerous==2.2.0
+pyyaml==6.0.3

@@ -45,9 +45,15 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: requirements.lock
 
-      - name: Install the app, test and dev dependencies (pinned)
-        run: pip install -e ".[test]" -r requirements-dev.txt
+      # SEC-001: install ONLY what the lock file lists (every package, with hashes). A package that
+      # is not in the file, or whose bytes differ, fails the build. Then add the app itself, with
+      # no dependency lookup. To change a version: regenerate requirements.lock (see its first lines).
+      - name: Install from the lock file (hashes enforced)
+        run: |
+          pip install --require-hashes -r requirements.lock
+          pip install --no-deps -e .
 
       - name: Lint (ruff)
         run: ruff check backend tests
@@ -63,3 +69,29 @@ jobs:
         # Same rule as scripts/git-hooks/run-checks.sh: every [ERROR] blocks. (The temporary
         # "qa.md missing" exception, H-002, ended when @qa.eng wrote 2.build/qa.md.)
         run: aamad validate
+
+  # The hosted, stand-in-only copy (render.yaml). Runs the host's own recipe: install ONLY the host lock
+  # (19 packages, no CrewAI), run the start-up guard, start the app, then check it from outside.
+  # It holds no model key and cannot run one: CrewAI is not even installed here.
+  host-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install exactly what the host installs (hashes enforced)
+        run: pip install --require-hashes -r requirements-host.lock
+
+      - name: Start the host recipe and smoke-test it
+        env:
+          AGENTS_MODE: stand_in
+        run: |
+          # A random secret made on the runner for this run only; never stored, never printed.
+          export SESSION_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(33))')"
+          python scripts/check_host_env.py
+          python -m uvicorn backend.main:create_app --factory --host 127.0.0.1 --port 8000 &
+          scripts/smoke_host.sh http://127.0.0.1:8000

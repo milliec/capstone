@@ -1,0 +1,3 @@
+# Minimum versions the lock files must respect, over what the direct dependencies would pick.
+# Used by:  uv pip compile ... --override requirements-overrides.txt   (see requirements.lock header)
+filelock>=4.3.0   # SEC-013: 30 advisories in 4.2.12, fixed in 4.3.0 (only needed by huggingface_hub)

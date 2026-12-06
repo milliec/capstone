@@ -32,3 +32,7 @@ tests/visual/candidates/
 
 # Claude Code's local settings and permissions for this machine. Not project content.
 .claude/
+
+# Evaluation reports and the raw trace export (SEC-002, operator decision 2026-12-06): they hold raw
+# model outputs and costs, so they are NEVER committed. backend/evaluation/report.py writes here by default.
+project-context/2.build/logs/
