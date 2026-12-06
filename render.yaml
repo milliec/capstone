@@ -30,3 +30,5 @@ services:
         value: stand_in
       - key: SESSION_SECRET
         generateValue: true      # random, 256-bit, made on Render's side
+      - key: SESSION_COOKIE_SECURE
+        value: "true"            # Secure flag on the session cookie: the host is https (SEC-004; #306)

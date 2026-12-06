@@ -44,8 +44,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # The signed session cookie that holds the mock identity (SAD §4). Signed means the browser
     # cannot change it without the server noticing; it is not encrypted, and holds no secret.
+    # https_only adds the Secure flag: the browser then sends the cookie only over https. It is off by
+    # default (localhost is plain http) and switched on by SESSION_COOKIE_SECURE=true on a host.
     app.add_middleware(SessionMiddleware, secret_key=settings.session_secret,
-                       session_cookie="session", same_site="lax", https_only=False)
+                       session_cookie="session", same_site="lax",
+                       https_only=settings.session_cookie_secure)
     # Basic security headers on every response (SEC-011).
     app.add_middleware(SecurityHeadersMiddleware)
 

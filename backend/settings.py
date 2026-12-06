@@ -56,6 +56,9 @@ class Settings:
     session_secret: str
     database_path: Path
     run_cost_cap_usd: float = 2.50                     # CR-017, DL-36
+    # Secure flag on the session cookie. False on localhost (plain http, where a Secure cookie would
+    # never come back); True on a host served over https (SEC-004). Set by SESSION_COOKIE_SECURE.
+    session_cookie_secure: bool = False
     # Seconds per stage on the backend's own timer (rule 6, DL-43); replaced after the spike.
     stage_time_limits: dict = None                     # {"A": 375.0, "B": 150.0, "C": 30.0}
     # Per role (B3 step 7b PR 2). The model ID is "" until the operator sets it in .env (DL-40);
@@ -105,6 +108,16 @@ def _whole_number(env: dict, name: str, default: int) -> int:
     return value
 
 
+def _yes_no(env: dict, name: str, default: bool) -> bool:
+    """A true/false setting. Empty or missing means the default; anything but true/false is refused."""
+    raw = env.get(name, "").strip().lower()
+    if not raw:
+        return default
+    if raw in ("true", "false"):
+        return raw == "true"
+    raise SettingsError(f"{name} must be true or false, not {raw!r}")
+
+
 def load_settings(env: dict[str, str] | None = None) -> Settings:
     """Build the settings.
 
@@ -150,6 +163,7 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
         session_secret=session_secret,
         database_path=database_path,
         run_cost_cap_usd=_positive(env, "RUN_COST_CAP_USD", 2.50),
+        session_cookie_secure=_yes_no(env, "SESSION_COOKIE_SECURE", False),
         stage_time_limits={stage: _positive(env, f"STAGE_TIME_LIMIT_{stage}", default)
                            for stage, default in STAGE_TIME_LIMIT_DEFAULTS.items()},
         openai_api_key=env.get("OPENAI_API_KEY", "").strip(),

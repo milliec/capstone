@@ -394,14 +394,14 @@ capstone/
 │   │   ├── mock-data/        # Mock sources, fund profile, answer key
 │   │   └── prototypes/
 │   ├── 2.build/              # Build artifacts: setup, scaffold plan, UX note, backend notes
-│   └── 3.deliver/            # Empty until Deliver
+│   └── 3.deliver/            # Deliver artifacts: deploy.md, performance-playbook.md
 │
 ├── backend/                  # The one FastAPI app: services, runtime, pages, stand-in agents, evaluation graders
 ├── config/                   # The fund profile, the regulation (sources, holidays), the demo row
 ├── tests/                    # tier1/ blocks merges; tier2/ if time allows
-├── pyproject.toml            # App dependencies (pinned)
+├── pyproject.toml            # Direct dependencies (every package hash-pinned in requirements.lock)
 ├── Makefile                  # make install, make run, make test, make lint
-├── .github/workflows/ci.yml  # CI: lint, tests, framework validator (no model, no name scan)
+├── .github/workflows/ci.yml  # CI: lint, tests, framework validator, host-build (no model, no name scan)
 │
 └── docs/
     ├── aamad-framework.md    # The AAMAD framework's own README

@@ -43,7 +43,11 @@ expect "signed-out /openapi.json redirects to /sign-in" grep -qi "/sign-in" <<<"
 expect_not "signed-out /openapi.json lists no routes" grep -q '"paths"' "$work/openapi_out"
 
 # Signed in as the mock specialist: the page that starts a review must say stand-in, never real model.
-curl -sS -o /dev/null -c "$jar" --max-time 20 -d "identity_id=specialist-1" "$base/sign-in"
+curl -sS -D "$work/signin_headers" -o /dev/null -c "$jar" --max-time 20 -d "identity_id=specialist-1" "$base/sign-in"
+case "$base" in
+  https://*) expect "Secure flag on the session cookie (https host)" grep -qi "^set-cookie:.*; secure" "$work/signin_headers" ;;
+  *) echo "SKIP  Secure flag check (plain http: the flag is off on purpose for local runs)" ;;
+esac
 curl -sS -b "$jar" -o "$work/runs_page" --max-time 30 "$base/specialist/runs"
 expect "specialist page says: stand-in agents (no AI model is called)" grep -q "stand-in agents" "$work/runs_page"
 expect_not "specialist page never says: real model" grep -qi "real model" "$work/runs_page"

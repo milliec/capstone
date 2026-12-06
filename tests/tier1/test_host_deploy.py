@@ -158,6 +158,7 @@ def test_render_blueprint_has_no_key_and_is_stand_in():
     assert variables["AGENTS_MODE"]["value"] == "stand_in"
     assert variables["SESSION_SECRET"]["generateValue"] is True and "value" not in variables["SESSION_SECRET"]
     assert variables["PYTHON_VERSION"]["value"].startswith("3.12.")
+    assert variables["SESSION_COOKIE_SECURE"]["value"] == "true"  # Secure cookie on the https host (#306)
     for name in variables:
         assert name != "OPENAI_API_KEY" and not name.endswith("_API_KEY")
         assert not name.startswith(("OPENAI_", "LLM_MODEL_")) and name != "SPEND_ACTIVITY"
