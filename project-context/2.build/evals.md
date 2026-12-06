@@ -114,8 +114,9 @@ with limits (one run, one person who knows the demo data, no manual-effort figur
 ### EC-R5: the match rules for EC-002 (written by the operator, 2026-12-06)
 
 Recorded here at the operator's instruction, as the SAD asks (EC-R5), **before the first evaluation run**. The operator
-judges each name pair and each applicability sentence, KEY §1 against the output, and records a yes or no per row with a
-one-line reason for any "no". **Principle (operator): a match must cover exactly the same group; wording, triggers and
+judges each name pair and each applicability sentence, KEY §1 against the output, and records a yes or no for each one (a
+name and a sentence are two marks, so 12 marks for 6 rows, the same 12 lines the report lists) with a one-line reason for
+any "no". **Principle (operator): a match must cover exactly the same group; wording, triggers and
 consequences can differ.**
 
 **Name rule.** A name matches if it identifies the same filing, report or payment, for the same recipient, as the KEY §1
@@ -148,6 +149,14 @@ Wording, word order, a **trigger** (when something happens) and a **consequence*
 The rules were written from the principle, not from these outputs. If this pattern repeats in an evaluation run, EC-002
 would read 6 of 6 names and 4 of 6 applicability sentences, a finding about the extractor, not a reason to change the rules.
 
+**Where the operator's marks go (H-112, `@qa.eng`, a proposal for the operator to accept or change).** The report lists the 12
+pairs with the status "FOR THE OPERATOR" and has **no place for a yes or no or a reason**, so as built the marks would live
+only in chat and EC-002 could never be read as "6 of 6" from a saved report. Without any code change: after the report is saved,
+the operator (or `@qa.eng` writing down the operator's answers) adds a table under it with one line per check (the 12 codes the
+report prints, for example `OBL-01 applicability rule`), a yes or no, and the one-line reason for each "no", and
+states the result ("EC-002: 12 of 12" or the misses). A run is not scored for EC-002 until that table exists. A report field
+that stores the marks is a code change and is **not built**; it needs the operator's yes and would come with B13b or later.
+
 ## 5. Implementation
 
 - **Location:** `backend/evaluation/` (scaffold-plan §1; SAD EC-R11's own example path). Tests in
@@ -171,7 +180,7 @@ work. They say nothing about a model.
 | Criterion | Stand-in run | Note |
 |---|---|---|
 | EC-001 | PASS | Every structured field matches on 6 of 6 rows (the stand-in answers were written to be checkable; a real model run is the test) |
-| EC-002 | For the operator | 6 name pairs and 6 applicability sentences listed, key against output; EC-R5 rules not written yet |
+| EC-002 | For the operator | 6 name pairs and 6 applicability sentences listed, key against output (the EC-R5 rules were written on 2026-12-06, after this stand-in run; the marks are not made) |
 | EC-003 | PASS | |
 | EC-005 | MISS, 2 of 4 passed | The stand-in verifier makes one flag (C-1 caught, C-2 not); `I-1` not tested |
 | EC-006 | MISS | 1 cross-source flag instead of 2 (the same cause) |
@@ -332,3 +341,4 @@ been seen on a real run, **`calendar generation`** (reason 7), below.
 - 2026-11-24 · persona `qa-eng` · action `update` (H-097 PR 6, operator answers) · section 3: the fixed wording, paragraph and scoring of the `I-1` and injection copy cases (invalid answer = incomplete; a row that obeys the text = miss). No code, no model call, no real key.
 - 2026-12-06 · persona `qa-eng` · action `run-evals` (update, H-111, the DL-62 rehearsal run) · read-only: `data/app.db` (`mode=ro&immutable=1`). One pointer added in section 2 (EC-011 is now measured). The rehearsal run `RUN-20261206-1` is **not graded** for any accuracy criterion (EC-R6: only `evaluation` runs count); it is not in the stand-in table (section 6) or the Sprint 4 cases (section 9). No result, threshold or grader changed. Figures and limits are in `qa.md`, section "Rehearsal run RUN-20261206-1 and EC-011". No model call, no real key, no paid call, no code changed.
 - 2026-12-06 · persona `project-mgr` (recording the operator's decision, at the operator's instruction; `@qa.eng` owns this file, told in H-112) · action `update` (EC-R5) · section 4: the name rule and the applicability rule for EC-002, with the operator's three decisions and the principle; an illustration of the six rehearsal pairs, marked as not a result. Open Question 2 closed; the decision line and the Future Work list updated. **No threshold, criterion, golden item or code changed.** Source: `sad.md` EC-R5 drafts, `expected-obligation-library.md` §1, `data/app.db` read-only (`rows`, `RUN-20261206-1`). `AAMAD_TARGET_RUNTIME=crewai` · no model call.
+- 2026-12-06 · persona `qa-eng` · action `update` (H-112, the EC-R5 rules written by the operator) · read section 4 against `backend/evaluation/grade.py` (`grade_ec002`: 12 checks, each `FOR_OPERATOR`) and checked the illustration table against the six rows of `RUN-20261206-1` (read-only, `data/app.db`): the quoted outputs match. **Wording changed, rules not:** "a yes or no per row" now says a name and a sentence are two marks (12 for 6 rows), to match what the report lists; the stand-in results table no longer says the rules are "not written". **Added:** a short proposal, "Where the operator's marks go" (the report has no place for them; a hand-filled table under the saved report, no code). No result, threshold or grader changed. No model call, no real key, no paid call, no code changed.
