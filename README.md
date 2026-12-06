@@ -3,6 +3,15 @@
 AI agents read regulatory text and draft source-linked filing rules. A compliance specialist checks and
 approves them, and ordinary code turns them into a fund's compliance calendar.
 
+> **Live demo: <https://compliance-calendar-demo.onrender.com>**
+>
+> - **Stand-in only.** The hosted copy uses fixed test outputs. It has **no model key and no CrewAI**
+>   (the agent library is not even installed there), so visitors **cannot trigger paid calls**.
+> - **Mock data, fictional fund.** The data **resets whenever the host restarts** and is **shared between
+>   all visitors**, so someone else's review may be on screen.
+> - **The first load may take about a minute**: the free host goes to sleep after 15 idle minutes.
+> - How it is set up and checked: [`deploy.md`](project-context/3.deliver/deploy.md).
+
 **In one line:**
 
 - **Never:** publish a deadline calendar to the fund manager without a specialist approving it at the
@@ -15,9 +24,13 @@ approves them, and ordinary code turns them into a fund's compliance calendar.
 > date code and the planted demo row work end to end on stand-in agents (fixed test outputs), and
 > the first end-to-end green path passes in the automated tests. **Real AI models have now been
 > called**: three real reviews ran through the web app (23 and 24 Nov), and the third went the whole
-> way to a published 22-entry calendar matching the answer key's count. The formal evaluation cycle
-> has not been run yet. Stand-in agents stay the default. See [Getting started](#getting-started)
-> and the [spike report](project-context/2.build/spike-report.md), section 12.
+> way to a published 22-entry calendar matching the answer key's count. **A baseline evaluation cycle
+> (three real runs) and one tuning run have now been done.** The tuning run is not part of the cycle.
+> The results are recorded in [`qa.md`](project-context/2.build/qa.md): most criteria passed, and
+> **three missed** the 3-of-3 rule (EC-001, EC-002 and EC-004), which are recorded there as known
+> misses. `qa.md` also lists what was not tested. Stand-in agents stay the default.
+> See [Getting started](#getting-started) and the
+> [spike report](project-context/2.build/spike-report.md), section 12.
 >
 > This is a six-week capstone project. All data is mock and the fund is fictional. Nothing here is
 > legal advice.
@@ -220,6 +233,11 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 
 Leave `AGENTS_MODE=stand_in`. No API key is needed.
 
+**Real mode is never set in `.env`.** `AGENTS_MODE=real` is given on the command line only, for one run,
+with a `SPEND_ACTIVITY` label (see "Settings" below). **Secrets are not in the repository:** `.env` is
+git-ignored, `.env.example` holds placeholders only, and the hosted copy's `SESSION_SECRET` is generated
+by the host and it holds no model key at all.
+
 ### 2. Run the app
 
 ```bash
@@ -277,6 +295,7 @@ first unit, the review ends as failed, and the page offers a new review.
 | `RUN_COST_CAP_USD` | The hard stop on one review's model cost. Default 2.50 (always 0 with stand-in agents) |
 | `STAGE_TIME_LIMIT_A`, `_B`, `_C` | Seconds before a step is stopped as too slow. Defaults 375, 150, 30 |
 | `SESSION_SECRET` | Signs the sign-in cookie. Any long random value |
+| `SESSION_COOKIE_SECURE` | `false` (the default) on your own machine, because localhost is plain http. A host served over https sets `true`, which adds the `Secure` flag to the sign-in cookie |
 | `DATABASE_PATH` | Where the SQLite file is. Default `data/app.db` |
 
 `OPENAI_API_KEY` and `SPEND_ACTIVITY` are only for real model calls; leave them as they are.
@@ -400,6 +419,9 @@ capstone/
 ├── config/                   # The fund profile, the regulation (sources, holidays), the demo row
 ├── tests/                    # tier1/ blocks merges; tier2/ if time allows
 ├── pyproject.toml            # Direct dependencies (every package hash-pinned in requirements.lock)
+├── requirements.lock         # Every package, with hashes; CI installs from it
+├── requirements-host.lock    # The 19 packages the hosted copy installs (no CrewAI)
+├── render.yaml               # The hosted stand-in-only copy (free plan, no model key)
 ├── Makefile                  # make install, make run, make test, make lint
 ├── .github/workflows/ci.yml  # CI: lint, tests, framework validator, host-build (no model, no name scan)
 │
@@ -459,7 +481,7 @@ Two paths are **git-ignored** and never committed: `reference/` (private source 
   internal dates or document details.
 - **No employer material.** Evidence, examples and personas use only the fictional firm and public
   regulation.
-- **No secrets.** API keys stay in `.env`, which git ignores.
+- **No secrets.** API keys stay in `.env`, which git ignores. Nothing secret is committed, and the hosted copy has no model key.
 - **Not legal advice.** Outputs are specialist-approved interpretations of mock text.
 
 ## Licence and notices
