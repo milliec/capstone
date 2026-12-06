@@ -119,8 +119,9 @@
         </p>
         {%- endif %}
         {#- H-115: shown only when code found a copy problem, so a clean rule's card is unchanged. It is a flag, not a block: the rule can still be approved. -#}
+        {#- "check warn" reuses the checker-flag look, so a failed check cannot read like "Quote check: passed". Words unchanged. -#}
         {%- for message in r.code_flags %}
-        <p class="check">Checked by code: {{ message }} Compare it with the paragraph below; you can still approve or reject it.</p>
+        <p class="check warn"><b>Checked by code:</b> {{ message }} Compare it with the paragraph below; you can still approve or reject it.</p>
         {%- endfor %}
 
         {%- if r.paragraph is defined %}
@@ -153,7 +154,10 @@
           <dt>Due relative to</dt><dd>{{ r.anchor }}</dd>
           <dt>Offset</dt><dd>{{ r.offset }}</dd>
           <dt>Recipient</dt><dd>{{ r.recipient_name if r.recipient_name is defined else r.recipient_code }}</dd>
-          <dt>Who files, as the source says</dt><dd>{{ "Not stated in source" if r.needs_who_files else r.responsible_role }}</dd>
+          {#- Marked when a code flag is about the role. The role check's sentence starts with "The role" (backend/domain/copy_check.py); the applicability flags do not, and that sentence is not a field on this card. -#}
+          {%- set wf = namespace(flagged=false) %}
+          {%- for message in (r.code_flags if r.code_flags is defined else []) %}{% if message.startswith("The role") %}{% set wf.flagged = true %}{% endif %}{% endfor %}
+          <dt{{ ' class="flagged"'|safe if wf.flagged }}>Who files, as the source says</dt><dd{{ ' class="flagged"'|safe if wf.flagged }}>{{ "Not stated in source" if r.needs_who_files else r.responsible_role }}</dd>
           <dt>Weekend or holiday, as the source says</dt><dd>{{ L.BDR_SOURCE_WORDS.get(r.business_day_rule, r.business_day_rule) }}</dd>
         </dl>
         {%- if r.open_question is defined and r.open_question %}
