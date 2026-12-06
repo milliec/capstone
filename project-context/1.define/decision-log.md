@@ -1691,6 +1691,56 @@ or adds to a Define document, so it is logged here as DL-13 requires.
   scope), the Outcome lines of H-113 and H-114, and `docs/architecture-decisions-summary.html` (frozen
   until after the demo).
 - **Changed**: this entry; the DL-64 row and one change-log line in `sad.md`.
+- **Update (2026-12-06, recorded with DL-65, at the operator's instruction).** Two statements above looked
+  ahead and are now out of date; the entry is otherwise kept as it was recorded. The cap in the code is
+  **74** (`CALL_CAPS` in `backend/runtime/harness.py`; H-113, merged as #278). The other places in `sad.md`
+  that gave 63 as a live limit now say 74 (DL-59 (2) and its title, the harness row in the tool table,
+  failure reason 10, the cost table, EC-R8 points 3 and 6, EC-R10 point 2; H-114 is closed). Kept as
+  history on purpose: SOQ-36, the audit and change-log lines, the "Not changed: the 63-call cap" notes in
+  DL-60 to DL-62, the Build card row 8, the spike's "about 63 were planned", and the rest of the DL-59
+  narrative (a dated record).
+
+### DL-65 · After the B9 baseline, the operator fixes the extractor's role field and the applicability copy together, and measures the fix with one tuning run, reported as one run and not a cycle
+
+- **Status: recorded at the operator's instruction, 2026-12-06 (handoff H-116).** Docs only: no code, no
+  test, no prompt, no eval change, no database query, no model call. The figures below come from H-116
+  and the operator and are not re-queried. This is the recorded operator decision that EC-R10 point 3
+  asks for before any model-facing change after the cycle. **Stated plainly:** the operator took the
+  decision after the baseline, but the fix (H-115) was merged as #287 **before** this entry was written,
+  so the decision is recorded after the change, not before it as EC-R10 point 3 reads.
+- **What the baseline showed.** The baseline cycle (`RUN-20261206-3`, `-4`, `-5`, all completed, on commit
+  `955965e`, under the 74 cap of DL-64) reported **EC-001 missed in all three runs, every miss on the
+  responsible-role field (14 of 18 row-runs)**, and **EC-002 at 10 of 12 on each run**, with the operator
+  marking the applicability of rows 2 and 8 "no" (EC-R5 cases 1 and 3). The baseline's result stands
+  (EC-R10 point 3), and the report for it is not changed.
+- **Decision** (the operator, 2026-12-06).
+  1. **Fix the two things together, after the baseline:** the extractor's role field and the
+     applicability copy. "Copy exactly" means the applicability sentence repeats the source's own words,
+     and the role field holds only a party the source names, otherwise "not stated in source"; a code
+     check tests both. This is **H-115**, merged as #287. The prompt version the operator gave is
+     `cbf2c737b7e556c1`; it was not checked against the repository here.
+  2. **The "after" is one tuning run, reported as one run and not a cycle.** It is **not** EC-R1 (no
+     three of three) and no pass is claimed from it. It is not a best-of (EC-R1a): the baseline and this
+     run are both shown, and neither replaces the other. It is not a second cycle under EC-R10 point 3.
+  3. **Calls.** Evaluation has **6 calls left (68 of 74 used)** and a run takes up to 21, so the run does
+     not fit there, and the harness refuses a call beyond the cap. The run is therefore paid from the
+     **tuning cap: 60 calls, none used so far** (EC-R9, EC-R10 point 2), about 19 calls. The half-day limit
+     of EC-R9 applies to it. *This is a reading of EC-R9, which describes tuning as work done before the
+     cycle, for the operator to confirm.*
+  4. **How the report labels it** (the question H-116 asked): "tuning run after the B9 baseline (DL-65):
+     one run, not a cycle", shown **next to** the baseline and never in place of it, with no pass or
+     3-of-3 wording.
+  5. **Nothing else moves.** The US$2.50 per-run stop and the rest of EC-R10 stay.
+- **Open, not decided here.** **How the tuning run is made.** The evaluation starter
+  (`python -m backend.evaluation run`) accepts only the `evaluation` activity label and refuses the
+  others, so a `tuning` run cannot use it as it stands. Whether the run is made by hand through the app
+  with `SPEND_ACTIVITY=tuning`, or the starter is changed to allow it (a change to `@qa.eng`'s code, so a
+  handoff first), is for the operator and `@qa.eng`. H-116 says `@qa.eng` gives the commands and grades it.
+- **Not changed**: the 74 evaluation cap and the 68 used; the 70 (spike) and 60 (tuning) caps; US$2.50 per
+  run; EC-R1, EC-R1a, EC-R5, EC-R11; DL-23, DL-62, DL-64; any prompt, agent card or evaluation case (the
+  card edit is H-115's, already merged); the baseline reports; and `docs/architecture-decisions-summary.html`
+  (frozen until after the demo).
+- **Changed**: this entry; the DL-65 row, one sentence in EC-R9 and two change-log lines in `sad.md`.
 
 ## Audit
 
@@ -1781,3 +1831,4 @@ or adds to a Define document, so it is logged here as DL-13 requires.
 - 2026-11-26 · persona `system-arch` (at the operator's instruction) · action `update` · new DL-62, **confirmed**: the one real run for the Sprint 4 demo is labelled `rehearsal` and is also the EC-011 measurement (a Retry or a failed run means EC-011 is not measured); the spike cap stays 70 with 12 free; ceiling of one run and 25 calls; no code cap. Docs only: no code, no real call. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction) · action `update` · new DL-63: "unsure" rules are kept and shown as "May not be required" (precaution), and the cost is a GP calendar that can fill with "maybe" dates (22 dates, 21 labelled, in `RUN-20261206-1` and `RUN-20261124-2`; the stand-in demo shows 4); accepted for the capstone because a missed obligation costs more and the specialist is accountable at G2; future mitigation (specialist resolves "unsure" at G2, with stakes-based review routing) is not built in Sprint 5 and needs a decision on SD AC-026. Docs only: no code, no prompt, no eval change, no database query, no model call. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction) · action `update` · new DL-64: the evaluation cap raised from 63 to 74 for the one cycle (63 + the 11 calls, US$0.0268, already used by `RUN-20261206-2`, which was abandoned at G1 by a script gap, not an agent failure; handoff H-114); three fresh runs fit on the fixed commit; the abandoned run stays in the record and is not counted towards the cycle; no other change. The code still says 63 until H-113 (`@backend.eng`) changes it. H-114's ask to change the other 63s in `sad.md` is not done here (operator's choice of scope). Docs only: no code, no test, no prompt, no eval change, no database query, no model call. `AAMAD_TARGET_RUNTIME=crewai`.
+- 2026-12-06 · persona `project-mgr` (at the operator's instruction; this file is owned by `system-arch`) · action `update` · new DL-65: after the B9 baseline the operator fixes the extractor's role field and the applicability copy together (H-115, #287) and measures it with one tuning run, reported as one run and not a cycle (no 3-of-3, no pass claimed, not best-of, never replaces the baseline); paid from the tuning cap (60, none used) because evaluation has only 6 of 74 left; recorded after #287 merged; the tuning-run method is open (the starter accepts only `evaluation`); handoff H-116. Also an update note on DL-64 (the cap in the code is 74, H-113 #278; the live 63s in `sad.md` now say 74; H-114 closed). Docs only: no code, no real call. `AAMAD_TARGET_RUNTIME=crewai`.
