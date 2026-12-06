@@ -53,7 +53,7 @@ SENTENCES = {
     ("ALREADY_DECIDED", "answer"): ("This answer was already decided, so your decision was not "
                                     "recorded. The page now shows the decision that stands."),
     ("REASON_REQUIRED", "reject_rule"): "Write a reason to reject this rule.",
-    ("REASON_REQUIRED", "approve_flag"): ("The AI checker flagged this rule. Write a reason to "
+    ("REASON_REQUIRED", "approve_flag"): ("This rule was flagged by a check. Write a reason to "
                                           "approve it despite the flag."),
     ("REASON_REQUIRED", "g2_applies"): ("Write a reason. The General Partner will read it as the "
                                         "explanation for this entry."),
