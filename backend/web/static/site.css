@@ -258,8 +258,16 @@ figure { margin: 0; display: grid; gap: 6px; }
 figcaption { font-size: 12.5px; color: var(--muted); }
 .para { font: 400 15px/1.6 var(--font-body); color: var(--ink); }
 .check { font-size: 14px; color: var(--ink); }
+/* A failed code check: the checker-flag look below (ivory, orange bar), so it cannot read like
+   "Quote check: passed". Existing tokens only. */
+.check.warn { background: var(--ivory); border-left: 3px solid var(--orange); border-radius: 0 var(--r-card) var(--r-card) 0; padding: 12px 16px 14px; }
+.check.warn b { font-weight: 500; }
 dl.draft { margin: 0; display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: 9px 16px; font-size: 14px; }
 dl.draft dt { color: var(--muted); } dl.draft dd { margin: 0; color: var(--ink); font-weight: 500; }
+/* The field a code flag points at: the same ivory with the same orange bar as the flag line on the
+   left. The negative margins keep the words aligned with the other rows. */
+dl.draft dt.flagged, dl.draft dd.flagged { background: var(--ivory); box-shadow: inset 3px 0 0 var(--orange); padding: 6px 0 6px 13px; margin: -6px 0 -6px -13px; border-radius: 0 var(--r-ctl) var(--r-ctl) 0; }
+dl.draft dt.flagged { color: var(--ink); }
 .flag { background: var(--ivory); border-left: 3px solid var(--orange); border-radius: 0 var(--r-card) var(--r-card) 0; padding: 16px 20px 18px; display: grid; gap: 8px; color: var(--ink); font-size: 14px; }
 .flag h4 { margin: 0; font: 500 14px/1.3 var(--font-body); color: var(--ink); }
 .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
