@@ -153,7 +153,7 @@ def _pins(lines):
 def test_render_blueprint_has_no_key_and_is_stand_in():
     blueprint = yaml.safe_load((ROOT / "render.yaml").read_text())
     (service,) = blueprint["services"]
-    assert service["plan"] == "free" and service["autoDeploy"] is False
+    assert service["plan"] == "free" and service["autoDeployTrigger"] == "checksPass"
     variables = {item["key"]: item for item in service["envVars"]}
     assert variables["AGENTS_MODE"]["value"] == "stand_in"
     assert variables["SESSION_SECRET"]["generateValue"] is True and "value" not in variables["SESSION_SECRET"]

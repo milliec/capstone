@@ -11,7 +11,7 @@ services:
     name: compliance-calendar-demo
     runtime: python
     plan: free
-    autoDeploy: false            # a deploy happens only when the operator clicks it
+    autoDeployTrigger: checksPass  # deploy automatically, but only after CI is green on main (replaces the deprecated autoDeploy)
     healthCheckPath: /health
 
     # 19 hash-pinned packages (requirements-host.lock). Hashes are enforced: an altered package
