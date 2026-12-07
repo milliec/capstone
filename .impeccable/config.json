@@ -11,6 +11,24 @@
         ],
         "createdAt": "2026-12-06T17:22:54.883Z",
         "reason": "operator instructed reuse of the existing checker-flag pattern (ivory + orange bar) for the G1 code-flag line (PR #295); the same bar is the project's documented style for flags, notices and gate bars"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "docs/key-learnings.html"
+        ],
+        "createdAt": "2026-12-07T00:13:12.493Z",
+        "reason": "Claude: page deliberately reuses the Inter/Inter Tight tokens of its sister pages architecture-decisions-summary.html and design-workflow-before-after.html so the series matches"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "files": [
+          "docs/evals.html"
+        ],
+        "createdAt": "2026-12-07T00:24:13.664Z",
+        "reason": "Claude: page deliberately reuses the Inter/Inter Tight tokens of its sister pages (architecture-decisions-summary, design-workflow-before-after, key-learnings) so the series matches"
       }
     ]
   }
