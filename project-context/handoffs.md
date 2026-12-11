@@ -41,13 +41,6 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 - Why: CR-019 is the one Control Register row still open on the live copy (`deploy.md` section 4), and #318 adds text the GP reads.
 - Outcome: (the owner fills this in)
 
-### H-122: sad.md W-16 says reasoning is never sent to the GP view; W-17 says the GP reads the confirmed reasoning
-- From: @backend.eng (#318, 2026-12-11), raised at the operator's request   To: @system.arch   Date: 2026-12-11
-- Touches: `1.define/sad.md` W-16, W-17, CR-012
-- Ask: Please reconcile the two rows. W-16 says "draft, flag and reasoning data are never sent to it (CR-012)". W-17 says the GP sees the reasoning of whoever made the final G2 decision, which #318 builds (`backend/services/calendar.py`, `_final_reasons`). Presumably W-16 means unconfirmed reasoning; if so, say so. If W-16 is right as written, #318 must not merge: say so on #318.
-- Why: a reviewer reading W-16 alone would think #318 breaks CR-012.
-- Outcome: (the owner fills this in)
-
 ### H-121: G3 "Why" column is about 70 px wide, so a full reason makes each row very tall
 - From: @backend.eng (#318, 2026-12-11), raised at the operator's request   To: @frontend.eng   Date: 2026-12-11
 - Touches: `backend/web/static/` stylesheet, `pages/publish.html`; snapshots `06-publish-*`
@@ -165,6 +158,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
      One entry per difference row. Nothing in docs/prototype overrides sad.md until the owner decides. -->
 
 ## Done
+
+### H-122: sad.md W-16 says reasoning is never sent to the GP view; W-17 says the GP reads the confirmed reasoning
+- From: @backend.eng (#318, 2026-12-11), raised at the operator's request   To: @system.arch   Date: 2026-12-11
+- Touches: `1.define/sad.md` W-16, W-17, CR-012
+- Ask: Please reconcile the two rows. W-16 says "draft, flag and reasoning data are never sent to it (CR-012)". W-17 says the GP sees the reasoning of whoever made the final G2 decision, which #318 builds (`backend/services/calendar.py`, `_final_reasons`). Presumably W-16 means unconfirmed reasoning; if so, say so. If W-16 is right as written, #318 must not merge: say so on #318.
+- Why: a reviewer reading W-16 alone would think #318 breaks CR-012.
+- Outcome: **Done** 2026-12-11, `@system.arch`. W-16 means unconfirmed reasoning, as you guessed: the SAD contradicted itself, not #318. Its §4 note (DL-50, 2026-11-16) already reads the GP "why" from the G2 decision; W-16 and CR-012 lacked that exception. Both now list what is never sent (draft, flag and audit data, G1 reasons, model reasoning that is not the final G2 decision's) and name W-17's final reason, for the live publication only, as the one reasoning the GP sees. `test_gp_why.py` added to CR-012's Evidence. #318 stands; no code change. See the `sad.md` Audit entry of 2026-12-11.
 
 ### H-117: security assessment of the MVP build (B10), after QA and `*verify-change` (operator decision, 2026-12-06)
 - From: @qa.eng (operator decision, 2026-12-06)   To: @security.eng   Date: 2026-12-06
