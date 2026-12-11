@@ -192,8 +192,9 @@ def test_only_due_dates_inside_the_horizon_are_kept():
     assert monthly[0].period == "2026-12" and monthly[-1].period == "2027-11"   # Dec 27 → 2028
 
 
-def test_the_why_line_names_each_kind_of_rule_in_plain_words(conn, settings):
-    why = {e["why"] for e in calendar_service.get_g3_view(
+def test_the_rule_line_names_each_kind_of_rule_in_plain_words(conn, settings):
+    # The rule line ends each entry's "why"; the reason before it is tested in test_gp_why.py.
+    why = {e["rule_line"] for e in calendar_service.get_g3_view(
         conn, runs.get_run(conn, flow.to_g3(conn, settings)))["entries"]}
     assert why == {
         "Monthly rule: due 10 calendar days after month end.",
