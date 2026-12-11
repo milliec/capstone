@@ -144,6 +144,17 @@ clash showed up as a request that could no longer merge, and the fix was to renu
 on every open branch right before committing, not when you start writing. It's like two designers
 both naming a new frame "v3" in shared files: whoever saves second has to rename.
 
+**A "never" with its exception kept somewhere else reads like a broken rule.** The architecture
+said the General Partner's calendar "never" receives reasoning data. A later change showed the reasoning
+the specialist had confirmed, and a reviewer reading that one line would have called it a breach. The
+code was right: another part of the document, written weeks earlier, already said the confirmed reason
+is shown. The rule and its exception just lived in different places, and the rule used a loose label
+("reasoning data") instead of listing what it meant. The fix was wording only: list exactly what is
+never shown (drafts, flags, unconfirmed model text, the specialist's private notes) and name the one
+exception in the same sentence. Lesson: when you write "never" or "always", put the exception right
+next to it, or the next reader will enforce the wrong rule. It's like a style guide saying "never use
+red" on one page and "red for errors" on another: the second designer to read it follows the first.
+
 ## 2. Designing AI agent systems
 
 **Why I build this by directing a team of agents.** Two reasons. First, I want first-hand experience
@@ -646,6 +657,13 @@ branch, check which worktree holds it (`git worktree list`) and whether it has u
 two people asked to edit the same paper page: one waits for the page to come back, or each works on a
 photocopy and the changes are combined afterwards.
 
+**A lesson in a notes file is not the same as a habit.** The note above about new worktrees was
+written on 6 December. On 11 December I made a worktree by hand again, forgot the same two links, and
+the commit was blocked the same way. The project already had a script that sets a worktree up
+correctly, so the lasting fix was to use the script, not to try harder to remember. Lesson: when the
+same slip happens twice, move the step into a tool or a checklist that runs it for you. It's like a
+design system: you don't ask people to remember the brand blue, you give them the colour token.
+
 ## 5. Domain: fund compliance calendars
 
 **Anchor + offset.** A deadline is stored as a rule ("year-end + 6 months"), not a date, so the same
@@ -802,3 +820,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-06 · added one note in theme 2 (a safe default has a cost someone else pays; a demo can hide how often a precaution fires; DL-63) and one in theme 4 (a new worktree lacks the ignored files the checks read; link them in, never skip the hook)
 - 2026-12-06 · added one note in theme 4 (a branch can be open in only one worktree; check `git worktree list` before agreeing to share one; wait for the merge or use your own branch), from recording DL-64
 - 2026-12-06 · added one note in theme 2 (a "is it in the source" test is weaker than "is it the right thing"; flag versus block), from H-115
+- 2026-12-11 · added one note in theme 1 (a "never" needs its exception beside it and a list, not a loose label), from H-122, and one in theme 4 (a slip that happens twice belongs in a script, not a reminder), from PR #322
