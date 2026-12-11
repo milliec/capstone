@@ -44,7 +44,18 @@ if [ -d "$main_dir/docs" ]; then
   done
 fi
 
+# The worktree's OWN .venv, and the git hooks switched on (H-129). Never link or share a .venv:
+# `make install` records the folder it ran in. Done here, not printed as a "next step", because a
+# step people must remember is a step they skip, and the commit hook rightly refuses to run without it.
 echo
-echo "Worktree ready: $dest   (branch: $branch, from $base)"
-echo "Next: cd \"$dest\" && make install     # its own .venv; never share one"
-echo "Then open your Claude Code session in that folder."
+echo "Installing this worktree's own .venv (make install)..."
+if ! make -C "$dest" install; then
+  echo
+  echo "STOPPED: make install failed in $dest (see the error above)."
+  echo "The worktree and branch exist. Fix the error, then run:  cd \"$dest\" && make install"
+  exit 1
+fi
+
+echo
+echo "Worktree ready: $dest   (branch: $branch, from $base; .venv installed, hooks on)"
+echo "Next: open your Claude Code session in that folder."

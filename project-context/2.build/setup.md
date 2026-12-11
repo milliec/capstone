@@ -425,8 +425,11 @@ The main folder (`capstone/`) is the operator's: no persona session runs in it.
 
 ```bash
 scripts/new-session.sh <persona> <new-branch>        # e.g. frontend.eng frontend/calendar-fix
-cd ../capstone-worktrees/<persona> && make install    # once per worktree
 ```
+
+The script also runs `make install` inside the new worktree, so it gets its own `.venv` and the git
+hooks are on before the first commit (H-129). If the install fails, the script stops and says so; fix
+the error, then run `cd ../capstone-worktrees/<persona> && make install` yourself.
 
 The script creates `../capstone-worktrees/<persona>` (outside the repo, so the real-name scan never
 reads a second copy) on a **new** branch cut from `main`. It refuses `main` as the branch and an
