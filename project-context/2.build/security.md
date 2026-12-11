@@ -23,8 +23,8 @@ QA's read of `backend/` still describes what I assessed.
   `chromadb` (4 distinct, no fixed version listed) and `filelock` (30, fixed in 4.3.0). Neither is imported by our code; the `chromadb` ones concern a Chroma
   **server** we never run, and the `filelock` one I read is local-only and low impact (SEC-013, SEC-014). Not a clean result, and not an urgent one.
   The Node side: 0 known vulnerabilities.
-- **Since then (2026-12-11):** the deploy work closed SEC-001, SEC-002 and SEC-013, mostly closed SEC-011 and partly closed SEC-003 and
-  SEC-008. SEC-010 and SEC-012 are still open. See "Status since this assessment" below.
+- **Since then (2026-12-11):** the deploy work closed SEC-001, SEC-002 and SEC-013 and mostly closed SEC-011; handoff H-120 (#323) then
+  closed SEC-003 and SEC-008. SEC-010 and SEC-012 are still open in this table. See "Status since this assessment" below.
 
 How I classify: **fix-now** = do before Deliver (small and mechanical, or a one-command operator action); **accepted gap** = a real
 limit that is safe for a local-only demo with mock data, stated so nobody mistakes it for a control (needs the operator's confirmation,
@@ -33,23 +33,23 @@ section 5); **future work** = needed before any hosted or shared use, or cheap h
 ## Status since this assessment (2026-12-11)
 
 The findings table in section 2 is the record of what was found on `c22e49d` and is left as written. This table says where each fix-now
-and future-work finding stands **now**. Each row was checked on `main` at `3f722f4` on 2026-12-11, not only read from `deploy.md`.
+and future-work finding stands **now**. Each row was checked on `main` at `3f722f4` on 2026-12-11, not only read from `deploy.md`; the SEC-003 and SEC-008 rows were rechecked at `140a0a3` (after #323).
 The accepted gaps (SEC-004, 005, 007, 009, 014) are unchanged; `deploy.md` ("Section 5 gaps") says how the hosted copy keeps each one safe.
 
 | ID | Now | Evidence on `main` | Still open |
 |----|-----|--------------------|------------|
 | SEC-001 | **Closed** (deploy PR #305) | `requirements.lock`: 150 packages, every one hash-pinned; CI installs it with `pip install --require-hashes`. The host installs `requirements-host.lock` (19 packages, no CrewAI). `pip-audit` re-run on both lock files on 2026-12-06 (`deploy.md` section 2): host lock clean; full lock only `chromadb` (SEC-014, accepted). This also does Open Question 1's "re-run once the lock exists" | nothing |
 | SEC-002 | **Closed** (#305) | `.gitignore` line 39: `project-context/2.build/logs/` | nothing |
-| SEC-003 | **Partly closed** | The operator did `chmod 600` on the only `.env` (2026-12-06, `deploy.md`) | `scripts/new-session.sh` still copies `.env` without setting its mode (`@devops.eng`) |
+| SEC-003 | **Closed** (#323, H-120) | The operator did `chmod 600` on the only `.env` (2026-12-06, `deploy.md`); `scripts/new-session.sh` line 37 runs `chmod 600` on each copy it makes. Checked 2026-12-11 (file modes only, no value read): the main `.env` is `rw-------`, no other worktree held a copy, and a new worktree's copy came out `rw-------` | nothing |
 | SEC-006 | **Open** (future work) | Unchanged. The hosted copy cannot hit it: no key and no CrewAI on the host | `@backend.eng` |
-| SEC-008 | **Partly closed** (#305) | CI installs from the hash-pinned lock | Actions still pinned by tag (`checkout@v4`, `setup-python@v5`), not by commit hash (`@devops.eng`) |
+| SEC-008 | **Closed** (#305, then #323, H-120) | CI installs from the hash-pinned lock; both jobs pin `actions/checkout@11d5960…` (v4.4.0) and `actions/setup-python@a26af69…` (v5.6.0) by commit hash, the commits the `v4` / `v5` tags pointed to | nothing. Moving to a newer major version is a separate change, not a gap |
 | SEC-010 | **Open** | No test found today for the CR-015 display check or the CR-006 before-and-after check | `@qa.eng` |
 | SEC-011 | **Mostly closed** (#305) | `backend/web/security_headers.py` sends `Content-Security-Policy` (`script-src 'none'`), `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy`; `/openapi.json` is served to signed-in visitors only (`backend/main.py`) | No app-level length limit on reason fields (`@backend.eng`; low, the form parser already refuses very large values) |
 | SEC-012 | **Open** | `qa.md` still says "One `except Exception`"; there are three in `backend/` | `@qa.eng` (wording only) |
 | SEC-013 | **Closed** (#305) | `filelock==4.3.3` in `requirements.lock`, pinned by `requirements-overrides.txt`; `pip-audit` no longer lists it | nothing |
 
-**Count now:** of the six fix-now findings, 3 closed, 1 partly closed (SEC-003), 2 open (SEC-010, SEC-012). Of the three future-work findings, SEC-011 is
-mostly closed, SEC-008 partly closed, SEC-006 open.
+**Count now:** of the six fix-now findings, 4 closed, 2 open (SEC-010, SEC-012). Of the three future-work findings, SEC-008 is closed, SEC-011
+mostly closed, SEC-006 open.
 
 ## 1. Control Register verification
 
@@ -198,7 +198,7 @@ static files do not serve `../` paths; CrewAI's telemetry, tracing and version c
 1. **Closed 2026-12-06.** The operator ran `pip-audit`; see SEC-013 and SEC-014. Still to do: re-run it once the lock file exists (SEC-001), so it describes what CI installs. **Done 2026-12-06** by `@devops.eng` on both lock files (`deploy.md` section 2).
 2. **Closed 2026-12-06.** The operator confirms a monthly limit is set at the model provider and that it is a **hard stop**, so it bounds the money even if a call-cap file is deleted (SEC-007).
 3. **Three facts only you can read from `.env` and your shell** (I did not look): is `SESSION_SECRET` a real random value rather than empty or the placeholder (SEC-004);
-   is `OPENAI_BASE_URL` unset in the shell you run real mode from (SEC-006); and which worktree folders hold a copy of `.env` that should be tightened or deleted (SEC-003).
+   is `OPENAI_BASE_URL` unset in the shell you run real mode from (SEC-006); and which worktree folders hold a copy of `.env` that should be tightened or deleted (SEC-003). **The SEC-003 part is answered 2026-12-11:** no other worktree held a copy, and the script now locks each new one (file modes checked only).
 4. **Closed 2026-12-06.** The operator confirms SEC-004, SEC-005, SEC-007 and SEC-009 (conditions in section 5). SEC-014 is closed by Question 8. `@devops.eng` can proceed once the six fix-now items are scheduled.
 5. **Closed 2026-12-06.** The evaluation trace export is never committed (operator); `@devops.eng` adds it to `.gitignore` in the deploy PR (SEC-002).
 6. **Closed 2026-12-06.** `@system.arch` recorded **DL-66** (merged as #302): the CSRF token (CR-031) is required before any hosted use with real mode, a model key or real data; a stand-in-only deploy with mock data and no key may run with SEC-005 accepted (section 5).
@@ -215,3 +215,4 @@ static files do not serve `../` paths; CrewAI's telemetry, tracing and version c
   operator to close, because this task allowed only this one document to change.
 - 2026-12-06 · persona `security-eng` (at the operator's instruction) · action `document-security` · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · docs only, this file only. Recorded the operator's decisions on #301: (1) SEC-014 accepted as a gap, trigger "we enable CrewAI memory or run Chroma" (new Open Question 8, closed); (2) the hard-stop spend limit was already recorded (Open Question 2); the amount stays out of the repo; (3) SEC-005 now cites DL-66 (#302) and Open Question 6 is closed; point 4, the host checks (headers, public `/openapi.json`, bind address), is for `@devops.eng`'s deploy PR and is only noted in section 5. No code, config, dependency or test changed; no model call. Not changed: the finding counts in the summary (SEC-014 was already counted as an accepted gap). No `--no-verify`.
 - 2026-12-11 · persona `security-eng` (at the operator's instruction) · action `document-security` · `AAMAD_TARGET_RUNTIME=crewai` · docs only. Added "Status since this assessment": each fix-now and future-work finding checked on `main` at `3f722f4` (lock files, CI install line, `.gitignore`, `security_headers.py`, `/openapi.json` route, `filelock` version, `new-session.sh`, `qa.md`, `tests/`), not only read from `deploy.md`. Section 2's findings table left as the record of `c22e49d`. Open Question 1's re-run marked done. No code, config, dependency or test changed; no model call; `.env` not read. No `--no-verify`.
+- 2026-12-11 · persona `security-eng` (at the operator's instruction) · action `document-security` · `AAMAD_TARGET_RUNTIME=crewai` · docs only, this file only. Marked SEC-003 and SEC-008 **Closed** after H-120 (#323): checked on `main` at `140a0a3` (`scripts/new-session.sh` line 37, the four `uses:` lines in `.github/workflows/ci.yml`), and the modes of the main `.env` and the worktree copies (modes only; no `.env` value read or printed). Summary line, Status table, count and Open Question 3 updated; section 2's findings table left as the record of `c22e49d`. Not rechecked here: SEC-010 (`@qa.eng`'s #326, H-118, merged since); its row still says "Open". No code, config, dependency or test changed; no model call. No `--no-verify`.
