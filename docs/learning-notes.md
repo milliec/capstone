@@ -337,6 +337,14 @@ the applicability sentence is the group covered, not the filer, and is refused. 
 saw, not just the rule you wrote down (H-115). And a check that flags a row (shows it, keeps it, lets
 the specialist decide) is not the same as one that blocks it; say which one you built and why.
 
+**A safety setting that can never trigger still has a cost, so check that it can trigger.** The design
+set the agent framework's rate limit ("at most 30 requests a minute") as a ceiling against bursts. But
+the limit counts per crew, each crew sends one request, and our calls run one after another, so the
+count can never get past 1. It limited nothing, and behind the scenes each request left two or three
+small timers running for good (H-128). When you add a guard, ask two questions: what does it count
+across (one call, one run, the whole app?), and can that count ever reach the limit? If the answer is
+no, it is decoration with a running cost, and removing it is a design decision, not a tidy-up (H-131).
+
 ## 3. Testing and evaluation
 
 **An answer key is how you prove the agents work.** QA runs the agents on the mock sources and compares
@@ -532,6 +540,16 @@ saved time: run the suite without my change (it passed, but was already near the
 what is left over instead of guessing. My first guess at a fix did not reduce the count, which is why
 it went to its own handoff rather than into the feature. It's like a kitchen where each cook leaves
 one pan on the hob: nobody notices until the day there is no free ring for the next dish (H-126, H-128).
+
+**When a fix only halves a leak, divide the numbers before trying another fix.** Finding the cause of
+the build-up above took a small counting add-on that recorded each timer as it was made, where in the
+code it came from, and whether it was ever stopped. The first fix stopped every timer our code could
+reach, and the leak only halved. Dividing the totals explained why: 1,110 made for 370 runs is exactly
+three per run, while our code could see only two of them. The framework was quietly replacing its own
+timer twice during each run, and the middle one had nothing pointing to it, so no clean-up of ours
+could ever reach it. Without the count I would have kept trying stronger versions of the same fix. It's
+like a bath that still overflows after you turn off the taps you can see: before buying a bigger plug,
+count the taps, because there may be one behind the panel (H-128, H-131).
 
 **Once a check blocks merges, a flaky test stops being a nuisance and becomes a locked door.**
 The same day I turned on branch protection, a docs-only pull request was refused because one Tier 1
@@ -887,3 +905,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-11 · added one note in theme 3 (once a check blocks merges, a flaky test becomes a locked door; check `main` and a local run before re-running; a spy should watch one door), from turning on branch protection and H-130
 - 2026-12-11 · added one note in theme 1 (closing an item in its home file leaves every copy open; check whether the owner is already on it before a handoff) and one in theme 4 (a clean-up error can mean "already done"; check the end state), from #340
 - 2026-12-11 · added a follow-up to the "lesson is not a habit" note in theme 4 (third hand-made worktree; the hook's BLOCKED message should name the script) and a short note in theme 4 (a note to another owner in your own log is not a handoff; adds to the theme 1 note from #340), from PR #339
+- 2026-12-11 · added one note in theme 3 (when a fix only halves a leak, divide the numbers; three timers per run, one out of reach) and one in theme 2 (a safety setting that can never trigger still has a cost; check what it counts across), from H-128 and H-131
