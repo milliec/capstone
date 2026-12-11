@@ -209,7 +209,18 @@ def test_the_stage_timer_is_still_cancelled_after_an_error(conn, settings, monke
         def cancel(self):
             self.cancelled = True
 
-    monkeypatch.setattr(stages.threading, "Timer", RecordingTimer)
+    # `stages.threading` is the shared `threading` module, so replacing its Timer catches every timer made
+    # anywhere in the process during this test (for example a CrewAI rate-limit timer left over from an
+    # earlier test re-arming itself, H-128). Record only the stage's own time-limit timer; any other timer
+    # is a real one, so other code runs as normal and is not counted (H-130).
+    real_timer = stages.threading.Timer
+
+    def timer_for(interval, function, args=None, kwargs=None):
+        if function is not stages._on_stage_time_limit:
+            return real_timer(interval, function, args=args, kwargs=kwargs)
+        return RecordingTimer(interval, function, args=args or ())
+
+    monkeypatch.setattr(stages.threading, "Timer", timer_for)
     monkeypatch.setattr(agents, "extract_rows", _boom)
     _start(conn, settings)
     assert len(made) == 1 and made[0].cancelled is True

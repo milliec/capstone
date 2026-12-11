@@ -34,13 +34,6 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
-### H-130: Flaky Tier 1 test: `test_the_stage_timer_is_still_cancelled_after_an_error` sometimes counts a second timer
-- From: @qa.eng (found while merging #337, operator's request)   To: @qa.eng   Date: 2026-12-11
-- Touches: `tests/tier1/test_unexpected_error.py` (line 215, the `RecordingTimer` test); related H-128
-- Ask: Make the test count only the stage's own timer. It replaces `stages.threading.Timer`, which is the shared `threading.Timer` for the whole process, so any other timer made during the test is recorded too, and `assert len(made) == 1` sees 2. Likely source: a CrewAI rate-limit timer left over from an earlier test (H-128) re-arming itself during this one. Possible fixes: record only timers whose function is `stages._on_stage_time_limit`, or have `stages.py` create its timer through a name the test can replace on its own. Tests only; if `stages.py` must change, that goes to `@backend.eng`.
-- Why: it failed with `assert (2 == 1)` on CI twice on 2026-12-11 (`main` at `c055f53`, and #337), and passed on re-run and 6 of 6 times locally. With branch protection on, each flake now blocks a merge until someone re-runs the job.
-- Outcome: (the owner fills this in)
-
 ### H-128: The test suite leaks CrewAI rate-limit timer threads and is near the per-process thread limit
 - From: @backend.eng (found while building H-126, operator decision 2026-12-11)   To: @backend.eng   Date: 2026-12-11
 - Touches: `backend/runtime/crews.py` (`build_crew`, `max_rpm=MAX_RPM`; `run_step`); CrewAI 1.15.35 `utilities/rpm_controller.py`; the real-mode tests against the fake (`tests/tier2/test_evaluation_*`, `tests/tier1/test_evaluation_hand_decision.py`); SAD §2 `max_rpm` 30 (DL-56)
@@ -68,13 +61,6 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 - Ask: Give G3's "Why (the General Partner sees this)" column a sensible minimum width (stylesheet only). Ideally on #318's branch before its snapshots are recorded, so they are recorded once. Check the GP List view at 360 px too.
 - Why: #318 puts the reason in that column; at 1280 px a two-sentence reason runs to about 15 lines.
 - Outcome: **Done** 2026-12-11, `@frontend.eng`, on #318 (`ded7b71`). The G3 calendar table has the class `cal-publish`: it stacks up to 1439px, as `stack-sm` tables do below 960px, and from 1440px it is a six-column table with Why at least 260px wide. Six columns did not fit at 1280px even with a wider Why (Marks was squeezed instead), and between 960px and 1280px the card scrolled sideways and hid Why. Measured in a browser at 1024, 1280, 1440 and 1600px: the table fits its card; the GP calendar has no table wider than its card at 360 to 1440px. Snapshots re-recorded with the operator's approval.
-
-### H-119: qa.md: the "except Exception" count (SEC-012) and the `host-build` CI job
-- From: @security.eng and @devops.eng (2026-12-11), raised at the operator's request   To: @qa.eng   Date: 2026-12-11
-- Touches: `2.build/qa.md` (verification section); `2.build/security.md` SEC-012; `3.deliver/deploy.md` section 2 (`host-build`)
-- Ask: (1) SEC-012: qa.md says "One `except Exception`"; there are three (`backend/runtime/crews.py`, `backend/runtime/stages.py`, `backend/evaluation/scripted_gates.py`), all failing closed. Correct the sentence. (2) Record the `host-build` CI job (added in #305) in qa.md's view of CI, and say whether it should block a merge as `checks` does.
-- Why: wording only for (1); for (2), `deploy.md`'s Audit asks for this handoff and it was never raised.
-- Outcome: **Part (1) done**, 2026-12-11, `@qa.eng` (operator's request, branch `qa-eng/h119-sec012-wording`). The sentence in `2.build/qa.md` (the H-091 to H-094 verification table, Security row) now says that diff adds one `except Exception` (`stages.py`, E-11) and that the repo has three, all failing closed, with a dated correction note. Wording only; no code changed. **For the file owner (not edited here):** SEC-012 can be closed in `2.build/security.md` (`@security.eng`); its line for `scripted_gates.py` says `:165`, the line is now `:171`. **Part (2) done**, 2026-12-11, `@qa.eng` (branch `qa-eng/h119-host-build`): `2.build/qa.md` has a new subsection, "CI on every pull request (H-119)", listing both jobs. QA's view: `host-build` should block a merge exactly as `checks` does (it is the only check of the host lock, and Render deploys `main` only when every check passes). **Found:** `main` had no branch protection or ruleset, so neither job was enforced by GitHub. **Since 2026-12-11** the operator has turned branch protection on: both checks required, pull request required, no owner bypass (recorded in `qa.md`).
 
 ### H-118: SEC-010, two tests the SAD names that do not exist yet
 - From: @security.eng (status update, 2026-12-11), raised at the operator's request   To: @qa.eng   Date: 2026-12-11
@@ -172,6 +158,20 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
      One entry per difference row. Nothing in docs/prototype overrides sad.md until the owner decides. -->
 
 ## Done
+
+### H-130: Flaky Tier 1 test: `test_the_stage_timer_is_still_cancelled_after_an_error` sometimes counts a second timer
+- From: @qa.eng (found while merging #337, operator's request)   To: @qa.eng   Date: 2026-12-11
+- Touches: `tests/tier1/test_unexpected_error.py` (line 215, the `RecordingTimer` test); related H-128
+- Ask: Make the test count only the stage's own timer. It replaces `stages.threading.Timer`, which is the shared `threading.Timer` for the whole process, so any other timer made during the test is recorded too, and `assert len(made) == 1` sees 2. Likely source: a CrewAI rate-limit timer left over from an earlier test (H-128) re-arming itself during this one. Possible fixes: record only timers whose function is `stages._on_stage_time_limit`, or have `stages.py` create its timer through a name the test can replace on its own. Tests only; if `stages.py` must change, that goes to `@backend.eng`.
+- Why: it failed with `assert (2 == 1)` on CI twice on 2026-12-11 (`main` at `c055f53`, and #337), and passed on re-run and 6 of 6 times locally. With branch protection on, each flake now blocks a merge until someone re-runs the job.
+- Outcome: **Done.** 2026-12-11, `@qa.eng` (operator's request, branch `qa-eng/h130-stage-timer-test`). Tests only; no app code changed. The test now replaces `threading.Timer` with a small function that records only timers whose function is `stages._on_stage_time_limit`; any other timer is a real `threading.Timer`, so other code runs as normal and is not counted. **Cause shown, not guessed:** with the old test, one unrelated timer made during the stage gave exactly CI's `assert (2 == 1)`; with the new test the same stray timer passes. **Still catches its own fault:** with `timer.cancel()` removed from `stages.py` the test fails (`cancelled` False); file restored. `ruff` clean. Full suite locally: 1214 passed, 1 failed, and unchanged `main` gives the same single failure (`tests/tier2/test_trace_export.py`, "can't start new thread", the H-128 leak; Tier 2, not blocking). H-128 stays open: this fix stops the flake, not the leak.
+
+### H-119: qa.md: the "except Exception" count (SEC-012) and the `host-build` CI job
+- From: @security.eng and @devops.eng (2026-12-11), raised at the operator's request   To: @qa.eng   Date: 2026-12-11
+- Touches: `2.build/qa.md` (verification section); `2.build/security.md` SEC-012; `3.deliver/deploy.md` section 2 (`host-build`)
+- Ask: (1) SEC-012: qa.md says "One `except Exception`"; there are three (`backend/runtime/crews.py`, `backend/runtime/stages.py`, `backend/evaluation/scripted_gates.py`), all failing closed. Correct the sentence. (2) Record the `host-build` CI job (added in #305) in qa.md's view of CI, and say whether it should block a merge as `checks` does.
+- Why: wording only for (1); for (2), `deploy.md`'s Audit asks for this handoff and it was never raised.
+- Outcome: **Part (1) done**, 2026-12-11, `@qa.eng` (operator's request, branch `qa-eng/h119-sec012-wording`). The sentence in `2.build/qa.md` (the H-091 to H-094 verification table, Security row) now says that diff adds one `except Exception` (`stages.py`, E-11) and that the repo has three, all failing closed, with a dated correction note. Wording only; no code changed. **For the file owner (not edited here):** SEC-012 can be closed in `2.build/security.md` (`@security.eng`); its line for `scripted_gates.py` says `:165`, the line is now `:171`. **Part (2) done**, 2026-12-11, `@qa.eng` (branch `qa-eng/h119-host-build`): `2.build/qa.md` has a new subsection, "CI on every pull request (H-119)", listing both jobs. QA's view: `host-build` should block a merge exactly as `checks` does (it is the only check of the host lock, and Render deploys `main` only when every check passes). **Found:** `main` had no branch protection or ruleset, so neither job was enforced by GitHub. **Since 2026-12-11** the operator has turned branch protection on: both checks required, pull request required, no owner bypass (recorded in `qa.md`).
 
 ### H-129: `new-session.sh` should run `make install` itself, so a new worktree can commit
 - From: @backend.eng (H-126 and the learning-note PRs, 2026-12-11), raised at the operator's request   To: @devops.eng   Date: 2026-12-11
