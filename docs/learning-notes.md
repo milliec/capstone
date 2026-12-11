@@ -155,6 +155,17 @@ exception in the same sentence. Lesson: when you write "never" or "always", put 
 next to it, or the next reader will enforce the wrong rule. It's like a style guide saying "never use
 red" on one page and "red for errors" on another: the second designer to read it follows the first.
 
+**Closing an item in its home file leaves it open everywhere else, and its owner may already be on
+it.** The security file marked SEC-010 and SEC-012 closed, but the deploy runbook and the
+architecture document still listed them as open, in three wordings between them. The architecture
+persona could fix its own file, not the runbook, so the plan was a handoff to the devops persona.
+Before writing it, a look at the other working copies (`git worktree list`, then `git status` in
+each) showed a devops session already had the runbook fix in progress, unsaved. A handoff would have
+asked for work already being done. Two lessons. When a status changes in the file that owns it, search
+the other files for the same ID (here `grep SEC-010`), because each copy is out of date until someone
+edits it. And before asking another persona for a change, check whether they are already making it.
+It's like asking a colleague to update a screen they have open on their desk right now (#340).
+
 ## 2. Designing AI agent systems
 
 **Why I build this by directing a team of agents.** Two reasons. First, I want first-hand experience
@@ -692,12 +703,11 @@ to make the hook's "BLOCKED" message name the script, so the one moment someone 
 moment they are told the right way. It's like a token that exists but isn't in the component library's
 picker: people grab the hex code anyway.
 
-**A note to another owner in your own log is not a handoff.** The security owner closed two findings
-and, in security.md's own log, wrote that deploy.md "can now name the two tests". The deploy owner
-never reads that log, so deploy.md kept saying "not closed" until the operator spotted it. When you
-change something that another person's document depends on, tell them where they look (here, the
-handoffs file), not only in your own record. It's like leaving a design change in your own Figma
-comments and expecting the engineer to find it.
+**A note to another owner in your own log is not a handoff.** This adds to the theme 1 note on closing
+an item in its home file. The security owner did tell the deploy owner, but only in security.md's own
+log, which the deploy owner never reads. Put the message where its reader looks (here, the handoffs
+file). It's like leaving a design change in your own Figma comments and expecting the engineer to
+find it.
 
 **Name outside tools by a fixed fingerprint, not a movable label.** The automatic checks borrow two
 ready-made tools from GitHub, named by a tag like `v4`. A tag is a label the tool's authors can move to
@@ -706,6 +716,14 @@ is a fingerprint of one exact version and can never move. I pinned both tools to
 pointed to that day, so nothing changed in behaviour, only in what can change later. Keep the version
 as a comment next to the hash, so people can still read it. It's like specifying a paint by its exact
 colour code rather than "the brand's current blue".
+
+**Some errors only mean "already done": check before you worry.** After merging #340, deleting the
+branch on GitHub printed "failed to push some refs". It looked like a failure, but GitHub had already
+deleted the branch itself when the pull request merged, so there was nothing left to delete. One check
+settled it: `git ls-remote --heads origin <branch>` printed nothing, which means the branch is gone.
+Lesson: when a clean-up step errors, check the end state you wanted before trying again or forcing it.
+It's like a "file not found" when you go to delete a file a colleague already deleted: the folder is
+already how you wanted it.
 
 ## 5. Domain: fund compliance calendars
 
@@ -867,4 +885,5 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-11 · added one note in theme 4 (pin outside tools by commit hash, not by tag; keep the version as a comment), from H-120
 - 2026-12-11 · added one note in theme 3 (a test that fails only in the full run points to build-up across tests; count what is left over), from H-126 and H-128
 - 2026-12-11 · added one note in theme 3 (once a check blocks merges, a flaky test becomes a locked door; check `main` and a local run before re-running; a spy should watch one door), from turning on branch protection and H-130
-- 2026-12-11 · added a follow-up to the "lesson is not a habit" note in theme 4 (third hand-made worktree; the hook's BLOCKED message should name the script) and one note in theme 4 (a note to another owner in your own log is not a handoff), from PR #339
+- 2026-12-11 · added one note in theme 1 (closing an item in its home file leaves every copy open; check whether the owner is already on it before a handoff) and one in theme 4 (a clean-up error can mean "already done"; check the end state), from #340
+- 2026-12-11 · added a follow-up to the "lesson is not a habit" note in theme 4 (third hand-made worktree; the hook's BLOCKED message should name the script) and a short note in theme 4 (a note to another owner in your own log is not a handoff; adds to the theme 1 note from #340), from PR #339
