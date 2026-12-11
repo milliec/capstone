@@ -155,6 +155,17 @@ exception in the same sentence. Lesson: when you write "never" or "always", put 
 next to it, or the next reader will enforce the wrong rule. It's like a style guide saying "never use
 red" on one page and "red for errors" on another: the second designer to read it follows the first.
 
+**Closing an item in its home file leaves it open everywhere else, and its owner may already be on
+it.** The security file marked SEC-010 and SEC-012 closed, but the deploy runbook and the
+architecture document still listed them as open, in three wordings between them. The architecture
+persona could fix its own file, not the runbook, so the plan was a handoff to the devops persona.
+Before writing it, a look at the other working copies (`git worktree list`, then `git status` in
+each) showed a devops session already had the runbook fix in progress, unsaved. A handoff would have
+asked for work already being done. Two lessons. When a status changes in the file that owns it, search
+the other files for the same ID (here `grep SEC-010`), because each copy is out of date until someone
+edits it. And before asking another persona for a change, check whether they are already making it.
+It's like asking a colleague to update a screen they have open on their desk right now (#340).
+
 ## 2. Designing AI agent systems
 
 **Why I build this by directing a team of agents.** Two reasons. First, I want first-hand experience
@@ -693,6 +704,14 @@ pointed to that day, so nothing changed in behaviour, only in what can change la
 as a comment next to the hash, so people can still read it. It's like specifying a paint by its exact
 colour code rather than "the brand's current blue".
 
+**Some errors only mean "already done": check before you worry.** After merging #340, deleting the
+branch on GitHub printed "failed to push some refs". It looked like a failure, but GitHub had already
+deleted the branch itself when the pull request merged, so there was nothing left to delete. One check
+settled it: `git ls-remote --heads origin <branch>` printed nothing, which means the branch is gone.
+Lesson: when a clean-up step errors, check the end state you wanted before trying again or forcing it.
+It's like a "file not found" when you go to delete a file a colleague already deleted: the folder is
+already how you wanted it.
+
 ## 5. Domain: fund compliance calendars
 
 **Anchor + offset.** A deadline is stored as a rule ("year-end + 6 months"), not a date, so the same
@@ -853,3 +872,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-11 · added one note in theme 4 (pin outside tools by commit hash, not by tag; keep the version as a comment), from H-120
 - 2026-12-11 · added one note in theme 3 (a test that fails only in the full run points to build-up across tests; count what is left over), from H-126 and H-128
 - 2026-12-11 · added one note in theme 3 (once a check blocks merges, a flaky test becomes a locked door; check `main` and a local run before re-running; a spy should watch one door), from turning on branch protection and H-130
+- 2026-12-11 · added one note in theme 1 (closing an item in its home file leaves every copy open; check whether the owner is already on it before a handoff) and one in theme 4 (a clean-up error can mean "already done"; check the end state), from #340
