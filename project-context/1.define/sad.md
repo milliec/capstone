@@ -735,9 +735,11 @@ deviations D1 to D6. Four notes on that:
   built and re-checked, so EC-018 is met for the stand-in path and **not yet for a real-mode demo**.
 - **CR-032** (Retry) is **missing**: a stub that changes nothing, accepted as SEC-009. **CR-031** stays
   parked (F-18) and was not assessed.
-- **Evidence is thin on two rows.** The named test for CR-006 (AM T-08, the before-and-after check) and
-  the named display test for CR-015 were not found by name (SEC-010). The behaviour is right in
-  `security.md`'s own probes, but the evidence the register promises is not all there.
+- **Evidence was thin on two rows; closed since.** At the assessment, the named test for CR-006 (AM
+  T-08, the before-and-after check) and the named display test for CR-015 were not found by name
+  (SEC-010). **Since 2026-12-11 both exist as Tier 1 tests** (#326, H-118):
+  `tests/tier1/test_verifier_changes_no_row.py` and `tests/tier1/test_model_output_shown_as_text.py`.
+  `security.md` rechecked them and marked SEC-010 closed.
 
 On the hosted copy, **CR-002, CR-021 and CR-030 gain three extra layers** (no key, the start-up guard,
 no CrewAI; §5). No other row changes.
@@ -2305,9 +2307,11 @@ SEC-001), 10 Low and 3 Info. Every Control Register row was found present except
 "Control Register at the end of Build" below. **Closed since by the deploy PR (`deploy.md`):**
 SEC-001 (lock files), SEC-002 (export folder ignored), SEC-011 (headers, `/openapi.json`) and SEC-013
 (`filelock`); **SEC-003** (the `.env` file mode: the operator did `chmod 600` on the only `.env` on
-2026-12-06, recorded in `deploy.md`); SEC-008 is partly closed. **Not recorded as closed in any merged
-file:** SEC-006 (the request guard does not check the host), SEC-010 (two named tests not found) and
-SEC-012 (a wording slip in `qa.md`).
+2026-12-06, recorded in `deploy.md`). **Closed since by other owners (2026-12-11, recorded in
+`security.md`):** SEC-003 and SEC-008 (#323, H-120: each new `.env` copy set to mode 600; CI actions
+pinned by commit hash), SEC-010 (#326, H-118: the two named Tier 1 tests) and SEC-012 (#334, H-119: the
+`qa.md` wording). All six fix-now findings are closed. **Still open:** SEC-006 (the request guard does
+not check the host; future work, `@backend.eng`).
 
 **Accepted gaps.** Five findings are accepted by the operator as limits, not controls
 (`security.md` §5; the first four confirmed on 2026-12-06 for local, single-user use with mock data,
@@ -2323,8 +2327,8 @@ The last column is the hosted copy's position, from the runbook (`deploy.md`).
 | **SEC-014** | `chromadb` 1.5.9, pulled in by CrewAI, has 4 advisories (PYSEC-2026-311, 3813, 3814, 3815) with **no fixed version**. They concern a Chroma **server** that we never start; CrewAI memory is off and no `backend/` code imports it. Only the titles were read, not the advisory bodies | Not reachable as built | **We enable CrewAI memory or run Chroma**; a fixed release also ends it | **Stronger:** `chromadb` is not installed on the host at all |
 
 **Findings that are not accepted gaps and are still open:** SEC-006 (a stray `OPENAI_BASE_URL` would
-send a real key to another host; only a local real run is exposed), SEC-010 and SEC-012
-(above). SEC-003 is closed (`deploy.md`). The code-quality misses of the evaluation (EC-001, EC-002, EC-004) are **quality findings,
+send a real key to another host; only a local real run is exposed). SEC-003, SEC-008, SEC-010 and
+SEC-012 are closed (above; `security.md`). The code-quality misses of the evaluation (EC-001, EC-002, EC-004) are **quality findings,
 not security findings** (DL-34).
 
 **Compliance.** The output is an interpretation approved by a specialist, **not legal advice** (SD
@@ -3769,3 +3773,4 @@ dropped visual pass becomes post-course work (F-17), the link may stay unshared 
 - 2026-12-06 · persona `system-arch` (at the operator's instruction; after #309) · action `update` · **Pointed the "not yet recorded" lines at `deploy.md`.** Docs only; `AAMAD_TARGET_RUNTIME=crewai`, `AGENTS_MODE=stand_in`; no code, no test, no prompt, no eval change, no database opened, no model call, no paid call. Changed in `sad.md`: **§5** (the click-through of the live copy, the live font download and the card confirmation are now recorded as done by the operator, with `deploy.md` as the source; the only item left is behaviour under many simultaneous visitors); the list of items "not yet recorded" at the end of Build (the click-through removed); and **SEC-003** (now closed, per `deploy.md`) in the security summary, the open-findings sentence and the CR-021 note. **Not changed:** the design, the Control Register, the decision log, the build card, any DL. **No decision-log entry, and not routed through review**: an accepted gap at the operator's instruction. No `--no-verify`.
 - 2026-12-11 · persona `system-arch` (at the operator's instruction; H-122 from `@backend.eng`, #318) · action `update` · **Reconciled W-16 and CR-012 with W-17: the GP view shows one kind of reasoning, the final G2 reason per published entry.** Docs only; `AAMAD_TARGET_RUNTIME=crewai`, `AGENTS_MODE=stand_in`; no code, no test, no prompt, no eval change, no database opened, no model call. Read first (read-only): `backend/services/calendar.py` (`_final_reasons`, `_entries`) and `tests/tier1/test_gp_why.py` on `main` after #318. **Finding:** the SAD contradicted itself, not #318. The §4 note "The GP 'why' text (W-17) is read from the G2 decision" (DL-50, 2026-11-16) already sends the final reason to the GP view; W-16 and CR-012 said "reasoning data" was never sent or read, without that exception. #318 matches W-17 and the §4 note, so it stands. Changed in `sad.md`: W-16 (what is never sent is now listed: draft, flag and audit data, G1 reasons, model reasoning that is not the final G2 decision's) and CR-012 (the same list, the W-17 exception, live publication only, written once; `test_gp_why.py` added to Evidence). Not changed: W-17, DL-27, DL-60, the CR-012 fail direction, the "being prepared" message, the Netlify snapshot page (frozen; not a DL change).
 - 2026-12-11 · persona `system-arch` (at the operator's instruction; H-124 from `@ux.designer`, CR-019 copy review H-123) · action `update` · **Recorded DL-67: a failed H-115 role check at G1 asks for "who files" as a silent source does; a fact ID in the judge's reasoning is an accepted known limit.** Docs only; `AAMAD_TARGET_RUNTIME=crewai`, `AGENTS_MODE=stand_in`; no code, no test, no prompt, no eval change, no database opened, no model call. Read first (read-only): `backend/domain/copy_check.py`, `backend/services/decisions.py` (`_code_flags`, `get_g1_view`, `decide_row`, `decide_verdict`), `backend/services/calendar.py` (`_final_reasons`, `_entries`), `backend/evaluation/scripted_gates.py` and `grade.py`. **Operator's choices:** C-1, option 1 of 3 (must pick "who files"; not "block approval", not "accept for the demo"); C-4, accept as a known limit (not "confirm can reword", not a judge card change). My first C-4 option ("override at G2") was wrong, because an overrule must flip the verdict; it was withdrawn and the question asked again. **Found and corrected:** the guardrail table said a code-check flag needs no written reason; since `d8ee686` and `07c2aaa` it does. Changed in `sad.md`: the DL-67 row, W-16, CR-007 (control and T-WHO-3), the CR-019 assessment (copy review now recorded), the guardrail-table H-115 row and the paragraph under the table, two prompt-only rows, the role-field Known limitation and a new fact-ID row, demo step 4, and the SOQ-29 test list. Not changed: DL-39's list, DL-41 and EC-R11 (grading reads the extractor's own field), W-17, CR-012, the Build card and Never row, the Netlify snapshot page (frozen). Handoffs: H-124 to Done; H-126 to `@backend.eng` (build and T-WHO-3).
+- 2026-12-11 · persona `system-arch` (at the operator's instruction) · action `update` · **Brought the security status in line with `security.md`.** SEC-008 (#323, H-120), SEC-010 (#326, H-118) and SEC-012 (#334, H-119) now shown as closed in the Control Register note ("Evidence was thin on two rows"), the B10 result paragraph and the "still open" line; SEC-006 is the only finding still open. Section 2's numbers and the accepted-gap table unchanged. `deploy.md` line 25 has the same stale status; not edited here (`@devops.eng`'s file), and a `@devops.eng` session already has the fix in progress, so no handoff was written. Docs only; `AAMAD_TARGET_RUNTIME=crewai`, `AGENTS_MODE=stand_in`; no code, no test, no database opened, no model call.
