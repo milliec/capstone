@@ -17,6 +17,22 @@ WHY_KIND = {"monthly": "Monthly", "quarterly": "Quarterly", "annually": "Annual"
             "on occurrence": "Event-triggered"}
 
 
+def _final_reasons(conn: sqlite3.Connection, run_id: str) -> dict[str, str]:
+    """The GP-facing reason per rule, from whoever made the final G2 decision (SAD W-17).
+
+    Confirm: the judge's reasoning, as confirmed. Overrule or decide ("can't tell"): the
+    specialist's written reason (the G2 page tells them the General Partner reads it). A rule left
+    off the calendar has no entry, so its reason is never asked for. G1 reasons are never used here.
+    """
+    rows = conn.execute(
+        """SELECT v.row_id, v.reasoning, d.decision, d.reason
+           FROM verdicts v JOIN rows r ON r.row_id = v.row_id
+           JOIN verdict_decisions d ON d.verdict_id = v.verdict_id
+           WHERE r.run_id = ?""", (run_id,))
+    return {r["row_id"]: (r["reasoning"] if r["decision"] == "confirm" else r["reason"])
+            for r in rows}
+
+
 def _entries(conn: sqlite3.Connection, run: dict) -> list[dict]:
     """The run's calendar entries, read from what stage C stored, with the fields the pages read
     (H-036 V-10, V-11). The dates are the date engine's (B4).
@@ -25,6 +41,7 @@ def _entries(conn: sqlite3.Connection, run: dict) -> list[dict]:
     page prints these words as sent and works nothing out.
     """
     g1 = {r["row_id"]: r for r in decisions.get_g1_view(conn, run)["rows"]}
+    reasons = _final_reasons(conn, run["run_id"])
     stored = conn.execute(
         """SELECT e.* FROM calendar_entries e JOIN calendar_versions c
            ON c.calendar_id = e.calendar_id WHERE c.run_id = ? ORDER BY e.due_date, e.rowid""",
@@ -34,6 +51,12 @@ def _entries(conn: sqlite3.Connection, run: dict) -> list[dict]:
         row = g1[e["row_id"]]
         chosen = row["decided"]["who_files"] if row["decided"] else None
         moved = bool(e["moved"])
+        # The rule line says when it falls due; the reason (W-17) says why it is on the calendar.
+        rule_line = (f"{WHY_KIND.get(row['frequency'], row['frequency'].capitalize())} rule: "
+                     f"due {row['due']}.")
+        reason = (reasons.get(e["row_id"]) or "").strip()
+        if reason and reason[-1] not in ".!?":
+            reason += "."      # a typed reason may lack a full stop; the rule line follows it
         entries.append({
             "entry_id": e["entry_id"], "row_id": e["row_id"], "period": e["period"],
             "due_date": e["due_date"], "moved": moved, "precautionary": bool(e["precautionary"]),
@@ -42,8 +65,8 @@ def _entries(conn: sqlite3.Connection, run: dict) -> list[dict]:
             "who_files_label": chosen or ("Not known" if row["needs_who_files"]
                                           else row["responsible_role"].capitalize()),
             "recipient_name": row["recipient_name"],
-            "why": f"{WHY_KIND.get(row['frequency'], row['frequency'].capitalize())} rule: "
-                   f"due {row['due']}.",
+            "reason": reason, "rule_line": rule_line,
+            "why": f"{reason} {rule_line}" if reason else rule_line,
             "source_paragraph_id": row["source_paragraph_id"],
             "source_document": row["paragraph"]["document"],
             "quote": row["quote"],

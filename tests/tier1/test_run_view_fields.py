@@ -229,7 +229,9 @@ def test_g3_view_publish_outcome_and_previous_publication(settings):
     e1, e2, e4 = (first[f"ROW-{run_id}-{n}"] for n in (1, 2, 4))
     assert e1["who_files_label"] == "Fund administrator"     # the source names the filer
     assert e2["who_files_label"] == "Auditor"                # chosen at G1
-    assert e1["why"] == "Monthly rule: due 10 calendar days after month end."
+    assert e1["rule_line"] == "Monthly rule: due 10 calendar days after month end."
+    assert e1["why"].endswith(" " + e1["rule_line"])                  # the reason first (W-17)
+    assert e4["reason"] == "I checked."                                # decided by the specialist
     assert e1["source_paragraph_id"] == "SRC-CSSF15627-P2" and e1["recipient_name"] == "CSSF"
     # Sun 10 Jan 2027 rolls forward to Mon 11 Jan (the rule chosen at G1).
     assert (e1["due_date"], e1["marks"]["moved"]) == ("2027-01-11", {
