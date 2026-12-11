@@ -26,7 +26,7 @@
 
   <div class="if" data-answer="publish" id="ack">
     <p>The General Partner will see these {{ view.entries|length }} dates straight away, in place of {% if view.previous_publication_at is defined and view.previous_publication_at %}the calendar published on {{ view.previous_publication_at|date }}{% else %}anything they saw before{% endif %}. It cannot be withdrawn in this version. A later review can publish a new calendar.</p>
-    <label class="ack"><input type="checkbox" name="acknowledged" value="true"> I've read the {{ r_count }} rejected rules and the {{ k_count }} unused paragraphs above. Nothing from them will be on the published calendar.</label>
+    <label class="ack"><input type="checkbox" name="acknowledged" value="true"> I've read the {{ r_count }} rejected {{ 'rule' if r_count == 1 else 'rules' }} and the {{ k_count }} unused {{ 'paragraph' if k_count == 1 else 'paragraphs' }} above. Nothing from them will be on the published calendar.</label>
     {{ ui.refusal_here(refusal, "ack") }}
     <button class="btn" type="submit" formaction="/specialist/calendars/{{ cal }}/publish">Publish calendar</button>
   </div>

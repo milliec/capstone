@@ -91,7 +91,7 @@
   {%- elif run.status == "ACTIVE" and run.phase == "B_RUNNING" -%}
     You've finished checking the rules. AI is now checking whether each approved rule applies to the fund.
   {%- elif run.status == "ACTIVE" and run.phase == "AT_G2" -%}
-    {%- if run.counts is defined and run.counts %}AI checked <b>{{ run.counts.rules }} rules</b> against the fund's facts. <b>{{ run.counts.unsure }} of them</b> need your decision because AI can't tell.{% else %}AI checked the approved rules against the fund's facts.{% endif %}
+    {%- if run.counts is defined and run.counts %}AI checked <b>{{ run.counts.rules }} rules</b> against the fund's facts. <b>{{ run.counts.unsure }} of them</b> {{ 'needs' if run.counts.unsure == 1 else 'need' }} your decision because AI can't tell.{% else %}AI checked the approved rules against the fund's facts.{% endif %}
   {%- elif run.status == "ACTIVE" and run.phase == "C_RUNNING" -%}
     You've confirmed what applies. The dates are being worked out by code. This takes a few seconds.
   {%- elif run.status == "ACTIVE" and run.phase == "AT_G3" -%}
