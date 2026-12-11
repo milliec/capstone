@@ -2,7 +2,7 @@
 
 One crew per unit, one agent, one task, one `kickoff`, built from the step's rendered prompt
 (backend/runtime/prompts.py) and the role's settings (backend/runtime/model_settings.py). Every
-setting below is one the SAD fixes (sad.md §2 "CrewAI settings", D1 to D6, H-065):
+setting below is one the SAD fixes (sad.md §2 "CrewAI settings", D1 to D7, H-065):
 
   agent  : no delegation, no memory, no tools, `max_iter` 1, `max_retry_limit` 0. CrewAI's own
            default retry limit is 2: left alone, ONE failing call becomes THREE requests (checked
@@ -11,7 +11,11 @@ setting below is one the SAD fixes (sad.md §2 "CrewAI settings", D1 to D6, H-06
            again to repair it) and no `Task.guardrail` (our guardrails run in our code after the
            call). `guardrail_max_retries` 0, set explicitly so the library's default of 3 can
            never apply.
-  crew   : sequential, `max_rpm` 30, no memory.
+  crew   : sequential, no memory, and NO `max_rpm` (DL-68, deviation D7). Each crew sends one
+           request and units run one at a time (DL-56), so a per-crew limit could never trigger;
+           but CrewAI made 3 rate limiters per `kickoff`, each with a 60 s timer thread that
+           re-arms itself, and stopped at most one. Left on, the test suite ran out of threads
+           (H-128). Without `max_rpm`, CrewAI starts no limiter and no timer.
   client : the OpenAI client's own retries off (`max_retries` 0), its timeout a few seconds below
            the call's (DL-43), `max_completion_tokens` and the sampling settings from DL-40.
            The answer's shape goes as a strict `response_format` (backend/runtime/wire_schema.py).
@@ -51,7 +55,6 @@ from backend.settings import Settings
 STEP_RESULT = {"extract_rows": ExtractionResult, "check_conflicts": VerificationResult,
                "judge_applicability": Verdict}
 
-MAX_RPM = 30           # sad.md §2: limits bursts from the parallel units
 MAX_ATTEMPTS = 2       # DL-43: the call, and ONE retry. Never more.
 RETRY_WAIT_S = 1.0     # DL-43's "short wait" before the retry (tests set it to 0)
 
@@ -191,7 +194,8 @@ def build_crew(settings: Settings, step: str, inputs: dict[str, str],
                   verbose=False)
     task = Task(description=text["description"], expected_output=text["expected_output"],
                 agent=agent, guardrail_max_retries=0)
-    return Crew(agents=[agent], tasks=[task], process=Process.sequential, max_rpm=MAX_RPM,
+    # No `max_rpm` here on purpose (DL-68): setting it leaks timer threads, see the header.
+    return Crew(agents=[agent], tasks=[task], process=Process.sequential,
                 memory=False, verbose=False)
 
 

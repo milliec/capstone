@@ -392,7 +392,7 @@ real model, no paid call.** Stand-in mode is unchanged and never loads CrewAI (T
 
 | What | Where |
 |---|---|
-| **One crew per unit**: one agent, one task, one `kickoff`, built from the step's rendered prompt and the role's settings. Agent: no delegation, no memory, no tools, `max_iter` 1, `max_retry_limit` 0. Task: no `output_pydantic`, no `Task.guardrail`, `guardrail_max_retries` 0. Crew: sequential, `max_rpm` 30, no memory. OpenAI client: its own retries off, timeout = the call's minus 5 s, `max_completion_tokens`, `reasoning_effort`, temperature only where DL-40 sets one. `ModelServiceError` for any provider failure | `backend/runtime/crews.py` |
+| **One crew per unit**: one agent, one task, one `kickoff`, built from the step's rendered prompt and the role's settings. Agent: no delegation, no memory, no tools, `max_iter` 1, `max_retry_limit` 0. Task: no `output_pydantic`, no `Task.guardrail`, `guardrail_max_retries` 0. Crew: sequential, no memory, no `max_rpm` (DL-68, deviation D7: it left timer threads running, H-128). OpenAI client: its own retries off, timeout = the call's minus 5 s, `max_completion_tokens`, `reasoning_effort`, temperature only where DL-40 sets one. `ModelServiceError` for any provider failure | `backend/runtime/crews.py` |
 | **The strict `response_format`**: our own JSON schema, built from the existing Pydantic result classes, sent through the LLM's `additional_params` (CrewAI's own route strips `null`, so an optional field could never be null). Keywords strict mode does not accept are dropped; our Pydantic check still enforces them | `backend/runtime/wire_schema.py` |
 | **Real-mode path in the three agent functions**: refuse with no model ID or no key *before* any input is built; render the prompt; call the crew once; parse the text as JSON; the same guardrail; one trace record with the model, the settings sent, `max_tokens`, token counts and cost, and the real prompt version. Not valid JSON, a broken schema and a broken guardrail all fail the unit as `invalid output` after ONE request: the model is never asked again (D5). `DemoFailureRefused`: the failure demo is stand-in only (DL-52, CR-033), also now refused with a clear error in real mode | `backend/runtime/agents.py` |
 | **The stage**: a provider failure fails the unit with the run's reason `model service` (one attempt for now) | `backend/runtime/stages.py` |
@@ -1288,6 +1288,25 @@ now shows "Not known" on the calendar instead of the model's text (the calendar'
 (`test_trace_export.py`) failed with "can't start new thread" on some local runs and passed on others. It
 predates H-126; the operator chose a separate handoff.
 
+### H-128: the crew sets no `max_rpm` (DL-68, 2026-12-11)
+
+**What changed.** `build_crew` no longer passes `max_rpm`, and the `MAX_RPM` constant is gone. With it
+set, every `kickoff` made 3 CrewAI rate limiters, each with a 60 s timer thread that re-arms itself, and
+CrewAI stopped at most one (H-131). The limit could never trigger anyway: each crew sends one request and
+units run one at a time (DL-56). The SAD change came first (DL-68, D7, `@system.arch`).
+
+| Where | Change |
+|---|---|
+| `backend/runtime/crews.py` | `MAX_RPM` and `max_rpm=` removed; the header says why, and "D1 to D6" is now "D1 to D7" |
+| `tests/tier1/test_crews.py` | The settings test now asserts `max_rpm` is unset on the crew **and** the agent (either one would start the timers), instead of `== 30` |
+
+**Measured (full suite, live threads at the end, no model call).** Before: 4,090 live, 4,078 of them
+CrewAI timers, and `test_trace_export.py` failed with "can't start new thread" (1 failed, 1214 passed).
+After: 12 live, no timers, 1215 passed.
+
+**Not changed.** The call caps (CR-030), the cost cap (CR-017), the call timeouts and the one retry
+(DL-43), one unit at a time (DL-56).
+
 ## Pattern Decision compliance
 
 No agent loop, no retrieval over live state, no side-effecting tool. **Stand-in mode (the default)
@@ -1578,3 +1597,4 @@ never read the "Decides" column, test notes or amendments (T-LEAK-1, loader half
 - 2026-12-06 · persona `backend-eng` · `develop-be` (H-113, wording part; the constant was PR #278) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · operator instruction "H-113". Replaced the wording that still said 63 after the cap moved to 74 (qa.md F-5): the refusal text in `copy_calls.py` (2 lines) and the void-rule step in `void_rule.py` (both shown to the operator), the comments in `harness.py`, `copy_calls.py`, `run_starter.py`, `stages.py`, and 2 test docstrings; the void-rule test now asserts "74". The "three runs = 63" comments now say 63 of the cap of 74, the other 11 spent by the stopped first run (H-114). Text only, no logic. Checks: `ruff check backend tests` clean; Tier 1 and Tier 2: 1072 passed. No database opened, no model call, no real key. LLM, temperature and max-token controls: none resolved (no model call). Branch `backend-eng/eval-cap-74-wording`, own worktree.
 - 2026-12-06 · persona `backend-eng` · `sync-docs` (after H-113 wording) · Doc sync: no updates. No allowlisted descriptive doc states the 63 cap; the one "about 63" in `backend.md` is the spike plan's history and stays true as history.
 - 2026-12-11 · persona `backend-eng` · `develop-be` (H-126, DL-67) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · operator instruction "handoff H-126". A failed H-115 role check at G1 now asks for "who files"; the scripted G1 reads what is asked from the G1 view and also gives the code flag's reason. T-WHO-3 (4 tests) and one scripted-gates test, each failing on the old code. Full suite 1215 passed; ruff clean; visual 5 of 5. No model call. Worktree `capstone-worktrees/backend.eng`, made with `scripts/new-session.sh`.
+- 2026-12-11 · persona `backend-eng` · `develop-be` (H-128, DL-68) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · operator instruction "H-128: remove max_rpm". Removed `MAX_RPM` and `max_rpm=` from `crews.py`; the settings test asserts no `max_rpm` on the crew or the agent. Full suite before: 4,090 live threads at the end (4,078 CrewAI timers), 1 failed with "can't start new thread"; after: 12 threads, 1215 passed. No model call. Worktree `capstone-worktrees/backend-eng`, made with `scripts/new-session.sh`.

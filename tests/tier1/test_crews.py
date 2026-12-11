@@ -369,7 +369,10 @@ def test_the_crew_has_exactly_the_settings_the_sad_fixes(real, paragraphs):
     assert (agent.allow_delegation, agent.tools, agent.max_iter, agent.max_retry_limit) == (
         False, [], 1, 0)
     assert task.guardrail is None and task.output_pydantic is None and task.guardrail_max_retries == 0
-    assert crew.process == Process.sequential and crew.max_rpm == 30 and not crew.memory
+    assert crew.process == Process.sequential and not crew.memory
+    # DL-68 (H-128): no rate limiter on the crew OR the agent. Either one set makes CrewAI start
+    # 60 s timer threads that it never stops, and the test suite runs out of threads.
+    assert crew.max_rpm is None and agent.max_rpm is None
     llm = agent.llm
     assert llm.max_retries == 0 and llm.timeout == 85.0            # 90 s call timeout minus 5 s
     assert llm.max_completion_tokens == 2000 and llm.reasoning_effort == "none"
