@@ -138,7 +138,7 @@ git config core.hooksPath scripts/git-hooks
 | `pre-commit` | before every commit | `run-checks.sh` |
 | `pre-push` | before every push | `run-checks.sh` |
 
-`run-checks.sh` runs three checks and **fails closed** (if a check cannot run, the commit is
+`run-checks.sh` runs four checks and **fails closed** (if a check cannot run, the commit is
 blocked):
 
 1. Blocks if `reference/`, `.venv` or `.env` is staged, including a file or symlink named exactly
@@ -150,11 +150,16 @@ blocked):
    (H-044). If you change the command in the hook or in `CLAUDE.md`, change the other too. CI does
    not run the scan (H-003 keeps it local), so there is nothing to change there today.
 3. `.venv/bin/aamad validate`.
+4. Lint: `.venv/bin/ruff check backend tests`, the same command as CI.
+
+If check 2, 3 or 4 cannot run because the folder was not set up (no `reference/` link, no `.venv`),
+the hook ends with one hint: make worktrees with `scripts/new-session.sh`, or link `reference/` and
+run `make install` (#347).
 
 **`--no-verify` is a stop-and-report, not a quiet fix (H-003 item 3; same rule as the root
 `CLAUDE.md`).** Never commit or push with `--no-verify`. If a hook blocks, stop and tell the
 operator. An agent that used `--no-verify` says so at once. CI (below) is the backstop for
-`aamad validate` only; it cannot replace the name scan.
+`aamad validate` and lint only; it cannot replace the name scan.
 
 ### CI (B1 follow-up, H-003 and H-057)
 
