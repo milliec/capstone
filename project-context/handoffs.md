@@ -53,7 +53,7 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 - Touches: `backend/web/static/` stylesheet, `pages/publish.html`; snapshots `06-publish-*`
 - Ask: Give G3's "Why (the General Partner sees this)" column a sensible minimum width (stylesheet only). Ideally on #318's branch before its snapshots are recorded, so they are recorded once. Check the GP List view at 360 px too.
 - Why: #318 puts the reason in that column; at 1280 px a two-sentence reason runs to about 15 lines.
-- Outcome: (the owner fills this in)
+- Outcome: **Done** 2026-12-11, `@frontend.eng`, on #318 (`ded7b71`). The G3 calendar table has the class `cal-publish`: it stacks up to 1439px, as `stack-sm` tables do below 960px, and from 1440px it is a six-column table with Why at least 260px wide. Six columns did not fit at 1280px even with a wider Why (Marks was squeezed instead), and between 960px and 1280px the card scrolled sideways and hid Why. Measured in a browser at 1024, 1280, 1440 and 1600px: the table fits its card; the GP calendar has no table wider than its card at 360 to 1440px. Snapshots re-recorded with the operator's approval.
 
 ### H-120: SEC-003 and SEC-008, the parts still open after the deploy
 - From: @security.eng (status update, 2026-12-11), raised at the operator's request   To: @devops.eng   Date: 2026-12-11
