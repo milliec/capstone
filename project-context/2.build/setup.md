@@ -439,7 +439,7 @@ branch can carry more than one block.
 | Item | How | Why |
 |---|---|---|
 | `reference/` | symlink to the main folder's | the commit hook needs `reference/real-identifiers.txt`. The symlink is hidden by the shared `.git/info/exclude` (`/reference`), because `.gitignore`'s `reference/` does not match a symlink |
-| `.env` | **copy** | each session may set its own values; still git-ignored |
+| `.env` | **copy**, mode 600 (only you can read or write it; SEC-003) | each session may set its own values; still git-ignored |
 | private `docs/` entries (`prototype/`, `assets/`, …) | symlink, one per entry | the two public docs stay real, tracked files; the `docs/*` rule ignores the links |
 
 **What each worktree has of its own, so install it there:**

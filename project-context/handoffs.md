@@ -48,13 +48,6 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 - Why: #318 puts the reason in that column; at 1280 px a two-sentence reason runs to about 15 lines.
 - Outcome: **Done** 2026-12-11, `@frontend.eng`, on #318 (`ded7b71`). The G3 calendar table has the class `cal-publish`: it stacks up to 1439px, as `stack-sm` tables do below 960px, and from 1440px it is a six-column table with Why at least 260px wide. Six columns did not fit at 1280px even with a wider Why (Marks was squeezed instead), and between 960px and 1280px the card scrolled sideways and hid Why. Measured in a browser at 1024, 1280, 1440 and 1600px: the table fits its card; the GP calendar has no table wider than its card at 360 to 1440px. Snapshots re-recorded with the operator's approval.
 
-### H-120: SEC-003 and SEC-008, the parts still open after the deploy
-- From: @security.eng (status update, 2026-12-11), raised at the operator's request   To: @devops.eng   Date: 2026-12-11
-- Touches: `scripts/new-session.sh`; `.github/workflows/ci.yml`; `2.build/security.md` SEC-003, SEC-008 ("Status since this assessment")
-- Ask: (1) SEC-003: make `new-session.sh` set mode 600 on each `.env` copy it makes. (2) SEC-008: pin `actions/checkout` and `actions/setup-python` by commit hash instead of tag, in both jobs.
-- Why: both rows are "partly closed": the operator's `chmod` and the lock file are done, these two steps are not.
-- Outcome: (the owner fills this in)
-
 ### H-119: qa.md: the "except Exception" count (SEC-012) and the `host-build` CI job
 - From: @security.eng and @devops.eng (2026-12-11), raised at the operator's request   To: @qa.eng   Date: 2026-12-11
 - Touches: `2.build/qa.md` (verification section); `2.build/security.md` SEC-012; `3.deliver/deploy.md` section 2 (`host-build`)
@@ -158,6 +151,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
      One entry per difference row. Nothing in docs/prototype overrides sad.md until the owner decides. -->
 
 ## Done
+
+### H-120: SEC-003 and SEC-008, the parts still open after the deploy
+- From: @security.eng (status update, 2026-12-11), raised at the operator's request   To: @devops.eng   Date: 2026-12-11
+- Touches: `scripts/new-session.sh`; `.github/workflows/ci.yml`; `2.build/security.md` SEC-003, SEC-008 ("Status since this assessment")
+- Ask: (1) SEC-003: make `new-session.sh` set mode 600 on each `.env` copy it makes. (2) SEC-008: pin `actions/checkout` and `actions/setup-python` by commit hash instead of tag, in both jobs.
+- Why: both rows are "partly closed": the operator's `chmod` and the lock file are done, these two steps are not.
+- Outcome: done 2026-12-11 (branch `devops-eng/h120-sec003-sec008`). (1) `new-session.sh` runs `chmod 600` on each `.env` copy. (2) Both jobs pin `actions/checkout` to `11d5960…` (v4.4.0) and `actions/setup-python` to `a26af69…` (v5.6.0), the commits the tags pointed to, so CI behaves the same. `deploy.md` status and Audit updated. Left for `@security.eng`: mark SEC-003 and SEC-008 closed in `security.md` once this merges.
 
 ### H-122: sad.md W-16 says reasoning is never sent to the GP view; W-17 says the GP reads the confirmed reasoning
 - From: @backend.eng (#318, 2026-12-11), raised at the operator's request   To: @system.arch   Date: 2026-12-11

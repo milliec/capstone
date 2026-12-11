@@ -646,6 +646,14 @@ branch, check which worktree holds it (`git worktree list`) and whether it has u
 two people asked to edit the same paper page: one waits for the page to come back, or each works on a
 photocopy and the changes are combined afterwards.
 
+**Name outside tools by a fixed fingerprint, not a movable label.** The automatic checks borrow two
+ready-made tools from GitHub, named by a tag like `v4`. A tag is a label the tool's authors can move to
+new code at any time, so the checks could change without anyone here changing anything. A commit hash
+is a fingerprint of one exact version and can never move. I pinned both tools to the hash the tag
+pointed to that day, so nothing changed in behaviour, only in what can change later. Keep the version
+as a comment next to the hash, so people can still read it. It's like specifying a paint by its exact
+colour code rather than "the brand's current blue".
+
 ## 5. Domain: fund compliance calendars
 
 **Anchor + offset.** A deadline is stored as a rule ("year-end + 6 months"), not a date, so the same
@@ -802,3 +810,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-06 · added one note in theme 2 (a safe default has a cost someone else pays; a demo can hide how often a precaution fires; DL-63) and one in theme 4 (a new worktree lacks the ignored files the checks read; link them in, never skip the hook)
 - 2026-12-06 · added one note in theme 4 (a branch can be open in only one worktree; check `git worktree list` before agreeing to share one; wait for the merge or use your own branch), from recording DL-64
 - 2026-12-06 · added one note in theme 2 (a "is it in the source" test is weaker than "is it the right thing"; flag versus block), from H-115
+- 2026-12-11 · added one note in theme 4 (pin outside tools by commit hash, not by tag; keep the version as a comment), from H-120
