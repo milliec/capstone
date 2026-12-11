@@ -6,6 +6,9 @@ set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 fail=0
+# Set to 1 when a check cannot run because this folder was not set up (no reference/ link, no .venv).
+# That almost always means a worktree made by hand, so the end of the script says how to fix it.
+setup_missing=0
 
 # 1. Never let real source material or secrets into a commit.
 #    (A pre-push run has nothing staged, so this only bites on pre-commit.)
@@ -22,6 +25,7 @@ ids="reference/real-identifiers.txt"
 if [ ! -f "$ids" ]; then
   echo "BLOCKED: $ids not found, so the real-name scan cannot run."
   fail=1
+  setup_missing=1
 else
   # -I skips binary files (images, snapshots): a text search cannot see a name drawn as pixels, and
   # compressed image bytes sometimes spell a listed word by chance (operator decision, 2026-11-17).
@@ -39,6 +43,7 @@ fi
 if [ ! -x .venv/bin/aamad ]; then
   echo "BLOCKED: .venv/bin/aamad not found, so the framework validator cannot run."
   fail=1
+  setup_missing=1
 else
   out="$(.venv/bin/aamad validate 2>&1)"
   status=$?
@@ -56,11 +61,22 @@ fi
 if [ ! -x .venv/bin/ruff ]; then
   echo "BLOCKED: .venv/bin/ruff not found, so the lint check cannot run."
   fail=1
+  setup_missing=1
 else
   if ! .venv/bin/ruff check backend tests; then
     echo "BLOCKED: ruff check reported issues (same command as CI)."
     fail=1
   fi
+fi
+
+# 5. Say how to fix a folder that was not set up (learning notes, theme 4: the third hand-made worktree
+#    on 2026-12-11). Printed once, after the BLOCKED lines. Never a reason to skip the hook.
+if [ "$setup_missing" -eq 1 ]; then
+  echo
+  echo "This folder is not set up for the checks. Make worktrees with:"
+  echo "  scripts/new-session.sh <persona> <new-branch>   (run from the main folder)"
+  echo "To fix this folder instead: link reference/ from the main folder, then run: make install"
+  echo "Do not use --no-verify."
 fi
 
 exit "$fail"
