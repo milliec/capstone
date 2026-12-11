@@ -34,6 +34,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
+### H-131: Remove `max_rpm` from the crew (SAD §2): it limits nothing and leaks a timer thread per call
+- From: @backend.eng (H-128 root cause, operator's request)   To: @system.arch   Date: 2026-12-11
+- Touches: `1.define/sad.md` §2 (the "`max_rpm` at crew level | 30" row; the rate-limiting line in the security section; the §2 CrewAI settings line that lists `max_rpm: 30`; SA-13); DL-56; `backend/runtime/crews.py` `MAX_RPM` (code change is mine, after the SAD edit)
+- Ask: Drop `max_rpm` from the crew settings (no rate limiter), with a DL row. Measured on 2026-12-11 (CrewAI 1.15.35, against the fake, no model call): every `kickoff` makes **3** `RPMController`s, each with a 60 s self-re-arming `threading.Timer`. The crew's setup validator (`crew.py:651`, `set_private_attrs`) runs once when the crew is built and twice more inside `kickoff`, when Pydantic validates the agent's executor (`agent/core.py:1289`); each run replaces the crew's controller and orphans the previous one. CrewAI stops only the last one, and only on success: 2 timers left per successful unit, 3 per failed one. `test_evaluation_copy_calls.py` alone: 1,110 created, 354 stopped, 756 left running. Stopping every controller our code can reach only halved it (370 left: the middle one has no reference). With `max_rpm` off: 0 timers, 12 threads at the end instead of 768, all 31 tests pass.
+- Why: `max_rpm` is per crew, each crew sends one request, and units run one after another (DL-56), so the count can never reach 30; §2 already says it "is not expected to be reached". It buys nothing and costs threads: the test suite nears the per-process limit (H-128), H-130's flake is likely one of these timers, and in real mode the app would keep 2 to 3 idle threads per model call (about 50 per run) until restart. A shared limit across units, if ever needed, would be a new control, not this setting.
+- Outcome: (the owner fills this in)
+
 ### H-130: Flaky Tier 1 test: `test_the_stage_timer_is_still_cancelled_after_an_error` sometimes counts a second timer
 - From: @qa.eng (found while merging #337, operator's request)   To: @qa.eng   Date: 2026-12-11
 - Touches: `tests/tier1/test_unexpected_error.py` (line 215, the `RecordingTimer` test); related H-128
@@ -46,7 +53,7 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 - Touches: `backend/runtime/crews.py` (`build_crew`, `max_rpm=MAX_RPM`; `run_step`); CrewAI 1.15.35 `utilities/rpm_controller.py`; the real-mode tests against the fake (`tests/tier2/test_evaluation_*`, `tests/tier1/test_evaluation_hand_decision.py`); SAD §2 `max_rpm` 30 (DL-56)
 - Ask: Find and stop the leak. Measured on 2026-12-11 (stand-in code, no model call): the full suite ends with about 3,770 live threads (macOS limit about 4,096 per process), almost all `threading.Timer` calling `RPMController._reset_request_count` every 60 s, which re-arms itself until `stop_rpm_counter()` runs. Top files: `test_evaluation_copy_calls.py` +786, `test_evaluation_scripted_gates.py` +609. **Tried and did not help:** calling `crew._rpm_controller.stop_rpm_counter()` in a `finally` after each `kickoff` (still about 4,000 at the end), so more than one controller per crew may be made, or timers re-armed after the stop. The app may leak the same way (one idle thread per crew, until restart). Any fix that changes `max_rpm` is a SAD edit first.
 - Why: with H-126's new full-run test, `tests/tier2/test_trace_export.py` failed locally with "can't start new thread" on some runs and passed on others; the leak predates H-126 (main alone: 1210 passed, but already near the limit).
-- Outcome: (the owner fills this in)
+- Outcome: **Root cause found** 2026-12-11 (`@backend.eng`): CrewAI makes 3 rate limiters per `kickoff` and stops at most one; details and measurements in H-131. The fix is to remove `max_rpm`, which is a SAD edit first, so this stays open until H-131 is done and the code change is merged.
 
 ### H-127: G1 picker heading when the role check failed (draft wording from H-126)
 - From: @backend.eng (H-126, DL-67)   To: @ux.designer   Date: 2026-12-11
