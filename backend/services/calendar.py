@@ -17,6 +17,28 @@ WHY_KIND = {"monthly": "Monthly", "quarterly": "Quarterly", "annually": "Annual"
             "on occurrence": "Event-triggered"}
 
 
+# The stored VALUE of the "Not known" choice at G1 (decisions.FILING_PARTIES), and what the General
+# Partner reads instead (SAD W-16, ux.md page 7 item 7).
+NOT_KNOWN = "not known"
+NOT_CONFIRMED = "Not confirmed"
+
+
+def who_files_label(chosen: str | None, needs_who_files: bool, responsible_role: str) -> str:
+    """The "Who files" words for one calendar entry (H-125).
+
+    1. The specialist chose "Not known" at G1, or the rule needed a choice and has none (a rule
+       approved before DL-67): "Not confirmed". "not known" itself never reaches the GP.
+    2. The specialist chose a party: that party, as stored.
+    3. Otherwise the party the source states (the AI's role text). Only its FIRST letter is raised:
+       `str.capitalize()` would lower-case the rest, so "CNMV" would print as "Cnmv" (C-2).
+    """
+    if chosen == NOT_KNOWN or (not chosen and needs_who_files):
+        return NOT_CONFIRMED
+    if chosen:
+        return chosen
+    return responsible_role[:1].upper() + responsible_role[1:]
+
+
 def _final_reasons(conn: sqlite3.Connection, run_id: str) -> dict[str, str]:
     """The GP-facing reason per rule, from whoever made the final G2 decision (SAD W-17).
 
@@ -62,8 +84,8 @@ def _entries(conn: sqlite3.Connection, run: dict) -> list[dict]:
             "due_date": e["due_date"], "moved": moved, "precautionary": bool(e["precautionary"]),
             "open_question_id": e["open_question_id"],
             "obligation_name": row["obligation_name"],
-            "who_files_label": chosen or ("Not known" if row["needs_who_files"]
-                                          else row["responsible_role"].capitalize()),
+            "who_files_label": who_files_label(chosen, row["needs_who_files"],
+                                               row["responsible_role"]),
             "recipient_name": row["recipient_name"],
             "reason": reason, "rule_line": rule_line,
             "why": f"{reason} {rule_line}" if reason else rule_line,

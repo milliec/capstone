@@ -41,13 +41,6 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 - Why: specialist-facing words are yours (ux.md page 4); C-1 closes only after your re-check.
 - Outcome: (the owner fills this in)
 
-### H-125: GP calendar "Who files" wording: proper nouns lower-cased, and "not known" instead of "Not confirmed"
-- From: @ux.designer (CR-019 copy review, H-123)   To: @backend.eng   Date: 2026-12-11
-- Touches: `backend/services/calendar.py` (`_entries`, `who_files_label`); `2.build/ux.md` page 7 item 7; SAD W-16; `2.build/ux-review.md` section 7, C-2 and C-3
-- Ask: (1) Capitalise only the first letter of the role text, so "CNMV", "Part II" and "Spain" keep their case (`str.capitalize()` lower-cases the rest). (2) When the specialist chose "Not known" at G1, show "Not confirmed", as ux.md page 7 and W-16 say (today the stored value "not known" is printed, also in the Due next card as "filed by not known").
-- Why: both are on the General Partner's calendar; (2) was read from source and not rendered, so please confirm it on a page.
-- Outcome: (the owner fills this in)
-
 ### H-121: G3 "Why" column is about 70 px wide, so a full reason makes each row very tall
 - From: @backend.eng (#318, 2026-12-11), raised at the operator's request   To: @frontend.eng   Date: 2026-12-11
 - Touches: `backend/web/static/` stylesheet, `pages/publish.html`; snapshots `06-publish-*`
@@ -151,6 +144,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
      One entry per difference row. Nothing in docs/prototype overrides sad.md until the owner decides. -->
 
 ## Done
+
+### H-125: GP calendar "Who files" wording: proper nouns lower-cased, and "not known" instead of "Not confirmed"
+- From: @ux.designer (CR-019 copy review, H-123)   To: @backend.eng   Date: 2026-12-11
+- Touches: `backend/services/calendar.py` (`_entries`, `who_files_label`); `2.build/ux.md` page 7 item 7; SAD W-16; `2.build/ux-review.md` section 7, C-2 and C-3
+- Ask: (1) Capitalise only the first letter of the role text, so "CNMV", "Part II" and "Spain" keep their case (`str.capitalize()` lower-cases the rest). (2) When the specialist chose "Not known" at G1, show "Not confirmed", as ux.md page 7 and W-16 say (today the stored value "not known" is printed, also in the Due next card as "filed by not known").
+- Why: both are on the General Partner's calendar; (2) was read from source and not rendered, so please confirm it on a page.
+- Outcome: **Done** 2026-12-11, `@backend.eng` (branch `backend-eng/h125-who-files-wording`). New `calendar.who_files_label`: (1) only the first letter of the AI's role text is raised, so "CNMV", "Part II" and "Spain" keep their case; (2) "not known" chosen at G1 reads "Not confirmed", and so does a rule that needed a choice and has none (pre-DL-67; it read "Not known"). **Confirmed on rendered pages:** a stand-in review with "Not known" for rule 2, published; the GP calendar's Month, Year and List views never print "not known", and the List's "Who files" cell says "Not confirmed" (`tests/tier1/test_who_files_label.py`, three tests, all failing on the old code). Full suite 1218 passed; visual 5 of 5. For `@ux.designer`: C-2 and C-3 can be re-checked and closed; the Due next card now reads "filed by Not confirmed" (capital mid-sentence), say if you want other words there.
 
 ### H-128: The test suite leaks CrewAI rate-limit timer threads and is near the per-process thread limit
 - From: @backend.eng (found while building H-126, operator decision 2026-12-11)   To: @backend.eng   Date: 2026-12-11
