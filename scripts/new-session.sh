@@ -30,7 +30,12 @@ grep -qxF '/reference' "$common/info/exclude" 2>/dev/null || { mkdir -p "$common
 
 # Git-ignored things a worktree does not get from git:
 [ -e "$main_dir/reference" ] && ln -s "$main_dir/reference" "$dest/reference"   # the hook's name scan needs it
-[ -f "$main_dir/.env" ] && cp "$main_dir/.env" "$dest/.env"                      # a copy, so each session can differ
+# A copy, so each session can differ. Then mode 600 (only you can read or write it), whatever the
+# original's mode was (SEC-003): cp would otherwise carry over a looser one.
+if [ -f "$main_dir/.env" ]; then
+  cp "$main_dir/.env" "$dest/.env"
+  chmod 600 "$dest/.env"
+fi
 # Private docs: link each entry the worktree does not already have (the two tracked files are real files).
 if [ -d "$main_dir/docs" ]; then
   mkdir -p "$dest/docs"

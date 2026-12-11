@@ -55,13 +55,6 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 - Why: #318 puts the reason in that column; at 1280 px a two-sentence reason runs to about 15 lines.
 - Outcome: **Done** 2026-12-11, `@frontend.eng`, on #318 (`ded7b71`). The G3 calendar table has the class `cal-publish`: it stacks up to 1439px, as `stack-sm` tables do below 960px, and from 1440px it is a six-column table with Why at least 260px wide. Six columns did not fit at 1280px even with a wider Why (Marks was squeezed instead), and between 960px and 1280px the card scrolled sideways and hid Why. Measured in a browser at 1024, 1280, 1440 and 1600px: the table fits its card; the GP calendar has no table wider than its card at 360 to 1440px. Snapshots re-recorded with the operator's approval.
 
-### H-120: SEC-003 and SEC-008, the parts still open after the deploy
-- From: @security.eng (status update, 2026-12-11), raised at the operator's request   To: @devops.eng   Date: 2026-12-11
-- Touches: `scripts/new-session.sh`; `.github/workflows/ci.yml`; `2.build/security.md` SEC-003, SEC-008 ("Status since this assessment")
-- Ask: (1) SEC-003: make `new-session.sh` set mode 600 on each `.env` copy it makes. (2) SEC-008: pin `actions/checkout` and `actions/setup-python` by commit hash instead of tag, in both jobs.
-- Why: both rows are "partly closed": the operator's `chmod` and the lock file are done, these two steps are not.
-- Outcome: (the owner fills this in)
-
 ### H-119: qa.md: the "except Exception" count (SEC-012) and the `host-build` CI job
 - From: @security.eng and @devops.eng (2026-12-11), raised at the operator's request   To: @qa.eng   Date: 2026-12-11
 - Touches: `2.build/qa.md` (verification section); `2.build/security.md` SEC-012; `3.deliver/deploy.md` section 2 (`host-build`)
@@ -172,6 +165,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 - Ask: Please decide what should happen when the H-115 role check fails at G1. Today the specialist can only approve (the covered party, for example "Foreign undertakings for collective investment registered with the cnmv for marketing in spain", then appears as "Who files" to the General Partner) or reject the whole rule; "Who files" is asked only when the source names nobody. My recommendation: treat a failed role like a silent source, so the specialist must choose "Who files" (DL-39 list) and the covered party never reaches the GP. Also, for the judge card: C-4, the judge sometimes writes a fact ID ("FACT-01 states …") into reasoning a GP reads.
 - Why: seen on the local live calendar (`RUN-20261206-1`, three rules); it is the one open CR-019 finding, so EC-018 is not met for a real-mode demo until it is fixed or the operator accepts it.
 - Outcome: **Done.** 2026-12-11, `@system.arch` (at the operator's instruction, branch `system-arch/h124-who-files-failed-role`). Recorded as **DL-67** in `sad.md` and `decision-log.md`. **C-1 (your recommendation, the operator's choice):** when the H-115 role check fails, approving the rule needs a "who files" choice from the DL-39 list, as for a silent source, so the model's role text never reaches the GP; the flag still needs its written reason; nothing new is stored. Changed: W-16, CR-007 (new test T-WHO-3), the guardrail-table H-115 row, two prompt-only rows, the role-field Known limitation, demo step 4. **Not yet built:** H-126 to `@backend.eng`. **C-1 closes**, and EC-018 can be recorded as met for real mode, when you re-check the rendered calendar on a copy with a role-failed row. **C-4:** accepted as a known limit (new Known limitations row). At G2 a confirm always shows the judge's wording and an overrule must flip the verdict, so nothing removes a fact ID from a correct verdict today; no card change. **Also corrected:** the guardrail table said a code flag needs no written reason; since `d8ee686` and `07c2aaa` it does. The CR-019 assessment now says the copy review is recorded. No code, no prompt, no model call.
+
+### H-120: SEC-003 and SEC-008, the parts still open after the deploy
+- From: @security.eng (status update, 2026-12-11), raised at the operator's request   To: @devops.eng   Date: 2026-12-11
+- Touches: `scripts/new-session.sh`; `.github/workflows/ci.yml`; `2.build/security.md` SEC-003, SEC-008 ("Status since this assessment")
+- Ask: (1) SEC-003: make `new-session.sh` set mode 600 on each `.env` copy it makes. (2) SEC-008: pin `actions/checkout` and `actions/setup-python` by commit hash instead of tag, in both jobs.
+- Why: both rows are "partly closed": the operator's `chmod` and the lock file are done, these two steps are not.
+- Outcome: done 2026-12-11 (branch `devops-eng/h120-sec003-sec008`). (1) `new-session.sh` runs `chmod 600` on each `.env` copy. (2) Both jobs pin `actions/checkout` to `11d5960…` (v4.4.0) and `actions/setup-python` to `a26af69…` (v5.6.0), the commits the tags pointed to, so CI behaves the same. `deploy.md` status and Audit updated. Left for `@security.eng`: mark SEC-003 and SEC-008 closed in `security.md` once this merges.
 
 ### H-123: CR-019 copy review of the General Partner pages, once #318 is merged
 - From: @devops.eng (user guide, 2026-12-11), raised at the operator's request   To: @ux.designer   Date: 2026-12-11
