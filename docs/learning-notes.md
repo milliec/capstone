@@ -343,7 +343,10 @@ the limit counts per crew, each crew sends one request, and our calls run one af
 count can never get past 1. It limited nothing, and behind the scenes each request left two or three
 small timers running for good (H-128). When you add a guard, ask two questions: what does it count
 across (one call, one run, the whole app?), and can that count ever reach the limit? If the answer is
-no, it is decoration with a running cost, and removing it is a design decision, not a tidy-up (H-131).
+no, it is decoration with a running cost, and removing it is a design decision, not a tidy-up (H-131). Before
+removing one, find where it came from: this one was written into the framework's own CrewAI rule
+("set at crew level for budget stability"), so dropping it meant formally breaking that rule, which
+needed the operator's yes and a named exception (D7, DL-68), and a reason the budget is still safe.
 
 ## 3. Testing and evaluation
 
@@ -906,3 +909,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-11 · added one note in theme 1 (closing an item in its home file leaves every copy open; check whether the owner is already on it before a handoff) and one in theme 4 (a clean-up error can mean "already done"; check the end state), from #340
 - 2026-12-11 · added a follow-up to the "lesson is not a habit" note in theme 4 (third hand-made worktree; the hook's BLOCKED message should name the script) and a short note in theme 4 (a note to another owner in your own log is not a handoff; adds to the theme 1 note from #340), from PR #339
 - 2026-12-11 · added one note in theme 3 (when a fix only halves a leak, divide the numbers; three timers per run, one out of reach) and one in theme 2 (a safety setting that can never trigger still has a cost; check what it counts across), from H-128 and H-131
+- 2026-12-11 · added a follow-up to the theme 2 "safety setting that can never trigger" note (find where a setting came from before removing it; this one was a framework rule, so it needed a named exception), from recording DL-68

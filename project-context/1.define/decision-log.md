@@ -1869,6 +1869,40 @@ or adds to a Define document, so it is logged here as DL-13 requires.
   rendered GP calendar on a copy that has a role-failed row, so C-1 can be closed and EC-018 recorded as
   met for real mode.
 
+### DL-68 · The crew sets no `max_rpm`: it limited nothing and left timer threads running (adapter deviation D7, H-131)
+
+- **Status: confirmed by the operator, 2026-12-11** (H-131 from `@backend.eng`, the root cause of
+  H-128). Docs only here: no code, no test, no prompt, no eval change, no model call. **Not yet built**:
+  `@backend.eng` removes `MAX_RPM` from `backend/runtime/crews.py` under H-128.
+- **Decision.** The crew is built **without `max_rpm`**, so CrewAI makes no rate limiter. This departs
+  from the CrewAI adapter rule "`max_rpm` set at crew level for budget stability" (line 35), and is
+  recorded as **adapter deviation D7** in SAD §2, next to D1 to D6 (DL-21).
+- **What was found** (measured by `@backend.eng` on 2026-12-11, CrewAI 1.15.35, against the fake, no
+  model call; figures copied from H-131, not re-measured here). With `max_rpm` set, every `kickoff`
+  makes 3 rate limiters, each with a 60 s timer thread that re-arms itself. CrewAI stops at most the
+  last one, and only on success, so 2 threads stay running per successful unit and 3 per failed one.
+  One test file alone left 756 running; stopping every limiter our code can reach only halved that.
+  With `max_rpm` off: no timers, and the same tests pass. In real mode the app would keep about 50 idle
+  threads per run until it restarts.
+- **Why it is safe.** The setting could never trigger: it counts per crew, each crew sends one request,
+  and units run one after another (DL-56), so no crew gets near 30 a minute. SAD §2 already said it "is
+  not expected to be reached". **Budget stability is held by other controls**, all unchanged: the
+  per-run cost cap checked before each call (CR-017), the call caps (CR-030), the fixed `max_tokens`
+  per step, one unit at a time (DL-56), and the prepaid balance in the provider account.
+- **Considered.** Keeping `max_rpm` and stopping the limiters in our code (tried in H-128: still leaks,
+  because the middle limiter has no reference our code can reach); keeping it in real mode only (the
+  same leak, in the app). Neither buys a limit that can trigger.
+- **What this does not do.** It adds no shared limit across units or runs. If one is ever needed, it is
+  a new control and a SAD edit first, not this setting.
+- **Not changed**: DL-43's call timeouts and retry, CrewAI's rate-limit retry at one attempt (H-072),
+  CR-017, CR-030, the stage limits (DL-55), DL-56, the Build card and Never row,
+  `AGENTS_MODE=stand_in`, and `docs/architecture-decisions-summary.html` (frozen until after the demo).
+- **Changed**: this entry; in `sad.md` the DL-68 row, the §2 `max_rpm` row, a new D7 row in the adapter
+  deviations table, the rate-limiting line in §8, the cost-controls line, SA-13 and the decision-log
+  range; `handoffs.md` H-131 (Done).
+- **Closes when**: `@backend.eng` removes `MAX_RPM` from `crews.py` (and the `max_rpm` mention in
+  `2.build/backend.md`) and the full suite passes, which also closes H-128.
+
 ## Audit
 
 - 2026-11-09 · persona `product-mgr` · action `update` · log created; DL-01 to DL-12 from the UX and
@@ -1962,3 +1996,4 @@ or adds to a Define document, so it is logged here as DL-13 requires.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction; `security.md` Open Question 6, PR #301) · action `update` · new DL-66: a CSRF token (CR-031) is required before any hosted use with real mode, a model key or real data; a stand-in-only deploy with mock data and no key may run with SEC-005 accepted; the token is still not built now (F-18 stays parked); stated plainly that no code enforces "no key on the host" while `DEPLOY_MODE` is parked. Docs only: no code, no test, no real call. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction; final docs update) · action `update` · recorded the final state of `main` in the log: an Update note on DL-63 (review routing is a designed next step and an accepted gap, Future Work F-20; the decision itself is unchanged), an Outcome note on DL-65 (`RUN-20261206-6`: EC-001 3 of 6, EC-002 10 of 12, the role check flagged `OBL-04`, `05` and `06`; one run, not a cycle; how it was started is not yet recorded) and an Update note on DL-66 (the stand-in-only deploy was made: no key and no CrewAI on the host, a start-up guard, the `Secure` cookie, security headers; the application still has no refusal of its own, so `DEPLOY_MODE` and CR-031 stay parked). No new decision was taken: every figure is copied from `qa.md`, `evals.md`, `deploy.md`, `security.md` and `handoffs.md`, none re-measured. Docs only: no code, no test, no prompt, no eval change, no database opened, no model call. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-12-11 · persona `system-arch` (at the operator's instruction; H-124 from `@ux.designer`) · action `update` · new DL-67: a failed H-115 role check at G1 asks for "who files" as a silent source does, so the model's role text never reaches a GP (not yet built, H-126 to `@backend.eng`); a fact ID in the judge's reasoning (C-4) is an accepted known limit. Docs only; no code, no prompt, no model call
+- 2026-12-11 · persona `system-arch` (at the operator's instruction; H-131 from `@backend.eng`) · action `update` · new DL-68: the crew sets no `max_rpm` (adapter deviation D7, accepted by the operator), because the limit could never trigger and each `kickoff` left 2 to 3 timer threads running (H-128). Not yet built (`@backend.eng`, under H-128). Docs only; no code, no prompt, no model call
