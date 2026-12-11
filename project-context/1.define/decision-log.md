@@ -1814,6 +1814,61 @@ or adds to a Define document, so it is logged here as DL-13 requires.
   the operator's confirmation that the host never asked for a card. `sad.md` §5 now says all this
   (it used to say "local only").
 
+### DL-67 · When the H-115 role check fails at G1, the specialist must choose "who files"; a fact ID in the judge's reasoning is an accepted known limit
+
+- **Status: confirmed by the operator, 2026-12-11** (H-124 from `@ux.designer`, after the CR-019 copy
+  review H-123, `2.build/ux-review.md` section 7, findings C-1 and C-4). Docs only: no code, no test, no
+  prompt, no eval change, no model call. **The C-1 part is not yet built** (H-126 to `@backend.eng`).
+- **What was open (C-1, medium, CR-019).** The H-115 role check flags a row whose role field is part of
+  the applicability sentence, or a party the document does not name. On the local live calendar
+  (`RUN-20261206-1`) three rules showed the covered party as "Who files", for example "Foreign
+  undertakings for collective investment registered with the cnmv for marketing in spain" on a "May not
+  be required" entry. A General Partner can read that as "the fund is registered with the CNMV", a
+  registration status nobody has confirmed, next to the note that denies it. The specialist could only
+  approve the rule with a reason, and the wrong text still reached the GP, or reject the whole rule and
+  lose a real deadline. The "who files" choice (DL-39) was offered only when the source names nobody.
+- **Decision** (the operator, 2026-12-11).
+  1. **A failed role check is treated like a silent source.** Approving the rule needs a "who files"
+     choice from the DL-39 list (the fund's filing parties or "not known"), refused without one
+     (`WHO_FILES_REQUIRED`) or outside the list (`VALIDATION`), as for a silent source. The choice is
+     stored with the decision and the GP calendar shows it; **the model's role text never reaches a
+     GP.** The row itself is unchanged (rows are written once) and keeps its role text for the audit
+     log and for grading.
+  2. **The flag still needs a written reason**, as it does today.
+  3. **The check is worked out on approve from stored data**, as the reason rule already does. No
+     table, column, tool, memory, retry or re-ask is added, and the flag is still not stored
+     (`qa.md` F-7).
+  4. **Scripted evaluation decisions answer the same way:** when the service asks, the scripted G1
+     takes "who files" from answer key §5, or "not known", as it does for silent rows.
+  5. **C-4 (low) is accepted as a known limit.** The real judge sometimes writes a fact ID into its
+     reasoning ("FACT-01 states …", `RUN-20261206-5`). At G2 a confirm always shows the judge's wording
+     and an overrule must give the opposite verdict, so nothing removes the ID from a correct verdict.
+     The ID is meaningless to a GP, not misleading, and C-4 is not a CR-019 finding.
+- **Why.** The covered party shown as "who files" is the one open CR-019 finding, so EC-018 was not met
+  for a real-mode demo. The picker, the refusal codes, `row_decisions.who_files` and the calendar's
+  preference for the specialist's choice already exist, so this is the smallest change that keeps the
+  wrong text away from a GP without losing the rule.
+- **Considered.** For C-1: blocking approval when the role check fails (simplest, but a real deadline
+  leaves the calendar each time the model gets the role wrong: 3 of 6 rules in the tuning run); and
+  accepting C-1 for the demo with no change (EC-018 then met for the stand-in path only). For C-4:
+  letting a confirm carry a reworded reason to the GP (a G2 behaviour change), and a judge card change
+  measured by one run (DL-65, EC-R10 point 3). `@system.arch` first offered "override at G2" for C-4;
+  that was wrong, because an overrule must flip the verdict, and it was withdrawn before the decision.
+- **What this does not catch.** A wrong role that passes the check (a party the document names
+  elsewhere that is not the filer) still reaches the GP; the specialist reading the role at G1 is the
+  only control for it.
+- **Not changed**: DL-39's list, DL-41 and EC-R11 (grading reads the extractor's own field, so EC-001
+  is unaffected), W-17, CR-012, the Build card and Never row, `AGENTS_MODE=stand_in`, and
+  `docs/architecture-decisions-summary.html` (frozen until after the demo).
+- **Changed**: this entry; in `sad.md` the DL-67 row, W-16, CR-007 (control and the new test T-WHO-3),
+  the CR-019 assessment, the guardrail-table H-115 row (which also corrects "no written reason is
+  required": since `d8ee686` and `07c2aaa` a reason is required) and the paragraph under the table, two
+  prompt-only rows, the role-field Known limitation and a new fact-ID row, demo script step 4, and the
+  SOQ-29 test list; `handoffs.md` H-124 (Done) and H-126 (new).
+- **Closes when**: `@backend.eng` builds it with T-WHO-3 (H-126), and `@ux.designer` re-checks the
+  rendered GP calendar on a copy that has a role-failed row, so C-1 can be closed and EC-018 recorded as
+  met for real mode.
+
 ## Audit
 
 - 2026-11-09 · persona `product-mgr` · action `update` · log created; DL-01 to DL-12 from the UX and
@@ -1906,3 +1961,4 @@ or adds to a Define document, so it is logged here as DL-13 requires.
 - 2026-12-06 · persona `project-mgr` (at the operator's instruction; this file is owned by `system-arch`) · action `update` · new DL-65: after the B9 baseline the operator fixes the extractor's role field and the applicability copy together (H-115, #287) and measures it with one tuning run, reported as one run and not a cycle (no 3-of-3, no pass claimed, not best-of, never replaces the baseline); paid from the tuning cap (60, none used) because evaluation has only 6 of 74 left; recorded after #287 merged; the tuning-run method is open (the starter accepts only `evaluation`); handoff H-116. Also an update note on DL-64 (the cap in the code is 74, H-113 #278; the live 63s in `sad.md` now say 74; H-114 closed). Docs only: no code, no real call. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction; `security.md` Open Question 6, PR #301) · action `update` · new DL-66: a CSRF token (CR-031) is required before any hosted use with real mode, a model key or real data; a stand-in-only deploy with mock data and no key may run with SEC-005 accepted; the token is still not built now (F-18 stays parked); stated plainly that no code enforces "no key on the host" while `DEPLOY_MODE` is parked. Docs only: no code, no test, no real call. `AAMAD_TARGET_RUNTIME=crewai`.
 - 2026-12-06 · persona `system-arch` (at the operator's instruction; final docs update) · action `update` · recorded the final state of `main` in the log: an Update note on DL-63 (review routing is a designed next step and an accepted gap, Future Work F-20; the decision itself is unchanged), an Outcome note on DL-65 (`RUN-20261206-6`: EC-001 3 of 6, EC-002 10 of 12, the role check flagged `OBL-04`, `05` and `06`; one run, not a cycle; how it was started is not yet recorded) and an Update note on DL-66 (the stand-in-only deploy was made: no key and no CrewAI on the host, a start-up guard, the `Secure` cookie, security headers; the application still has no refusal of its own, so `DEPLOY_MODE` and CR-031 stay parked). No new decision was taken: every figure is copied from `qa.md`, `evals.md`, `deploy.md`, `security.md` and `handoffs.md`, none re-measured. Docs only: no code, no test, no prompt, no eval change, no database opened, no model call. `AAMAD_TARGET_RUNTIME=crewai`.
+- 2026-12-11 · persona `system-arch` (at the operator's instruction; H-124 from `@ux.designer`) · action `update` · new DL-67: a failed H-115 role check at G1 asks for "who files" as a silent source does, so the model's role text never reaches a GP (not yet built, H-126 to `@backend.eng`); a fact ID in the judge's reasoning (C-4) is an accepted known limit. Docs only; no code, no prompt, no model call
