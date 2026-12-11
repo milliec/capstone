@@ -343,7 +343,7 @@ has reached its second approval step (G2). A review that stopped earlier, or an 
 - **Late calls (EC-010, EC-012):** a call that finished after the step had already been stopped is
   still counted, and the report says how many seconds and dollars were late.
 - **Saved reports** go to `project-context/2.build/logs/<review ID>/`, one new numbered file each
-  time. That folder is not git-ignored, so check `git status` before you commit.
+  time. That folder is git-ignored, so the reports are never committed by accident (SEC-002).
 
 More detail: [`setup.md`](project-context/2.build/setup.md#grade-a-finished-run-b8-slices-1-and-2-h-070)
 and [`qa.md`](project-context/2.build/qa.md).

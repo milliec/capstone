@@ -19,7 +19,7 @@
 {%- if v.verdict == "unsure" %}
   {#- AI can't tell: no Confirm (ux.md page 5, U5, H-017). -#}
   <fieldset>
-    <legend>{% if v.missing_fact is defined and v.missing_fact %}Nobody has confirmed {{ v.missing_fact }}. {% endif %}Should this rule go on the calendar?<span class="sr"> {{ v.obligation_name }}</span></legend>
+    <legend>{% if v.missing_fact is defined and v.missing_fact %}{% set mf = v.missing_fact.strip().rstrip('.') %}{# lower-case a sentence's first letter ("Whether"), never an acronym ("CNMV"); drop its full stop #}Nobody has confirmed {{ (mf[:1]|lower ~ mf[1:]) if mf[1:2].islower() else mf }}. {% endif %}Should this rule go on the calendar?<span class="sr"> {{ v.obligation_name }}</span></legend>
     <div class="opts">
       <label class="opt"><input type="radio" name="decision" value="decide" data-answer="add"> Yes, add it until someone confirms</label>
       <label class="opt"><input type="radio" name="decision" value="decide" data-answer="leave"> No, leave it off</label>
