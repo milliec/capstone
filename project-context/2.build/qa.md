@@ -120,6 +120,27 @@ The evaluation tests sit in `tests/tier2/` because the SAD places T-MAP-1 there 
 evaluation tests as "not yet tiered" (SOQ-29); Tier 2 runs in CI but does not block a merge. T-MAP-1
 **must** pass before the first evaluation run (Build card): it does.
 
+### CI on every pull request (H-119, 2026-12-11)
+
+`.github/workflows/ci.yml` runs two jobs on every pull request and on every push to `main`. Neither holds a
+model key; both run stand-in only.
+
+| Job | What it runs | What a pass proves | Blocks a merge? |
+|---|---|---|---|
+| `checks` | install from `requirements.lock` (hashes enforced), `ruff`, Tier 1 tests and the answer key, Tier 2 tests (`continue-on-error`), `aamad validate` | the app and its tests are sound | **Yes** (Tier 2 inside it does not, until promoted) |
+| `host-build` (added in #305) | install `requirements-host.lock` only (hashes enforced, no CrewAI), run `scripts/check_host_env.py`, start the app, run `scripts/smoke_host.sh` | the hosted stand-in copy still builds, passes its start-up guard and answers | **Yes, the same as `checks`** (QA's view, below) |
+
+**Why `host-build` should block.** (1) It is the only check that the host recipe still works (HOST-6 in
+`deploy.md`); `checks` installs the full lock, so a broken host lock would pass `checks`. (2) Render deploys a
+commit on `main` only when every check passes (`autoDeployTrigger: checksPass`), so a red `host-build` merged into
+`main` would quietly freeze the hosted copy on its previous deploy. (3) It is fast (23 seconds on #334) and calls
+nothing outside the runner except the package index, so a red result is a real finding, not noise.
+
+**How "blocks" works today.** Not by GitHub. On 2026-12-11 `main` had no branch protection and no ruleset (read
+with `gh api`, nothing changed), so GitHub lets a pull request merge with a red job. "Blocks" means the agreed rule:
+**do not merge while either job is red.** Making GitHub enforce it (require `checks` and `host-build` to pass
+before merging into `main`) is a repository setting: the operator's decision, with `@devops.eng`. Not changed here.
+
 ## Defects and findings
 
 | ID | What | Severity | Owner |
@@ -460,3 +481,4 @@ security finding came out of this QA read.
 - 2026-12-06 · persona `qa-eng` · action `qa` + `log-defects` (DL-65, the one tuning run after the B9 baseline, `RUN-20261206-6`, commit `4124327`; operator's request) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` for my checks; the operator made the real run · read the saved Stage A report from the operator's `tuning` log folder; ran `check_responsible_role` and `check_applicability_copy` on its values against the mock paragraphs (read-only; no database, no page). New section "Tuning run after the B9 baseline (DL-65): one run, not a cycle"; F-7 added. Result: EC-001 3 of 6, EC-002 10 of 12 (operator), the role code check fails OBL-04, 05, 06 (operator confirmed the flags on the G1 page; my re-run agrees). No baseline figure, threshold, grader, prompt or code changed. No model call, no real key, no paid call by this persona; no raw report or trace committed. `*verify-change` and the `@security.eng` recommendation are still not made.
 - 2026-12-06 · persona `qa-eng` · action `verify-change` + `log-defects` (operator: "record the misses as findings and run *verify-change"; `main` at `d901dc9`) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · ran the full suite (1142 passed, 123 subtests, 0 failed), `ruff check backend tests` (clean), `npm run test:visual` (5 passed) and the real-name scan (empty); read the `backend/` diff from `f31848f` to `main`. No database opened, no `.env` read, no model call, no real key, no paid call; no code, prompt, grader, key, threshold or snapshot changed. New: F-8 (EC-001), F-9 (EC-002) and F-10 (EC-004) recorded as findings, and the section "Verification: B8 and B9 on `main`" with its checklist. Result: pass for what is built, with five items open (the three findings, the `call limit` retry test with B13b, the new pages not judged by a person, B10, F-4 and F-7). Handover to `@security.eng` confirmed by the operator and raised as H-117. `*run-evals` is not re-run; the 6 evaluation calls left are unspent.
 - 2026-12-11 · persona `qa-eng` · action `test-unit` + `test-integration` (H-118, SEC-010: the two tests the SAD names that did not exist) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · new Tier 1 files `tests/tier1/test_model_output_shown_as_text.py` (CR-015's display test: HTML added to the extractor's rule name, the verifier's flag explanation and the judge's reasoning is stored as written and shown escaped on G1, G2, G3 and the GP calendar, month and list views) and `tests/tier1/test_verifier_changes_no_row.py` (CR-006, AM T-08: each row is identical just before and just after every verifier call, and every stored field equals what the extractor or code wrote, version 1, demo row on). Four deliberate breaks, each caught, each file restored identical: escaping off for every page; `|safe` on the judge's reasoning only; the verifier editing the row it is given; stage A changing a flagged row after the verifier returns. Full suite 1210 passed, 0 failed; `ruff check backend tests` clean; real-name scan empty. No app code, template, snapshot or SAD changed; no database under `data/` opened; no model call, no real key, no paid call. H-118's Outcome filled; closing SEC-010 is `@security.eng`'s.
+- 2026-12-11 · persona `qa-eng` · action `update` (H-119, SEC-012 and the `host-build` CI job; operator's request) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · part (1), PR #334: the H-091 to H-094 Security row now says three `except Exception` in `backend/`, all failing closed. Part (2): new subsection "CI on every pull request (H-119)" under "Whole-repository test state" records both CI jobs and QA's view that `host-build` should block a merge as `checks` does. Found while checking: `main` has no branch protection and no ruleset, so "blocks" is an agreed rule, not one GitHub enforces; read with `gh api` only, no setting changed (operator's decision, with `@devops.eng`). Docs only; no code, test, workflow or database touched; no model call.
