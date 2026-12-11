@@ -34,18 +34,18 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
+### H-126: Build DL-67: a failed H-115 role check at G1 asks for "who files", as a silent source does
+- From: @system.arch (H-124, operator decision 2026-12-11)   To: @backend.eng   Date: 2026-12-11
+- Touches: `backend/services/decisions.py` (`get_g1_view` `needs_who_files`, `decide_row`), `backend/evaluation/scripted_gates.py` (`decide_g1`), the G1 template if its wording assumes "the source does not say"; SAD DL-67, CR-007 (T-WHO-3), W-16
+- Ask: (1) A model row whose H-115 role check fails gets `needs_who_files` and the same picker as a silent row; approving it needs a choice from `FILING_PARTIES` (`WHO_FILES_REQUIRED`, `VALIDATION` as today) and stores it, so the GP calendar shows the choice, never the row's role text. Work the check out on approve from stored data, as `_code_flags` already does; store nothing new. The flag's written reason stays required. (2) The scripted G1 must answer when the service asks (answer key §5, else "not known"), or evaluation runs will be refused. (3) Add T-WHO-3 as the SAD's CR-007 describes. If the G1 page's text around the picker needs new words, ask `@ux.designer`.
+- Why: the covered party shown as "Who files" is the one open CR-019 finding (C-1); EC-018 is not met for a real-mode demo until it is built and re-checked.
+- Outcome: (the owner fills this in)
+
 ### H-125: GP calendar "Who files" wording: proper nouns lower-cased, and "not known" instead of "Not confirmed"
 - From: @ux.designer (CR-019 copy review, H-123)   To: @backend.eng   Date: 2026-12-11
 - Touches: `backend/services/calendar.py` (`_entries`, `who_files_label`); `2.build/ux.md` page 7 item 7; SAD W-16; `2.build/ux-review.md` section 7, C-2 and C-3
 - Ask: (1) Capitalise only the first letter of the role text, so "CNMV", "Part II" and "Spain" keep their case (`str.capitalize()` lower-cases the rest). (2) When the specialist chose "Not known" at G1, show "Not confirmed", as ux.md page 7 and W-16 say (today the stored value "not known" is printed, also in the Due next card as "filed by not known").
 - Why: both are on the General Partner's calendar; (2) was read from source and not rendered, so please confirm it on a page.
-- Outcome: (the owner fills this in)
-
-### H-124: CR-019: "Who files" on the GP calendar can show who the rule covers, which reads as a registration status
-- From: @ux.designer (CR-019 copy review, H-123)   To: @system.arch   Date: 2026-12-11
-- Touches: SAD CR-019, EC-018, W-16 ("Who"), DL-39; H-115's role check (`backend/domain/copy_check.py`, G1 in `backend/services/decisions.py`); `2.build/ux-review.md` section 7, C-1 and C-4
-- Ask: Please decide what should happen when the H-115 role check fails at G1. Today the specialist can only approve (the covered party, for example "Foreign undertakings for collective investment registered with the cnmv for marketing in spain", then appears as "Who files" to the General Partner) or reject the whole rule; "Who files" is asked only when the source names nobody. My recommendation: treat a failed role like a silent source, so the specialist must choose "Who files" (DL-39 list) and the covered party never reaches the GP. Also, for the judge card: C-4, the judge sometimes writes a fact ID ("FACT-01 states …") into reasoning a GP reads.
-- Why: seen on the local live calendar (`RUN-20261206-1`, three rules); it is the one open CR-019 finding, so EC-018 is not met for a real-mode demo until it is fixed or the operator accepts it.
 - Outcome: (the owner fills this in)
 
 ### H-121: G3 "Why" column is about 70 px wide, so a full reason makes each row very tall
@@ -165,6 +165,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
      One entry per difference row. Nothing in docs/prototype overrides sad.md until the owner decides. -->
 
 ## Done
+
+### H-124: CR-019: "Who files" on the GP calendar can show who the rule covers, which reads as a registration status
+- From: @ux.designer (CR-019 copy review, H-123)   To: @system.arch   Date: 2026-12-11
+- Touches: SAD CR-019, EC-018, W-16 ("Who"), DL-39; H-115's role check (`backend/domain/copy_check.py`, G1 in `backend/services/decisions.py`); `2.build/ux-review.md` section 7, C-1 and C-4
+- Ask: Please decide what should happen when the H-115 role check fails at G1. Today the specialist can only approve (the covered party, for example "Foreign undertakings for collective investment registered with the cnmv for marketing in spain", then appears as "Who files" to the General Partner) or reject the whole rule; "Who files" is asked only when the source names nobody. My recommendation: treat a failed role like a silent source, so the specialist must choose "Who files" (DL-39 list) and the covered party never reaches the GP. Also, for the judge card: C-4, the judge sometimes writes a fact ID ("FACT-01 states …") into reasoning a GP reads.
+- Why: seen on the local live calendar (`RUN-20261206-1`, three rules); it is the one open CR-019 finding, so EC-018 is not met for a real-mode demo until it is fixed or the operator accepts it.
+- Outcome: **Done.** 2026-12-11, `@system.arch` (at the operator's instruction, branch `system-arch/h124-who-files-failed-role`). Recorded as **DL-67** in `sad.md` and `decision-log.md`. **C-1 (your recommendation, the operator's choice):** when the H-115 role check fails, approving the rule needs a "who files" choice from the DL-39 list, as for a silent source, so the model's role text never reaches the GP; the flag still needs its written reason; nothing new is stored. Changed: W-16, CR-007 (new test T-WHO-3), the guardrail-table H-115 row, two prompt-only rows, the role-field Known limitation, demo step 4. **Not yet built:** H-126 to `@backend.eng`. **C-1 closes**, and EC-018 can be recorded as met for real mode, when you re-check the rendered calendar on a copy with a role-failed row. **C-4:** accepted as a known limit (new Known limitations row). At G2 a confirm always shows the judge's wording and an overrule must flip the verdict, so nothing removes a fact ID from a correct verdict today; no card change. **Also corrected:** the guardrail table said a code flag needs no written reason; since `d8ee686` and `07c2aaa` it does. The CR-019 assessment now says the copy review is recorded. No code, no prompt, no model call.
 
 ### H-123: CR-019 copy review of the General Partner pages, once #318 is merged
 - From: @devops.eng (user guide, 2026-12-11), raised at the operator's request   To: @ux.designer   Date: 2026-12-11
