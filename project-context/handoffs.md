@@ -34,6 +34,48 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
+### H-123: CR-019 copy review of the General Partner pages, once #318 is merged
+- From: @devops.eng (user guide, 2026-12-11), raised at the operator's request   To: @ux.designer   Date: 2026-12-11
+- Touches: `2.build/ux.md` page 7 and section 8; SAD CR-019, EC-018; `security.md` Open Question 7
+- Ask: Read the General Partner's calendar (Month, Year and List views) and check that no wording implies a permission or gives advice (CR-019). Do it after #318 merges: from then on each entry's "Why" carries the judge's reasoning or the specialist's G2 reason (SAD W-17), which is new GP-facing text.
+- Why: CR-019 is the one Control Register row still open on the live copy (`deploy.md` section 4), and #318 adds text the GP reads.
+- Outcome: (the owner fills this in)
+
+### H-122: sad.md W-16 says reasoning is never sent to the GP view; W-17 says the GP reads the confirmed reasoning
+- From: @backend.eng (#318, 2026-12-11), raised at the operator's request   To: @system.arch   Date: 2026-12-11
+- Touches: `1.define/sad.md` W-16, W-17, CR-012
+- Ask: Please reconcile the two rows. W-16 says "draft, flag and reasoning data are never sent to it (CR-012)". W-17 says the GP sees the reasoning of whoever made the final G2 decision, which #318 builds (`backend/services/calendar.py`, `_final_reasons`). Presumably W-16 means unconfirmed reasoning; if so, say so. If W-16 is right as written, #318 must not merge: say so on #318.
+- Why: a reviewer reading W-16 alone would think #318 breaks CR-012.
+- Outcome: (the owner fills this in)
+
+### H-121: G3 "Why" column is about 70 px wide, so a full reason makes each row very tall
+- From: @backend.eng (#318, 2026-12-11), raised at the operator's request   To: @frontend.eng   Date: 2026-12-11
+- Touches: `backend/web/static/` stylesheet, `pages/publish.html`; snapshots `06-publish-*`
+- Ask: Give G3's "Why (the General Partner sees this)" column a sensible minimum width (stylesheet only). Ideally on #318's branch before its snapshots are recorded, so they are recorded once. Check the GP List view at 360 px too.
+- Why: #318 puts the reason in that column; at 1280 px a two-sentence reason runs to about 15 lines.
+- Outcome: (the owner fills this in)
+
+### H-120: SEC-003 and SEC-008, the parts still open after the deploy
+- From: @security.eng (status update, 2026-12-11), raised at the operator's request   To: @devops.eng   Date: 2026-12-11
+- Touches: `scripts/new-session.sh`; `.github/workflows/ci.yml`; `2.build/security.md` SEC-003, SEC-008 ("Status since this assessment")
+- Ask: (1) SEC-003: make `new-session.sh` set mode 600 on each `.env` copy it makes. (2) SEC-008: pin `actions/checkout` and `actions/setup-python` by commit hash instead of tag, in both jobs.
+- Why: both rows are "partly closed": the operator's `chmod` and the lock file are done, these two steps are not.
+- Outcome: (the owner fills this in)
+
+### H-119: qa.md: the "except Exception" count (SEC-012) and the `host-build` CI job
+- From: @security.eng and @devops.eng (2026-12-11), raised at the operator's request   To: @qa.eng   Date: 2026-12-11
+- Touches: `2.build/qa.md` (verification section); `2.build/security.md` SEC-012; `3.deliver/deploy.md` section 2 (`host-build`)
+- Ask: (1) SEC-012: qa.md says "One `except Exception`"; there are three (`backend/runtime/crews.py`, `backend/runtime/stages.py`, `backend/evaluation/scripted_gates.py`), all failing closed. Correct the sentence. (2) Record the `host-build` CI job (added in #305) in qa.md's view of CI, and say whether it should block a merge as `checks` does.
+- Why: wording only for (1); for (2), `deploy.md`'s Audit asks for this handoff and it was never raised.
+- Outcome: (the owner fills this in)
+
+### H-118: SEC-010, two tests the SAD names that do not exist yet
+- From: @security.eng (status update, 2026-12-11), raised at the operator's request   To: @qa.eng   Date: 2026-12-11
+- Touches: `tests/tier1/`; SAD CR-015, CR-006 (AM T-08); `2.build/security.md` SEC-010
+- Ask: Add two small Tier 1 tests: (1) CR-015: model output containing HTML is shown as text on G1, G2 and the GP calendar; (2) CR-006: the verifier's stage leaves every stored row exactly as it was (before and after).
+- Why: the behaviour is right (B10 probes), but the evidence the SAD promises is missing, and `deploy.md` marks CR-006 "evidence thin".
+- Outcome: (the owner fills this in)
+
 ### H-086: `--tally` counts the pre-flight line inside the extractor's first unit, so its extractor time and cost read high
 - From: @qa.eng (spike report, 2026-11-23)   To: @backend.eng   Date: 2026-11-23
 - Touches: `backend/runtime/spike_tally.py`, `build_units` (the unit's `seconds` and `recorded` are sums over every line of a unit, line 1 included); `2.build/spike-report.md` section 9 and D-1
