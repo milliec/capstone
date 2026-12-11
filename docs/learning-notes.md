@@ -522,6 +522,16 @@ what is left over instead of guessing. My first guess at a fix did not reduce th
 it went to its own handoff rather than into the feature. It's like a kitchen where each cook leaves
 one pan on the hob: nobody notices until the day there is no free ring for the next dish (H-126, H-128).
 
+**Once a check blocks merges, a flaky test stops being a nuisance and becomes a locked door.**
+The same day I turned on branch protection, a docs-only pull request was refused because one Tier 1
+test failed. The test had nothing to do with my change. Before re-running, I checked two things: had
+the same test failed the same way on `main` before my change (yes, earlier that day), and did it pass
+on my machine (6 of 6)? Only then is a re-run honest; otherwise it is just pressing the button until
+it goes green. The cause was in the test, not the app: to spy on the stage's timer it swapped out the
+timer for the whole program, so a stray timer from somewhere else got counted too. A spy should watch
+one door, not the whole street. It's like a smoke alarm that also goes off when the neighbour burns
+toast: you can't ignore it once it is wired to lock the front door, so fix what it listens to (H-130).
+
 ## 4. Data, privacy and public repositories
 
 **A public repo is published forever.** Treat anything committed as public, even if deleted later.
@@ -842,3 +852,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-11 · added one note in theme 1 (a "never" needs its exception beside it and a list, not a loose label), from H-122, and one in theme 4 (a slip that happens twice belongs in a script, not a reminder), from PR #322
 - 2026-12-11 · added one note in theme 4 (pin outside tools by commit hash, not by tag; keep the version as a comment), from H-120
 - 2026-12-11 · added one note in theme 3 (a test that fails only in the full run points to build-up across tests; count what is left over), from H-126 and H-128
+- 2026-12-11 · added one note in theme 3 (once a check blocks merges, a flaky test becomes a locked door; check `main` and a local run before re-running; a spy should watch one door), from turning on branch protection and H-130

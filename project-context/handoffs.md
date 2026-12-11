@@ -34,6 +34,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
+### H-130: Flaky Tier 1 test: `test_the_stage_timer_is_still_cancelled_after_an_error` sometimes counts a second timer
+- From: @qa.eng (found while merging #337, operator's request)   To: @qa.eng   Date: 2026-12-11
+- Touches: `tests/tier1/test_unexpected_error.py` (line 215, the `RecordingTimer` test); related H-128
+- Ask: Make the test count only the stage's own timer. It replaces `stages.threading.Timer`, which is the shared `threading.Timer` for the whole process, so any other timer made during the test is recorded too, and `assert len(made) == 1` sees 2. Likely source: a CrewAI rate-limit timer left over from an earlier test (H-128) re-arming itself during this one. Possible fixes: record only timers whose function is `stages._on_stage_time_limit`, or have `stages.py` create its timer through a name the test can replace on its own. Tests only; if `stages.py` must change, that goes to `@backend.eng`.
+- Why: it failed with `assert (2 == 1)` on CI twice on 2026-12-11 (`main` at `c055f53`, and #337), and passed on re-run and 6 of 6 times locally. With branch protection on, each flake now blocks a merge until someone re-runs the job.
+- Outcome: (the owner fills this in)
+
 ### H-128: The test suite leaks CrewAI rate-limit timer threads and is near the per-process thread limit
 - From: @backend.eng (found while building H-126, operator decision 2026-12-11)   To: @backend.eng   Date: 2026-12-11
 - Touches: `backend/runtime/crews.py` (`build_crew`, `max_rpm=MAX_RPM`; `run_step`); CrewAI 1.15.35 `utilities/rpm_controller.py`; the real-mode tests against the fake (`tests/tier2/test_evaluation_*`, `tests/tier1/test_evaluation_hand_decision.py`); SAD §2 `max_rpm` 30 (DL-56)
