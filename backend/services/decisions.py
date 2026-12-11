@@ -107,8 +107,9 @@ def _decided_line(d: sqlite3.Row) -> dict:
             "reason": d["reason"]}
 
 
-def _code_flags(conn: sqlite3.Connection, run_id: str, records) -> dict[str, list[str]]:
-    """H-115: the two "copy the wording exactly" checks for each model row, as short sentences.
+def _code_checks(conn: sqlite3.Connection, run_id: str,
+                 records) -> dict[str, tuple[list[str], bool]]:
+    """H-115: the two checks for each row, as (the failed checks' sentences, did the ROLE check fail?).
 
     Derived here from the stored row and the run's stored paragraphs, never stored (like the open
     question below), so no table is added. Code decides; a failure only FLAGS the row for the
@@ -120,15 +121,16 @@ def _code_flags(conn: sqlite3.Connection, run_id: str, records) -> dict[str, lis
                           "WHERE run_id = ?", (run_id,)):
         by_document.setdefault(p["document_id"], {})[p["paragraph_id"]] = p["paragraph_text"]
     own = {pid: text for document in by_document.values() for pid, text in document.items()}
-    flags: dict[str, list[str]] = {}
+    flags: dict[str, tuple[list[str], bool]] = {}
     for r in records:
         if r["origin"] != "model":
-            flags[r["row_id"]] = []
+            flags[r["row_id"]] = ([], False)
             continue
         applicability = check_applicability_copy(r["applicability_rule"], r["source_paragraph_id"], own)
         role = check_responsible_role(r["responsible_role"], r["applicability_rule"],
                                       by_document.get(r["document_id"], {}))
-        flags[r["row_id"]] = [c.mismatch for c in (applicability, role) if not c.passed]
+        flags[r["row_id"]] = ([c.mismatch for c in (applicability, role) if not c.passed],
+                              not role.passed)
     return flags
 
 
@@ -154,7 +156,8 @@ def get_g1_view(conn: sqlite3.Connection, run: dict) -> dict:
            LEFT JOIN row_decisions d ON d.row_id = r.row_id
            WHERE r.run_id = ? ORDER BY r.rowid""", (run["run_id"],)).fetchall()
     # B7: demo rows whose approval has been refused at least once (their audit entries).
-    code_flags = _code_flags(conn, run["run_id"], records)
+    checks = _code_checks(conn, run["run_id"], records)
+    code_flags = {row_id: messages for row_id, (messages, _) in checks.items()}
     blocked = {b["subject_id"] for b in conn.execute(
         "SELECT DISTINCT subject_id FROM audit_log WHERE run_id = ? AND refusal_code = ?",
         (run["run_id"], "DEMO_ROW_NOT_APPROVABLE"))}
@@ -187,7 +190,12 @@ def get_g1_view(conn: sqlite3.Connection, run: dict) -> dict:
             # refusal in decide_row, so the page shows the reason box whenever the server asks.
             "flags": flags, "has_flag": bool(flags or code_flags[r["row_id"]]),
             "code_flags": code_flags[r["row_id"]],              # H-115, from code, not the AI checker
-            "needs_who_files": r["responsible_role"] == SOURCE_SILENT,
+            # The source names nobody: the card says "Not stated in source".
+            "source_silent": r["responsible_role"] == SOURCE_SILENT,
+            # "Who files" must be chosen when the source names nobody, OR (DL-67) when the H-115
+            # role check failed, so a role that says who the rule COVERS never reaches the GP.
+            "needs_who_files": (r["responsible_role"] == SOURCE_SILENT
+                                or checks[r["row_id"]][1]),
             "filing_parties": FILING_PARTIES,
             "open_question": open_questions.get((r["source_paragraph_id"], r["recipient_code"]),
                                                 False),
@@ -211,9 +219,9 @@ def decide_row(conn: sqlite3.Connection, *, row_id: str, version: int, decision:
     """Approve or reject one row at G1, once (CR-005, CR-007, CR-009). Returns the row's run ID.
 
     Approve needs: a quote check that passed (QUOTE_CHECK_FAILED); a business-day rule
-    (BUSINESS_DAY_RULE_REQUIRED); a filing party when the source is silent and one the page offers
-    (WHO_FILES_REQUIRED, VALIDATION); and a reason when the rule is flagged, by the verifier or by
-    the H-115 code checks (REASON_REQUIRED).
+    (BUSINESS_DAY_RULE_REQUIRED); a filing party the page offers when the source is silent or the
+    H-115 role check failed (WHO_FILES_REQUIRED, VALIDATION; DL-67); and a reason when the rule is
+    flagged, by the verifier or by the H-115 code checks (REASON_REQUIRED).
     Reject needs a reason. The fields of the answer not chosen are ignored (DL-48).
     """
     row = conn.execute(
@@ -253,17 +261,21 @@ def decide_row(conn: sqlite3.Connection, *, row_id: str, version: int, decision:
             refuse_here("QUOTE_CHECK_FAILED", para_id=row["source_paragraph_id"])
         if business_day_rule not in BUSINESS_DAY_RULES:
             refuse_here("BUSINESS_DAY_RULE_REQUIRED")
-        silent = row["responsible_role"] == SOURCE_SILENT
-        if silent and not (who_files or "").strip():
+        # The H-115 code checks, worked out now from the stored row and paragraphs, as at page
+        # build (never stored, F-7).
+        code_messages, role_failed = _code_checks(conn, run["run_id"], [row])[row_id]
+        # "Who files" is asked when the source names nobody, or when the role check failed (DL-67):
+        # the specialist's choice then replaces the model's text on the GP calendar.
+        needs_who = row["responsible_role"] == SOURCE_SILENT or role_failed
+        if needs_who and not (who_files or "").strip():
             refuse_here("WHO_FILES_REQUIRED")
-        if silent and who_files not in [value for value, _ in FILING_PARTIES]:
+        if needs_who and who_files not in [value for value, _ in FILING_PARTIES]:
             refuse_here("VALIDATION", "field", field="who files")
-        # A flag from the verifier (stored) or from the H-115 code checks (worked out now, from the
-        # stored row and paragraphs, as at page build; never stored, F-7) both need a written reason.
-        flagged = bool(_flags(conn, row_id) or _code_flags(conn, run["run_id"], [row])[row_id])
+        # A flag from the verifier (stored) or from the H-115 code checks needs a written reason.
+        flagged = bool(_flags(conn, row_id) or code_messages)
         if flagged and not reason:
             refuse_here("REASON_REQUIRED", "approve_flag")
-        rule, filer = business_day_rule, (who_files if silent else None)
+        rule, filer = business_day_rule, (who_files if needs_who else None)
 
     try:
         conn.execute(

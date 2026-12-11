@@ -1254,6 +1254,40 @@ changed: restore from the backup and say so.
   review, back-dated by a day, because timestamps are to the second.
 - **Unblocks** `@qa.eng`'s H-097 PR 4b (the scripted G3 publish on `data/app.db`).
 
+### H-126: a failed role check at G1 asks for "who files" (DL-67, 2026-12-11)
+
+**What changed.** When the H-115 role check fails on a model row (the role is part of the applicability
+sentence, or a party the document does not name), approving the rule now needs a "who files" choice from
+`FILING_PARTIES`, as for a row whose source names nobody. The choice is stored in `row_decisions.who_files`,
+and the GP calendar already prefers it, so the model's role text never reaches a General Partner. The flag
+still needs its written reason. Nothing new is stored: the check is worked out from the stored row and
+paragraphs, at page build and again on approve, as before (F-7).
+
+| Where | Change |
+|---|---|
+| `backend/services/decisions.py` | `_code_flags` became `_code_checks`: per row, the failed checks' sentences **and** whether the role check failed. The G1 view gains `source_silent`; `needs_who_files` is now "silent or role check failed". `decide_row` asks for "who files" (`WHO_FILES_REQUIRED`, `VALIDATION`) in both cases and stores it |
+| `pages/check_rules.html` | "Who files, as the source says" uses `source_silent`, so a failed role still shows the AI's text (in the flag look), not "Not stated in source" |
+| `parts/decision_rule.html` | The picker's heading: "The source doesn't say." for a silent source, "The AI's answer didn't pass the check." for a failed role (**draft wording**, H-127 to `@ux.designer`) |
+| `backend/evaluation/scripted_gates.py` | The scripted G1 reads what approving each rule needs from the G1 view (`needs_who_files`, `has_flag`) instead of working it out itself. It answers "who files" (table party, else "not known") **and the code flag's reason**. The second part closes a gap that predates DL-67: since `d8ee686` a code-flagged row needed a reason, and the script gave one only for the verifier's flags |
+
+**Tests.** `tests/tier1/test_who_files_failed_role.py` (T-WHO-3, four tests: the picker and the card, no
+choice when the role passes and none on the demo row, the refusals and the stored choice, and the GP
+calendar showing the choice in Month, Year and List). `tests/tier2/test_evaluation_scripted_gates.py`
+gains one test: the tuning run's mistake on OBL-04 and OBL-06, answered "not known" and "Tax advisor",
+each with a reason, through G3. **Each new test was run against the old code and failed.** Full suite
+1215 passed, 0 failed; `ruff` clean; visual check 5 of 5 (no stand-in rule fails the role check, so no
+page changes in the snapshots).
+
+**Not changed.** The calendar's "Not known" label and the lower-casing (H-125); grading (EC-001, EC-R11
+read the extractor's own field); the copy checks themselves. A wrong role that passes the check is still
+not caught by code. **An approved row from before this change** whose role failed and has no stored choice
+now shows "Not known" on the calendar instead of the model's text (the calendar's existing fallback).
+
+**Found on the way (not fixed here, H-128).** The test suite leaks CrewAI rate-limit timer threads (about
+3,770 live at the end; the macOS limit is about 4,096). With the new scripted-gates test, one unrelated test
+(`test_trace_export.py`) failed with "can't start new thread" on some local runs and passed on others. It
+predates H-126; the operator chose a separate handoff.
+
 ## Pattern Decision compliance
 
 No agent loop, no retrieval over live state, no side-effecting tool. **Stand-in mode (the default)
@@ -1543,3 +1577,4 @@ never read the "Decides" column, test notes or amendments (T-LEAK-1, loader half
 - 2026-11-24 · persona `backend-eng` · `sync-docs` (after H-099) · Doc sync: one sentence in `backend.md` (the `get_published_calendar` row, "Newest publication is live") corrected as part of the change; no other allowlisted doc states the old rule.
 - 2026-12-06 · persona `backend-eng` · `develop-be` (H-113, wording part; the constant was PR #278) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · operator instruction "H-113". Replaced the wording that still said 63 after the cap moved to 74 (qa.md F-5): the refusal text in `copy_calls.py` (2 lines) and the void-rule step in `void_rule.py` (both shown to the operator), the comments in `harness.py`, `copy_calls.py`, `run_starter.py`, `stages.py`, and 2 test docstrings; the void-rule test now asserts "74". The "three runs = 63" comments now say 63 of the cap of 74, the other 11 spent by the stopped first run (H-114). Text only, no logic. Checks: `ruff check backend tests` clean; Tier 1 and Tier 2: 1072 passed. No database opened, no model call, no real key. LLM, temperature and max-token controls: none resolved (no model call). Branch `backend-eng/eval-cap-74-wording`, own worktree.
 - 2026-12-06 · persona `backend-eng` · `sync-docs` (after H-113 wording) · Doc sync: no updates. No allowlisted descriptive doc states the 63 cap; the one "about 63" in `backend.md` is the spike plan's history and stays true as history.
+- 2026-12-11 · persona `backend-eng` · `develop-be` (H-126, DL-67) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · operator instruction "handoff H-126". A failed H-115 role check at G1 now asks for "who files"; the scripted G1 reads what is asked from the G1 view and also gives the code flag's reason. T-WHO-3 (4 tests) and one scripted-gates test, each failing on the old code. Full suite 1215 passed; ruff clean; visual 5 of 5. No model call. Worktree `capstone-worktrees/backend.eng`, made with `scripts/new-session.sh`.

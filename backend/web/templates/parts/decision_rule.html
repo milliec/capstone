@@ -40,7 +40,8 @@
 
     {%- if needs_who %}
     <fieldset aria-describedby="{{ p }}-who-hint">
-      <legend>Who files this? The source doesn't say.</legend>
+      {#- DL-67: also asked when the role check failed, so the heading must not say the source is silent. -#}
+      <legend>Who files this? {{ "The source doesn't say." if r.source_silent else "The AI's answer didn't pass the check." }}</legend>
       <div class="opts">
         {%- for value, label in parties %}
         <label class="opt"><input type="radio" name="who_files" value="{{ value }}"> {{ label }}</label>

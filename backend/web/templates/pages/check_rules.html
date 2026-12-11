@@ -157,7 +157,7 @@
           {#- Marked when a code flag is about the role. The role check's sentence starts with "The role" (backend/domain/copy_check.py); the applicability flags do not, and that sentence is not a field on this card. -#}
           {%- set wf = namespace(flagged=false) %}
           {%- for message in (r.code_flags if r.code_flags is defined else []) %}{% if message.startswith("The role") %}{% set wf.flagged = true %}{% endif %}{% endfor %}
-          <dt{{ ' class="flagged"'|safe if wf.flagged }}>Who files, as the source says</dt><dd{{ ' class="flagged"'|safe if wf.flagged }}>{{ "Not stated in source" if r.needs_who_files else r.responsible_role }}</dd>
+          <dt{{ ' class="flagged"'|safe if wf.flagged }}>Who files, as the source says</dt><dd{{ ' class="flagged"'|safe if wf.flagged }}>{{ "Not stated in source" if r.source_silent else r.responsible_role }}</dd>
           <dt>Weekend or holiday, as the source says</dt><dd>{{ L.BDR_SOURCE_WORDS.get(r.business_day_rule, r.business_day_rule) }}</dd>
         </dl>
         {%- if r.open_question is defined and r.open_question %}

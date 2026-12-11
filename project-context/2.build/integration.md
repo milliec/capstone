@@ -240,7 +240,7 @@ summary counts (rules, flags) and the **coverage view** (loaded paragraphs no ru
 
 Rules the server enforces here (not the page): a failed quote check → approval refused; a remaining flag →
 a written reason is required to approve; a business-day rule must be chosen; "who files" must be chosen when the
-source is silent; nothing is preselected; a rule is decided once; the demo rule can only be rejected. **If stage
+source is silent or the H-115 role check failed (DL-67); nothing is preselected; a rule is decided once; the demo rule can only be rejected. **If stage
 A failed (section 4), G1 never opens**, so no half-checked rule can be approved.
 
 ## 6. Logging: what is recorded for every step
@@ -458,3 +458,4 @@ review, so the digests are only comparable **before the first new review** is st
 - 2026-11-24 · persona `integration-eng` · action `log-integration` · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · added section 9, the proposal for how an existing database gets the two new failure reasons, **tested on copies only** (a read-only `.backup` of `data/app.db`, in the scratchpad, outside the repository). `data/app.db` (`29068e84…`) and `data/spike.db` (`32376900…`) had the same SHA-1 before and after, and were opened read-only. **Documentation only; no change in `backend/`, no model call, no key.**
 - 2026-11-24 · persona `integration-eng` · action `log-integration` · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · recorded D-5 (section 9 approved; the real `data/app.db` is migrated after the operator's backup), wrote 9.6 (the content-digest baseline for `@qa.eng`, read-only: `units`, `trace`, `audit_log` from the real file and the rest from the backup copy), and raised H-098. `data/app.db` (`29068e84…`) and `data/spike.db` (`32376900…`) were opened read-only and had the same SHA-1 before and after. **Documentation only; no change in `backend/`, no model call, no key.**
 - 2026-11-24 · persona `integration-eng` · action `log-integration` · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · updated the Status line (P-3 built in #213, P-5 built in #214, on top of #211 and #212) and closed open questions 1 and 2 in section 8's open list: Q1 answered (rewrite with rebuild fallback, decided in #209, built in #212, runs from `create_app` not `init_db`, backup taken first); Q2 answered from H-091's first test (E-11 reproduced, `ModelNotSet`, #213). Facts read from `backend.md` and `git log` only. **Documentation only; no code, no model call, no key; `data/spike.db` and `data/app.db` not opened.**
+- 2026-12-11 · persona `backend-eng` · `sync-docs` (after H-126, DL-67; operator-approved) · "who files" sentence in the G1 server rules now includes a failed role check (`decide_row`).
