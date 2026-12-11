@@ -696,6 +696,19 @@ correctly, so the lasting fix was to use the script, not to try harder to rememb
 same slip happens twice, move the step into a tool or a checklist that runs it for you. It's like a
 design system: you don't ask people to remember the brand blue, you give them the colour token.
 
+*Later the same day, a third time.* A one-file docs fix felt too small for the script, so I made the
+worktree by hand and the hook blocked the commit again. A script only helps if it is the door people
+actually walk through, and the shortcut is most tempting when the job feels small. The next step is
+to make the hook's "BLOCKED" message name the script, so the one moment someone is stuck is also the
+moment they are told the right way. It's like a token that exists but isn't in the component library's
+picker: people grab the hex code anyway.
+
+**A note to another owner in your own log is not a handoff.** This adds to the theme 1 note on closing
+an item in its home file. The security owner did tell the deploy owner, but only in security.md's own
+log, which the deploy owner never reads. Put the message where its reader looks (here, the handoffs
+file). It's like leaving a design change in your own Figma comments and expecting the engineer to
+find it.
+
 **Name outside tools by a fixed fingerprint, not a movable label.** The automatic checks borrow two
 ready-made tools from GitHub, named by a tag like `v4`. A tag is a label the tool's authors can move to
 new code at any time, so the checks could change without anyone here changing anything. A commit hash
@@ -873,3 +886,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-11 · added one note in theme 3 (a test that fails only in the full run points to build-up across tests; count what is left over), from H-126 and H-128
 - 2026-12-11 · added one note in theme 3 (once a check blocks merges, a flaky test becomes a locked door; check `main` and a local run before re-running; a spy should watch one door), from turning on branch protection and H-130
 - 2026-12-11 · added one note in theme 1 (closing an item in its home file leaves every copy open; check whether the owner is already on it before a handoff) and one in theme 4 (a clean-up error can mean "already done"; check the end state), from #340
+- 2026-12-11 · added a follow-up to the "lesson is not a habit" note in theme 4 (third hand-made worktree; the hook's BLOCKED message should name the script) and a short note in theme 4 (a note to another owner in your own log is not a handoff; adds to the theme 1 note from #340), from PR #339
