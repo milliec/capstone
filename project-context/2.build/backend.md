@@ -1307,6 +1307,28 @@ After: 12 live, no timers, 1215 passed.
 **Not changed.** The call caps (CR-030), the cost cap (CR-017), the call timeouts and the one retry
 (DL-43), one unit at a time (DL-56).
 
+### H-125: the GP calendar's "Who files" words (W-16, 2026-12-11)
+
+**What changed.** The "Who files" label is worked out by one function, `calendar.who_files_label`, in
+place of an inline expression. Two faults from the CR-019 copy review (`ux-review.md` C-2, C-3) are fixed:
+
+| Fault | Before | After |
+|---|---|---|
+| C-2: the AI's role text | `str.capitalize()` lower-cased all but the first letter ("CNMV" printed "Cnmv") | Only the first letter is raised; names keep their capitals |
+| C-3: "Not known" chosen at G1 | The stored value "not known" was printed, also as "filed by not known" in the Due next card | "Not confirmed", as W-16 and ux.md page 7 item 7 say |
+
+A rule that needed a "who files" choice and has none (approved before DL-67) also reads "Not confirmed"
+(it was "Not known", same meaning). A chosen party is printed as stored, as before.
+
+**Tests.** `tests/tier1/test_who_files_label.py` (three tests: the first-letter rule, "Not confirmed" for
+"not known" and for a missing choice, and a full stand-in review that picks "Not known" for rule 2 and
+checks the GP calendar's Month, Year and List pages never print "not known"). All three failed on the old
+code. Full suite 1218 passed; ruff clean; visual 5 of 5 (no snapshot changed).
+
+**Not changed.** The stored values (`row_decisions.who_files` still holds "not known"); the G1 picker and
+`FILING_PARTIES`; the templates. In the Due next card the words now read "filed by Not confirmed": the
+capital is the label's own, which the card prints as it is.
+
 ## Pattern Decision compliance
 
 No agent loop, no retrieval over live state, no side-effecting tool. **Stand-in mode (the default)
@@ -1598,3 +1620,4 @@ never read the "Decides" column, test notes or amendments (T-LEAK-1, loader half
 - 2026-12-06 · persona `backend-eng` · `sync-docs` (after H-113 wording) · Doc sync: no updates. No allowlisted descriptive doc states the 63 cap; the one "about 63" in `backend.md` is the spike plan's history and stays true as history.
 - 2026-12-11 · persona `backend-eng` · `develop-be` (H-126, DL-67) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · operator instruction "handoff H-126". A failed H-115 role check at G1 now asks for "who files"; the scripted G1 reads what is asked from the G1 view and also gives the code flag's reason. T-WHO-3 (4 tests) and one scripted-gates test, each failing on the old code. Full suite 1215 passed; ruff clean; visual 5 of 5. No model call. Worktree `capstone-worktrees/backend.eng`, made with `scripts/new-session.sh`.
 - 2026-12-11 · persona `backend-eng` · `develop-be` (H-128, DL-68) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · operator instruction "H-128: remove max_rpm". Removed `MAX_RPM` and `max_rpm=` from `crews.py`; the settings test asserts no `max_rpm` on the crew or the agent. Full suite before: 4,090 live threads at the end (4,078 CrewAI timers), 1 failed with "can't start new thread"; after: 12 threads, 1215 passed. No model call. Worktree `capstone-worktrees/backend-eng`, made with `scripts/new-session.sh`.
+- 2026-12-11 · persona `backend-eng` · `develop-be` (H-125, W-16) · `AAMAD_TARGET_RUNTIME=crewai` · `AGENTS_MODE=stand_in` · operator instruction "do H-125". New `calendar.who_files_label`: only the first letter of the AI's role is raised (C-2), and "not known" or a missing choice reads "Not confirmed" (C-3). Three new Tier 1 tests, each failing on the old code. Full suite 1218 passed; ruff clean; visual 5 of 5. No model call. Worktree `capstone-worktrees/backend-eng`, made with `scripts/new-session.sh`.
