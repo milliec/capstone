@@ -34,6 +34,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
+### H-129: `new-session.sh` should run `make install` itself, so a new worktree can commit
+- From: @backend.eng (H-126 and the learning-note PRs, 2026-12-11), raised at the operator's request   To: @devops.eng   Date: 2026-12-11
+- Touches: `scripts/new-session.sh` (the last lines, which only print "Next: ... make install"); `2.build/setup.md` "Persona sessions: one worktree each" (line about `make install`, once per worktree)
+- Ask: After the worktree is made and its links are in place, run `make install` inside it (and stop with a clear message if it fails), so the worktree has its own `.venv` and the git hooks are set. Keep "never share a `.venv`". Update the setup.md step to match.
+- Why: on 2026-12-11 a commit was blocked three times by a worktree that was missing a setup step (twice a worktree made by hand, once `make install` skipped after the script). The pre-commit hook rightly refuses to run without `.venv`; a step the script only prints is a step people skip.
+- Outcome: (the owner fills this in)
+
 ### H-128: The test suite leaks CrewAI rate-limit timer threads and is near the per-process thread limit
 - From: @backend.eng (found while building H-126, operator decision 2026-12-11)   To: @backend.eng   Date: 2026-12-11
 - Touches: `backend/runtime/crews.py` (`build_crew`, `max_rpm=MAX_RPM`; `run_step`); CrewAI 1.15.35 `utilities/rpm_controller.py`; the real-mode tests against the fake (`tests/tier2/test_evaluation_*`, `tests/tier1/test_evaluation_hand_decision.py`); SAD §2 `max_rpm` 30 (DL-56)
