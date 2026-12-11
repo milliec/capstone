@@ -166,6 +166,75 @@ this table is the agent's reading, not the acceptance decision.
 - Screenshots are taken from saved pages with the stylesheet beside them, so fonts load from the
   public font service; the pages render the same in the running app.
 
+## 7. CR-019 copy review: the General Partner's calendar (H-123, 2026-12-11)
+
+**Question.** Does any wording on the General Partner's calendar (Month, Year and List views) imply
+a permission or give advice (CR-019)? Checked after #318, so each entry's "Why" now carries the
+final G2 reason (W-17). The test is EC-018's: plain British English, readable by a non-lawyer, no
+advice, no reassurance or alarm, nothing that states or implies a registration or marketing is
+permitted.
+
+**Method.** Rendered, not read from source alone. The app (`main` at `e21aa87`, stand-in mode) was
+started twice on scratch databases and signed in as the General Partner:
+
+- **A. Stand-in, fresh database** (what the public site shows): the visual tests' G1 choices, all
+  five "applies" confirmed, "does not apply" confirmed, and rule 4 decided with the demo reason
+  proposed below. 22 entries, 4 "May not be required".
+- **B. A copy of the local database**, live calendar `RUN-20261206-1` (real models, mock sources):
+  22 entries, 21 "May not be required". The original database was not opened for writing.
+
+Every view's text was extracted from the served HTML, and screenshots were taken with Playwright
+Chromium at 1280 px (Month, Year, List) and 360 px (List). The G2 reasons of every published real
+run (`RUN-20261124-1` to `RUN-20261206-5`) were read from the database copy too.
+
+### 7a. What passed
+
+| Text | Where | Source | Result |
+|---|---|---|---|
+| "These dates are the specialist's approved reading of the rules. Not legal advice. Date counting hasn't yet been checked against the legal texts." | all views | template, fixed | **Pass.** Neutral, no reassurance |
+| "May not be required" label and its note ("… It does not mean that any registration or marketing is permitted.") | List; label in Month and Year | code, fixed (W-12) | **Pass.** States the doubt and denies permission in one place |
+| Rule line, for example "Event-triggered rule: due 1 month after becoming aware of the event." | List | code (`calendar.py`) | **Pass** |
+| Stand-in judge reasoning, for example "The fund is subject to Part II, so the requirement applies." | List | `stand_in/judge.yaml` | **Pass.** States a condition and a fact; no advice |
+| Real judge reasoning, every confirmed verdict in runs B (for example "The requirement applies to an undertaking subject to Part II of the law. The fund is subject to Part II.") | List | model, confirmed at G2 | **Pass** (but see C-4) |
+| Summary cards, "Due next", Year legend, sidebar ("view only · demo with mock data"), the "being prepared" message | all | template | **Pass** |
+| A confirmed "does not apply" verdict | — | — | **Pass.** No entry, so its reasoning never reaches the General Partner (checked in A and B) |
+| Month and Year views | — | — | Show no "Why" text, only name, who files and the label, so the reason risk is in List only |
+
+Only List shows a reason, and below 960 px it is the only view, so a General Partner on a phone
+always reads it (screenshot A at 360 px: the label, reason, note and source stack in that order and
+read clearly).
+
+### 7b. Findings
+
+| ID | Finding | Seen in | Severity | CR-019? | Owner |
+|---|---|---|---|---|---|
+| C-1 | **"Who files" can show who the rule covers instead of who files it.** In B, three rules show the covered party as the filer, for example "Foreign undertakings for collective investment registered with the cnmv for marketing in spain" on a "May not be required" entry. A General Partner can read that as "the fund is registered with the CNMV", which states a registration status the specialist has not confirmed, right beside the note that denies it. Since H-115 the copy check flags such a role at G1, but the specialist can only approve it with a reason (and the wrong text still reaches the calendar) or reject the whole rule; "Who files" is asked only when the source names nobody. | B, Year and List; "Due next" card would say "filed by Foreign undertakings …" | **medium** | **Yes, open** | `@system.arch` (H-124): behaviour change, SAD first |
+| C-2 | Who-files text is lower-cased after the first letter (`str.capitalize()`), so "CNMV", "Part II" and "Spain" print as "cnmv", "part ii", "spain" | B | low | No (readability) | `@backend.eng` (H-125) |
+| C-3 | When the specialist picks "Not known" at G1, the General Partner sees the stored value "not known" (lower case; "filed by not known" in the Due next card). ux.md page 7 and W-16 say "Not confirmed". Read from source; **not rendered** | source only | low | No (contract wording) | `@backend.eng` (H-125) |
+| C-4 | The real judge sometimes writes a fact ID into its reasoning ("FACT-01 states that the fund is subject to Part II." in `RUN-20261206-5`). The General Partner never sees the fund profile, so the ID means nothing to them | database, evaluation run (never shown to a GP) | low | No (readability) | `@system.arch` (judge card), noted in H-124 |
+| C-5 | Real obligation names arrive as lower-case verb phrases ("file any change to the information on their beneficial owners") | B | low | No (readability) | already the extractor's (H-115 area); no new handoff |
+| C-6 | The local live calendar (`RUN-20261206-1`) shows the G2 reason **"test."** on 21 of 22 entries. Free text is not checked, by design. Not on the public site (it starts empty) | B | low (local data) | No | operator: do not demo from this database |
+
+**Result.** Fixed wording and the stand-in path: **0 open findings.** Real mode: **1 open CR-019
+finding (C-1)**, so EC-018's "0 open findings" is **not yet met** for a real-mode demo. It is met
+once C-1 is fixed or the operator accepts it with the demo row avoided.
+
+### 7c. The G2 reason to type in the demo (SAD demo script step 7)
+
+The demo types rule 4's "unsure" reason live, and the General Partner reads it word for word, with
+the code's note after it. Proposed, as rendered in A:
+
+> **"The report is required only from funds registered with the CNMV for marketing in Spain. The
+> fund is marketed in Spain, but that registration is not confirmed."**
+
+It states the condition and the fact, like the judge's own reasoning, and leaves the doubt to the
+label and note. Avoid "Treated as applicable until confirmed (precautionary, P-1)" (the evaluation
+script's reason): "precautionary" and "P-1" are internal words (UX-019), and "treated as
+applicable" repeats the label in specialist language.
+
+The G2 hint ("Write it for a non-lawyer: state the condition and the fact. No advice.") is right
+and stays.
+
 ## Sources
 
 - `project-context/2.build/ux.md`, `frontend.md`, `style-note.md`; `docs/prototype/` mock-ups.
@@ -237,3 +306,11 @@ this table is the agent's reading, not the acceptance decision.
   touched); suite passes on all 26.
 - 2026-11-25 · persona `frontend-eng` · H-106 (evaluation review, pages 4 to 6): rendered page 6 after G3 at 1280 px only (the one existing evaluation snapshot): the line sits under the H1, above the stepper, in the note box; calendar and lists intact. Pages 3 at a step, 4, 5 and the narrow widths were checked by page tests (source), not by eye: **not visually tested**, new snapshots proposed to the operator. No high-severity finding.
 - 2026-11-26 · persona `frontend-eng` · H-104 (A2) rendered at 1280 and 360 px: pages 2, 4, 5, 6 with an evaluation review at a step, plus the page 3 at both widths. No orange "Your turn", no sidebar or phone-bar tag; the stepper says "In progress" in the brass tone; page 4 at 360 px viewed as a top crop (the full page is 11,000 px, judged by test, not by eye). **Finding (medium):** the server string "Your turn: check the rules" still shows in page 2's notice and Reviews pill, page 3's box heading and each `<title>`, which contradicts the new words beside it; handed to `@ux.designer` as H-108. Page 3 snapshots held until then.
+- 2026-12-11 · persona `ux-designer` · action `review-ui` (CR-019 copy review, H-123) · renderer:
+  the app on `main` at `e21aa87`, stand-in mode, two scratch databases (A: fresh stand-in review
+  published; B: a copy of the local database, live calendar `RUN-20261206-1`), signed in as the
+  General Partner; text taken from the served HTML; screenshots with Playwright Chromium at 1280 px
+  (Month, Year, List) and 360 px (List), kept in the session scratchpad, not committed. Section 7:
+  fixed wording and stand-in path pass; C-1 (medium, CR-019) open, handed to `@system.arch` as
+  H-124; C-2 and C-3 (low) to `@backend.eng` as H-125. No application code changed; no model call;
+  the local database was copied, never written.

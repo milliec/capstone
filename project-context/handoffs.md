@@ -34,11 +34,18 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
-### H-123: CR-019 copy review of the General Partner pages, once #318 is merged
-- From: @devops.eng (user guide, 2026-12-11), raised at the operator's request   To: @ux.designer   Date: 2026-12-11
-- Touches: `2.build/ux.md` page 7 and section 8; SAD CR-019, EC-018; `security.md` Open Question 7
-- Ask: Read the General Partner's calendar (Month, Year and List views) and check that no wording implies a permission or gives advice (CR-019). Do it after #318 merges: from then on each entry's "Why" carries the judge's reasoning or the specialist's G2 reason (SAD W-17), which is new GP-facing text.
-- Why: CR-019 is the one Control Register row still open on the live copy (`deploy.md` section 4), and #318 adds text the GP reads.
+### H-125: GP calendar "Who files" wording: proper nouns lower-cased, and "not known" instead of "Not confirmed"
+- From: @ux.designer (CR-019 copy review, H-123)   To: @backend.eng   Date: 2026-12-11
+- Touches: `backend/services/calendar.py` (`_entries`, `who_files_label`); `2.build/ux.md` page 7 item 7; SAD W-16; `2.build/ux-review.md` section 7, C-2 and C-3
+- Ask: (1) Capitalise only the first letter of the role text, so "CNMV", "Part II" and "Spain" keep their case (`str.capitalize()` lower-cases the rest). (2) When the specialist chose "Not known" at G1, show "Not confirmed", as ux.md page 7 and W-16 say (today the stored value "not known" is printed, also in the Due next card as "filed by not known").
+- Why: both are on the General Partner's calendar; (2) was read from source and not rendered, so please confirm it on a page.
+- Outcome: (the owner fills this in)
+
+### H-124: CR-019: "Who files" on the GP calendar can show who the rule covers, which reads as a registration status
+- From: @ux.designer (CR-019 copy review, H-123)   To: @system.arch   Date: 2026-12-11
+- Touches: SAD CR-019, EC-018, W-16 ("Who"), DL-39; H-115's role check (`backend/domain/copy_check.py`, G1 in `backend/services/decisions.py`); `2.build/ux-review.md` section 7, C-1 and C-4
+- Ask: Please decide what should happen when the H-115 role check fails at G1. Today the specialist can only approve (the covered party, for example "Foreign undertakings for collective investment registered with the cnmv for marketing in spain", then appears as "Who files" to the General Partner) or reject the whole rule; "Who files" is asked only when the source names nobody. My recommendation: treat a failed role like a silent source, so the specialist must choose "Who files" (DL-39 list) and the covered party never reaches the GP. Also, for the judge card: C-4, the judge sometimes writes a fact ID ("FACT-01 states …") into reasoning a GP reads.
+- Why: seen on the local live calendar (`RUN-20261206-1`, three rules); it is the one open CR-019 finding, so EC-018 is not met for a real-mode demo until it is fixed or the operator accepts it.
 - Outcome: (the owner fills this in)
 
 ### H-121: G3 "Why" column is about 70 px wide, so a full reason makes each row very tall
@@ -60,7 +67,7 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 - Touches: `tests/tier1/`; SAD CR-015, CR-006 (AM T-08); `2.build/security.md` SEC-010
 - Ask: Add two small Tier 1 tests: (1) CR-015: model output containing HTML is shown as text on G1, G2 and the GP calendar; (2) CR-006: the verifier's stage leaves every stored row exactly as it was (before and after).
 - Why: the behaviour is right (B10 probes), but the evidence the SAD promises is missing, and `deploy.md` marks CR-006 "evidence thin".
-- Outcome: (the owner fills this in)
+- Outcome: **Done.** 2026-12-11, `@qa.eng` (operator's request, branch `qa-eng/h118-sec010-tests`). Two Tier 1 test files, tests only, no app code changed. **(1) CR-015:** `tests/tier1/test_model_output_shown_as_text.py` adds a small piece of HTML to three fields a model writes (the extractor's rule name, the verifier's flag explanation, the judge's reasoning), runs the review through its real guardrails, gates and publish, and checks G1, G2, G3 and the GP calendar (month and list views) show it escaped and never as raw tags. It also checks the HTML was stored as written, so a pass means "escaped on display", not "removed on the way in". **(2) CR-006 (AM T-08):** `tests/tier1/test_verifier_changes_no_row.py`. The verifier runs on rows held in memory, and stage A stores its rows only when the whole stage ends (rule 9), so the test compares at two levels: a copy of each row just before and just after every verifier call, and every stored field against what the extractor (or code, for the demo row) wrote, with each row still at version 1. It runs with the demo row on and needs the stand-in flag on rule 3, so it cannot pass without a flag to "act on". **Deliberate breaks, each caught and each file restored:** escaping switched off for every page (fails at G1); `|safe` on the judge's reasoning only (fails at G2); the verifier editing the row it is given (fails: "the verifier changed ROW-…-1"); stage A changing a flagged row's business-day rule after the verifier returns (fails: "…-3.business_day_rule changed between extraction and storing"). Full suite 1210 passed, 0 failed; `ruff` clean; real-name scan empty. **For the file owners (not edited here):** SEC-010 can be closed in `2.build/security.md` (`@security.eng`); the "evidence thin" notes in `3.deliver/deploy.md` and in `sad.md` ("Evidence is thin on two rows", `@system.arch`) can now name these two files. Stand-in mode only; no model call.
 
 ### H-086: `--tally` counts the pre-flight line inside the extractor's first unit, so its extractor time and cost read high
 - From: @qa.eng (spike report, 2026-11-23)   To: @backend.eng   Date: 2026-11-23
@@ -158,6 +165,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 - Ask: (1) SEC-003: make `new-session.sh` set mode 600 on each `.env` copy it makes. (2) SEC-008: pin `actions/checkout` and `actions/setup-python` by commit hash instead of tag, in both jobs.
 - Why: both rows are "partly closed": the operator's `chmod` and the lock file are done, these two steps are not.
 - Outcome: done 2026-12-11 (branch `devops-eng/h120-sec003-sec008`). (1) `new-session.sh` runs `chmod 600` on each `.env` copy. (2) Both jobs pin `actions/checkout` to `11d5960…` (v4.4.0) and `actions/setup-python` to `a26af69…` (v5.6.0), the commits the tags pointed to, so CI behaves the same. `deploy.md` status and Audit updated. Left for `@security.eng`: mark SEC-003 and SEC-008 closed in `security.md` once this merges.
+
+### H-123: CR-019 copy review of the General Partner pages, once #318 is merged
+- From: @devops.eng (user guide, 2026-12-11), raised at the operator's request   To: @ux.designer   Date: 2026-12-11
+- Touches: `2.build/ux.md` page 7 and section 8; SAD CR-019, EC-018; `security.md` Open Question 7
+- Ask: Read the General Partner's calendar (Month, Year and List views) and check that no wording implies a permission or gives advice (CR-019). Do it after #318 merges: from then on each entry's "Why" carries the judge's reasoning or the specialist's G2 reason (SAD W-17), which is new GP-facing text.
+- Why: CR-019 is the one Control Register row still open on the live copy (`deploy.md` section 4), and #318 adds text the GP reads.
+- Outcome: **Done** 2026-12-11, `@ux.designer`, in `2.build/ux-review.md` section 7 (rendered on `main` at `e21aa87`: a fresh stand-in review and a copy of the local database's live calendar, Month, Year and List at 1280 px, List at 360 px). Fixed wording, the "May not be required" note and the stand-in and real judge reasoning pass. **One CR-019 finding is open, C-1** (medium): "Who files" can show the party a rule covers, for example "… registered with the cnmv for marketing in spain", which reads as a registration the specialist has not confirmed; raised as H-124. C-2 and C-3 (low, wording) raised as H-125. So EC-018's "0 open findings" is met for the stand-in path and not yet for a real-mode demo. A demo G2 reason for rule 4 is proposed in section 7c.
 
 ### H-122: sad.md W-16 says reasoning is never sent to the GP view; W-17 says the GP reads the confirmed reasoning
 - From: @backend.eng (#318, 2026-12-11), raised at the operator's request   To: @system.arch   Date: 2026-12-11
