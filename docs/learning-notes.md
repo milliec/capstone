@@ -511,6 +511,17 @@ annoying but safe. When you write the rule, name both mistakes ("never a confide
 when unsure"), then say which one a given test case checks and why. It's like a form field that must
 never be filled in by guessing: guessing "yes" and guessing "no" are both guesses.
 
+**A test that passes on its own but fails in the full run is often a sign of build-up, not a bad
+test.** After I added one new test, an unrelated test started failing with "can't start new thread",
+but only in the full run, and not every time; on its own it always passed. Counting showed the cause:
+each full review in the tests left a few small background tasks (threads) running, a timer from the
+agent framework that restarts itself every minute. By the end of the run about 3,800 were still alive,
+close to the computer's limit of about 4,096 per program, so one more test tipped it over. Two checks
+saved time: run the suite without my change (it passed, but was already near the limit), and count
+what is left over instead of guessing. My first guess at a fix did not reduce the count, which is why
+it went to its own handoff rather than into the feature. It's like a kitchen where each cook leaves
+one pan on the hob: nobody notices until the day there is no free ring for the next dish (H-126, H-128).
+
 ## 4. Data, privacy and public repositories
 
 **A public repo is published forever.** Treat anything committed as public, even if deleted later.
@@ -830,3 +841,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-06 · added one note in theme 2 (a "is it in the source" test is weaker than "is it the right thing"; flag versus block), from H-115
 - 2026-12-11 · added one note in theme 1 (a "never" needs its exception beside it and a list, not a loose label), from H-122, and one in theme 4 (a slip that happens twice belongs in a script, not a reminder), from PR #322
 - 2026-12-11 · added one note in theme 4 (pin outside tools by commit hash, not by tag; keep the version as a comment), from H-120
+- 2026-12-11 · added one note in theme 3 (a test that fails only in the full run points to build-up across tests; count what is left over), from H-126 and H-128
