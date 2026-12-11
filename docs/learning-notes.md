@@ -685,6 +685,20 @@ correctly, so the lasting fix was to use the script, not to try harder to rememb
 same slip happens twice, move the step into a tool or a checklist that runs it for you. It's like a
 design system: you don't ask people to remember the brand blue, you give them the colour token.
 
+*Later the same day, a third time.* A one-file docs fix felt too small for the script, so I made the
+worktree by hand and the hook blocked the commit again. A script only helps if it is the door people
+actually walk through, and the shortcut is most tempting when the job feels small. The next step is
+to make the hook's "BLOCKED" message name the script, so the one moment someone is stuck is also the
+moment they are told the right way. It's like a token that exists but isn't in the component library's
+picker: people grab the hex code anyway.
+
+**A note to another owner in your own log is not a handoff.** The security owner closed two findings
+and, in security.md's own log, wrote that deploy.md "can now name the two tests". The deploy owner
+never reads that log, so deploy.md kept saying "not closed" until the operator spotted it. When you
+change something that another person's document depends on, tell them where they look (here, the
+handoffs file), not only in your own record. It's like leaving a design change in your own Figma
+comments and expecting the engineer to find it.
+
 **Name outside tools by a fixed fingerprint, not a movable label.** The automatic checks borrow two
 ready-made tools from GitHub, named by a tag like `v4`. A tag is a label the tool's authors can move to
 new code at any time, so the checks could change without anyone here changing anything. A commit hash
@@ -853,3 +867,4 @@ bring it back. Changing visible text also touches the tests that check it and th
 - 2026-12-11 · added one note in theme 4 (pin outside tools by commit hash, not by tag; keep the version as a comment), from H-120
 - 2026-12-11 · added one note in theme 3 (a test that fails only in the full run points to build-up across tests; count what is left over), from H-126 and H-128
 - 2026-12-11 · added one note in theme 3 (once a check blocks merges, a flaky test becomes a locked door; check `main` and a local run before re-running; a spy should watch one door), from turning on branch protection and H-130
+- 2026-12-11 · added a follow-up to the "lesson is not a habit" note in theme 4 (third hand-made worktree; the hook's BLOCKED message should name the script) and one note in theme 4 (a note to another owner in your own log is not a handoff), from PR #339
