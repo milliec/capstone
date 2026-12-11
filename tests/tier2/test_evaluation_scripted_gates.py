@@ -163,6 +163,32 @@ def test_a_silent_row_with_no_party_in_the_table_is_approved_with_not_known_neve
     assert any(reason.startswith("approve (roll_forward; not known)") for reason in audit)   # OBL-01, in the log
 
 
+
+def test_a_role_that_fails_the_role_check_gets_a_who_files_answer_and_a_reason(env, spike_db, tmp_path, fake):
+    """DL-67 (H-126): the tuning run's mistake. The extractor writes each row's applicability subject into
+    the role field for OBL-04 and OBL-06. The H-115 role check fails, so the service asks for "who files"
+    and for a written reason. The script reads both from the G1 page data and answers: the table's party
+    (OBL-06), or "not known" where the table has none (OBL-04), never the answer key's party."""
+    from backend.evaluation import golden
+    key = {r.code: r for r in golden.load_golden_set().rows}
+    covered_for = {key["OBL-04"].source_paragraph_id, key["OBL-06"].source_paragraph_id}
+
+    def writes_the_covered_party(body):
+        reply = the_answer_key(body)
+        if ROLE_OF_MODEL.get(body["model"]) == "extract":
+            for row in reply.content["rows"]:
+                if row["source_paragraph_id"] in covered_for:
+                    row["responsible_role"] = row["applicability_rule"]
+        return reply
+    fake.answer_with(writes_the_covered_party)
+    code, console, conn, run = go(env, spike_db, tmp_path)
+    assert code == 0, console.text
+    assert (run["status"], run["phase"]) == ("COMPLETED", "AT_G3")
+    got = decisions_by_code(conn, run["run_id"])
+    assert got["OBL-04"]["who_files"] == scripted_gates.NOT_KNOWN               # no party in the table
+    assert got["OBL-06"]["who_files"] == "Tax advisor"                          # the table's party
+    assert got["OBL-04"]["reason"] and got["OBL-06"]["reason"]                  # the code flag's reason
+
 # --- The publish is real but never the live calendar (DL-60) ----------------------------------------
 
 def test_the_scripted_publish_is_real_but_the_general_partner_still_sees_being_prepared(

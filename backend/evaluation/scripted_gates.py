@@ -32,15 +32,16 @@ from backend.evaluation import golden, grade, stop_rules
 from backend.evaluation.stage_a import load_stage_a
 from backend.services import decisions, gates, publishing, runs
 from backend.services.auth import EVALUATION_ACTOR
-from backend.services.decisions import SOURCE_SILENT
 from backend.services.refusals import Refused
 
 # KEY §5, "Business-day rule per obligation" and "Who files per obligation". Only OBL-02, 03, 05 and 06
 # have a source that is silent about who files; OBL-01 and OBL-04 name their filer, so the table sends none.
 # BUT the service asks for a party whenever the STORED role is "not stated in source", whatever the key says
-# (RUN-20261206-2: the extractor left OBL-01 silent and the service refused). So a silent row the table has
-# no party for gets NOT_KNOWN, the service's own "Not known" choice. NEVER the answer key's party: an
-# extractor miss stays a miss in EC-001, and the script does not use the key to cover it.
+# (RUN-20261206-2: the extractor left OBL-01 silent and the service refused), and also when the stored role
+# fails the H-115 role check (DL-67). The script reads which rows it asks for from the G1 page data. So a row
+# the service asks about that the table has no party for gets NOT_KNOWN, the service's own "Not known"
+# choice. NEVER the answer key's party: an extractor miss stays a miss in EC-001, and the script does not
+# use the key to cover it.
 BUSINESS_DAY_RULE = {"OBL-01": "roll_forward", "OBL-02": "no_roll", "OBL-03": "roll_forward",
                      "OBL-04": "roll_backward", "OBL-05": "roll_backward", "OBL-06": "no_roll"}
 WHO_FILES = {"OBL-02": "Fund administrator", "OBL-03": "Fund administrator",
@@ -79,6 +80,10 @@ def decide_g1(conn: sqlite3.Connection, run_id: str) -> tuple[int, int]:
     _, stored = load_stage_a(conn, run_id)
     matched, _extra = grade.match_rows(stored, golden.load_golden_set())
     code_of = {row.row_id: code for code, row in matched.items()}
+    # What approving each rule needs, as the G1 page asks it (the same rules decide_row enforces):
+    # a "who files" choice (silent source, or a failed role check, DL-67) and a written reason
+    # (a checker flag or a code-check flag).
+    asks = {r["row_id"]: r for r in decisions.get_g1_view(conn, runs.get_run(conn, run_id))["rows"]}
     approved = rejected = 0
     for row in stored.rows:
         version = conn.execute("SELECT version FROM rows WHERE row_id = ?", (row.row_id,)).fetchone()[0]
@@ -97,9 +102,10 @@ def decide_g1(conn: sqlite3.Connection, run_id: str) -> tuple[int, int]:
                                  reject_reason=reject_reason, actor=EVALUATION_ACTOR)
             rejected += 1
             continue
-        reason = APPROVE_REASON.get(code) or (APPROVE_FLAGGED_REASON if row.flags else None)
+        ask = asks[row.row_id]
+        reason = APPROVE_REASON.get(code) or (APPROVE_FLAGGED_REASON if ask["has_flag"] else None)
         who_files = WHO_FILES.get(code)
-        if row.responsible_role == SOURCE_SILENT and not who_files:    # the service will ask: answer "not known"
+        if ask["needs_who_files"] and not who_files:    # the service will ask: answer "not known"
             who_files = NOT_KNOWN
         decisions.decide_row(conn, row_id=row.row_id, version=version, decision="approve",
                              business_day_rule=BUSINESS_DAY_RULE[code], who_files=who_files,

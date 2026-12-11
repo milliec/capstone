@@ -34,11 +34,18 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
 
 ## Open
 
-### H-126: Build DL-67: a failed H-115 role check at G1 asks for "who files", as a silent source does
-- From: @system.arch (H-124, operator decision 2026-12-11)   To: @backend.eng   Date: 2026-12-11
-- Touches: `backend/services/decisions.py` (`get_g1_view` `needs_who_files`, `decide_row`), `backend/evaluation/scripted_gates.py` (`decide_g1`), the G1 template if its wording assumes "the source does not say"; SAD DL-67, CR-007 (T-WHO-3), W-16
-- Ask: (1) A model row whose H-115 role check fails gets `needs_who_files` and the same picker as a silent row; approving it needs a choice from `FILING_PARTIES` (`WHO_FILES_REQUIRED`, `VALIDATION` as today) and stores it, so the GP calendar shows the choice, never the row's role text. Work the check out on approve from stored data, as `_code_flags` already does; store nothing new. The flag's written reason stays required. (2) The scripted G1 must answer when the service asks (answer key §5, else "not known"), or evaluation runs will be refused. (3) Add T-WHO-3 as the SAD's CR-007 describes. If the G1 page's text around the picker needs new words, ask `@ux.designer`.
-- Why: the covered party shown as "Who files" is the one open CR-019 finding (C-1); EC-018 is not met for a real-mode demo until it is built and re-checked.
+### H-128: The test suite leaks CrewAI rate-limit timer threads and is near the per-process thread limit
+- From: @backend.eng (found while building H-126, operator decision 2026-12-11)   To: @backend.eng   Date: 2026-12-11
+- Touches: `backend/runtime/crews.py` (`build_crew`, `max_rpm=MAX_RPM`; `run_step`); CrewAI 1.15.35 `utilities/rpm_controller.py`; the real-mode tests against the fake (`tests/tier2/test_evaluation_*`, `tests/tier1/test_evaluation_hand_decision.py`); SAD §2 `max_rpm` 30 (DL-56)
+- Ask: Find and stop the leak. Measured on 2026-12-11 (stand-in code, no model call): the full suite ends with about 3,770 live threads (macOS limit about 4,096 per process), almost all `threading.Timer` calling `RPMController._reset_request_count` every 60 s, which re-arms itself until `stop_rpm_counter()` runs. Top files: `test_evaluation_copy_calls.py` +786, `test_evaluation_scripted_gates.py` +609. **Tried and did not help:** calling `crew._rpm_controller.stop_rpm_counter()` in a `finally` after each `kickoff` (still about 4,000 at the end), so more than one controller per crew may be made, or timers re-armed after the stop. The app may leak the same way (one idle thread per crew, until restart). Any fix that changes `max_rpm` is a SAD edit first.
+- Why: with H-126's new full-run test, `tests/tier2/test_trace_export.py` failed locally with "can't start new thread" on some runs and passed on others; the leak predates H-126 (main alone: 1210 passed, but already near the limit).
+- Outcome: (the owner fills this in)
+
+### H-127: G1 picker heading when the role check failed (draft wording from H-126)
+- From: @backend.eng (H-126, DL-67)   To: @ux.designer   Date: 2026-12-11
+- Touches: `backend/web/templates/parts/decision_rule.html` (the "Who files this?" legend); `2.build/ux.md` page 4; `2.build/ux-review.md` C-1
+- Ask: Since DL-67 the "Who files" picker also appears when the H-115 role check failed, so its heading can no longer always say "The source doesn't say." I wrote a draft for that case: "Who files this? The AI's answer didn't pass the check." Please confirm or replace it (and the hint under it if needed). Then re-check C-1 on a rendered GP calendar with a role-failed row, so it can be closed.
+- Why: specialist-facing words are yours (ux.md page 4); C-1 closes only after your re-check.
 - Outcome: (the owner fills this in)
 
 ### H-125: GP calendar "Who files" wording: proper nouns lower-cased, and "not known" instead of "Not confirmed"
@@ -158,6 +165,13 @@ Add a row when a new persona starts producing a file. Never edit a file you don'
      One entry per difference row. Nothing in docs/prototype overrides sad.md until the owner decides. -->
 
 ## Done
+
+### H-126: Build DL-67: a failed H-115 role check at G1 asks for "who files", as a silent source does
+- From: @system.arch (H-124, operator decision 2026-12-11)   To: @backend.eng   Date: 2026-12-11
+- Touches: `backend/services/decisions.py` (`get_g1_view` `needs_who_files`, `decide_row`), `backend/evaluation/scripted_gates.py` (`decide_g1`), the G1 template if its wording assumes "the source does not say"; SAD DL-67, CR-007 (T-WHO-3), W-16
+- Ask: (1) A model row whose H-115 role check fails gets `needs_who_files` and the same picker as a silent row; approving it needs a choice from `FILING_PARTIES` (`WHO_FILES_REQUIRED`, `VALIDATION` as today) and stores it, so the GP calendar shows the choice, never the row's role text. Work the check out on approve from stored data, as `_code_flags` already does; store nothing new. The flag's written reason stays required. (2) The scripted G1 must answer when the service asks (answer key §5, else "not known"), or evaluation runs will be refused. (3) Add T-WHO-3 as the SAD's CR-007 describes. If the G1 page's text around the picker needs new words, ask `@ux.designer`.
+- Why: the covered party shown as "Who files" is the one open CR-019 finding (C-1); EC-018 is not met for a real-mode demo until it is built and re-checked.
+- Outcome: **Done.** 2026-12-11, `@backend.eng` (branch `backend-eng/h126-who-files-failed-role`). (1) Built in `decisions.py`: a failed role check sets `needs_who_files` and `decide_row` asks for and stores the choice; the G1 view gains `source_silent` so the card still shows the AI's text. (2) The scripted G1 reads `needs_who_files` and `has_flag` from the G1 view, so it also gives the code flag's reason (a gap since `d8ee686`). (3) T-WHO-3 in `tests/tier1/test_who_files_failed_role.py`, plus one scripted-gates test; each failed on the old code. Full suite 1215 passed. Details: `2.build/backend.md`, "H-126". **For `@system.arch`:** DL-67 and CR-007 say "not yet built"; they can now say built (T-WHO-3 exists). **For `@ux.designer`:** the picker heading is draft wording (H-127), and C-1 can be re-checked on a rendered calendar. No model call.
 
 ### H-124: CR-019: "Who files" on the GP calendar can show who the rule covers, which reads as a registration status
 - From: @ux.designer (CR-019 copy review, H-123)   To: @system.arch   Date: 2026-12-11
